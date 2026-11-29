@@ -10,6 +10,8 @@ Built for #BuildHybridAI 2026 with Firebase AI Logic: Gemini Nano on the device,
 
 **[Try it free in your browser](https://sieve.manideep.info/playground)** · [Real computer](https://sieve.manideep.info/try) · [Extension](docs/DETAILS.md#the-extension) · [How it works](https://sieve.manideep.info/how) · [Tests](https://sieve.manideep.info/how#tests) · [Demo video](#demo-video)
 
+**Works with your AI:** <img src="docs/media/logos/claude.svg" height="18" align="middle" alt=""> Claude &nbsp;·&nbsp; <img src="docs/media/logos/openai.svg" height="18" align="middle" alt=""> ChatGPT &nbsp;·&nbsp; <img src="docs/media/logos/cursor.svg" height="18" align="middle" alt=""> Cursor &nbsp;·&nbsp; <img src="docs/media/logos/gemini.svg" height="18" align="middle" alt=""> Gemini CLI &nbsp;·&nbsp; <img src="docs/media/logos/copilot.svg" height="18" align="middle" alt=""> GitHub Copilot &nbsp;·&nbsp; <img src="docs/media/logos/windsurf.svg" height="18" align="middle" alt=""> Windsurf &nbsp;·&nbsp; any MCP client
+
 [![GitHub stars](https://img.shields.io/github/stars/1manideep/Sieve?style=flat&logo=github&label=stars&color=e3b341)](https://github.com/1manideep/Sieve/stargazers)
 [![BuildHybridAI 2026 entry](https://img.shields.io/badge/%23BuildHybridAI-2026_entry-ff7139)](https://sieve.manideep.info)
 [![Gemini Nano on your device](https://img.shields.io/badge/Gemini_Nano-on_your_device-4285f4)](https://sieve.manideep.info/how)
@@ -31,7 +33,7 @@ When you connect an AI assistant to your inbox, it searches and reads widely to 
 <img src="docs/media/sieve-flow.svg" alt="Animation: emails from your inbox stream into Gemini Nano on your computer and stop there; one line comes out, you approve it, and your AI gets 41 characters and nothing else." width="900">
 
 - **Ask in the app.** Gemini Nano searches your Gmail, folders and photos and answers on your device. If you want a reply drafted, Gemini in the cloud writes it from only the line you approved.
-- **Or let your assistant ask.** Any assistant that speaks MCP can call Sieve. The request shows up in Sieve or its Chrome side panel, and you approve one sentence, an excerpt or the whole item.
+- **Or let your assistant ask.** Claude, ChatGPT, Cursor, Gemini CLI, GitHub Copilot, Windsurf or any other assistant that can add an MCP server by URL can call Sieve. The request shows up in Sieve or its Chrome side panel, and you approve one sentence, an excerpt or the whole item.
 - **Rules you set.** Health is never shared, Money asks first, one-time codes are never read, and hidden instructions in email are stripped before any model reads them. Every share leaves a receipt.
 
 ### Why not just connect ChatGPT or Gemini to Gmail?

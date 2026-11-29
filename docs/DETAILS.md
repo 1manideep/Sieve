@@ -257,7 +257,7 @@ It needs Chrome 116 or later on a desktop. The source is in [`extension/`](../ex
 3. Choose **Create connector link** and copy the link. Sieve shows it only once.
 4. Add the link to your MCP client as a remote server URL (Streamable HTTP, no OAuth), and ask something like "Use Sieve to find my landlord's email about the deposit."
 
-Compatibility: any MCP client that can add a remote server by URL over Streamable HTTP without OAuth can use the link; the video uses Gemini CLI, with the link as the server's `httpUrl` in its `settings.json`.
+Compatibility: any MCP client that can add a remote server by URL over Streamable HTTP without OAuth can use the link, for example Claude (connectors and Claude Code), ChatGPT (developer mode), Cursor, Gemini CLI, GitHub Copilot in VS Code and Windsurf; the video uses Gemini CLI, with the link as the server's `httpUrl` in its `settings.json`.
 
 The assistant sees four tools: `sieve_answer`, `sieve_excerpt` and `sieve_full_item` (as far as its grant allows) and `sieve_check`. A call waits up to 45 seconds for your decision, then returns "pending" with a request id, and the assistant collects the answer later with `sieve_check`. You approve in the Requests screen or in the extension's side panel.
 
