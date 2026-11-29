@@ -1,8 +1,8 @@
 // AskHome (the final design, F2): the page before a question. A small headline and lead in the middle of the page,
 // quiet rows for notices, whatever the screen adds (the Playground's "What is on this computer" row), then at the
 // bottom the suggestion chips and the prompt card. The two ribbons sit behind, clipped so nothing scrolls sideways.
-// The Ask page leaves the card out (it keeps the card in its own dock at the bottom of the window) and sets
-// --home-min, so the home fills only the space above that dock.
+// The Ask page leaves the card out (it keeps the card in its own dock, right after the home) and sets --home-min, so
+// the home fills only the space above that dock.
 import { Fragment, type ReactNode } from 'react';
 import { Glyph } from './glyphs';
 import styles from './AskHome.module.css';

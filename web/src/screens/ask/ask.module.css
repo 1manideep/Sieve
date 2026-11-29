@@ -1,5 +1,5 @@
-/* Ask: F2 (the home) before a question, the chat (850 px, centred) after; the dock holds the question box at the
-   bottom of the window in both. The home fills the space above the dock (--home-min). */
+/* Ask: F2 (the home) before a question, the chat (850 px, centred) after. The question box is the last row: the
+   dock under the home, the follow-up pill in the chat. The home fills the space above it (--home-min). */
 .page {
   --home-min: 0;
   position: relative;
@@ -26,9 +26,10 @@
   min-width: 0;
 }
 
-/* In the flow after the last message, so it never covers it, and held at the bottom of the window while the chat
-   scrolls under it. */
-.dock { position: sticky; bottom: 0; z-index: 2; width: 100%; max-width: 850px; margin: 0 auto; }
+/* The home's question box, in the flow after the chips: at the bottom of the window while the home fits, after the
+   chips when it scrolls, so it never covers them. Its Dock's sticky rule has no room to move inside this box. The
+   chat's follow-up pill sits outside it and keeps its own sticky rule (FollowUp.module.css). */
+.dock { width: 100%; max-width: 850px; margin: 0 auto; }
 
 .waiting { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: 14px; color: var(--color-text-secondary); }
 .waiting p { margin: 0; }

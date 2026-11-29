@@ -1,7 +1,8 @@
 // Ask (`/`, 40 section 13.4): the golden path on the person's own data, through useAskReal (40 section 12).
 // The final design: before a question, F2 (the headline and three chips); after one, a chat (the question, then a
-// plain reply, with the card under Details). The question box stays docked at the bottom of the window throughout:
-// the glass prompt card before the first question, the follow-up pill after it, empty again once a question is sent.
+// plain reply, with the card under Details). The question box is at the bottom: the glass prompt card under the chips
+// before the first question (at the bottom of the window while the home fits, after the chips when the home scrolls),
+// then the follow-up pill, held at the bottom of the window, empty again once a question is sent.
 // Only notices that block asking stay in view during a chat; the others open with Details. While indexing runs (or
 // is paused), the home shows the Sources screen's indexing row above the chips (13.4).
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
@@ -222,9 +223,11 @@ export function AskScreen() {
   return (
     <div className={styles.page} data-phase={phase}>
       {body}
-      {/* The question box, docked at the bottom of the window before and after a question. */}
-      <div className={styles.dock}>
-        {phase === 'idle' ? (
+      {/* The question box. On the home, in the dock after the chips: a plain box, so a home taller than the window
+          scrolls and the box never covers the chips. In a chat, the follow-up pill, held at the bottom of the window
+          while the conversation scrolls under it. */}
+      {phase === 'idle' ? (
+        <div className={styles.dock}>
           <Dock>
             <PromptCard
               ref={inputRef}
@@ -243,22 +246,22 @@ export function AskScreen() {
               {waitingRow}
             </PromptCard>
           </Dock>
-        ) : (
-          <FollowUp
-            ref={inputRef}
-            label={ASK_COPY.followUpLabel}
-            placeholder={ASK_COPY.followUpPlaceholder}
-            value={question}
-            onChange={onChange}
-            onSubmit={submit}
-            button={submitButton(true)}
-            step={step}
-            disabled={approving || phase === 'drafting'}
-          >
-            {waitingRow}
-          </FollowUp>
-        )}
-      </div>
+        </div>
+      ) : (
+        <FollowUp
+          ref={inputRef}
+          label={ASK_COPY.followUpLabel}
+          placeholder={ASK_COPY.followUpPlaceholder}
+          value={question}
+          onChange={onChange}
+          onSubmit={submit}
+          button={submitButton(true)}
+          step={step}
+          disabled={approving || phase === 'drafting'}
+        >
+          {waitingRow}
+        </FollowUp>
+      )}
     </div>
   );
 }
