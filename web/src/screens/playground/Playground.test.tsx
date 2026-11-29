@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Receipt, StepOption } from '@sieve/shared';
+import { env } from '@/app/env';
 import { TEST_REQUEST } from '@/copy/screens-controls';
 import { playgroundBridge } from '@/relay/playgroundBridge';
 import { useAnnouncer } from '@/state/announcer';
@@ -102,6 +103,12 @@ describe('Playground', () => {
     expect(screen.getByText('1 file')).toBeInTheDocument();
     expect(screen.getByText('Nothing yet. Add a file, or write a test email that tries to trick the AI.')).toBeInTheDocument();
     expect(screen.getByText(/No sign-in needed/)).toBeInTheDocument();
+    // The footnote ends with a star link to the source, in a new tab.
+    const star = screen.getByRole('link', { name: 'Star it on GitHub' });
+    expect(star).toHaveAttribute('href', env.repoUrl);
+    expect(star).toHaveAttribute('target', '_blank');
+    expect(star).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(star.closest('p')).toHaveTextContent(/sample data\. Star it on GitHub$/);
     expect(actions.start).toHaveBeenCalled();
     expect(useSession.getState().ensureAnonymous).toHaveBeenCalled();
     await expectNoAxeViolations();
@@ -128,7 +135,7 @@ describe('Playground', () => {
     expect(await screen.findByTestId('outgoing-text')).toHaveTextContent(DEPOSIT_ANSWER);
     expect(screen.getByTestId('outgoing-text').textContent).toBe(DEPOSIT_ANSWER);
     expect(screen.getByRole('heading', { level: 1, name: 'Playground' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: `Approve, ${DEPOSIT_ANSWER.length + 'Draft a short, polite reply.'.length} characters` })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: `Approve and send ${DEPOSIT_ANSWER.length + 'Draft a short, polite reply.'.length} characters` })).toBeInTheDocument();
     expect(screen.getByLabelText('Ask the Playground')).toHaveAttribute('placeholder', 'Ask a follow-up about this computer');
     expect(screen.getByRole('radio', { name: '1 · Answer only' })).toHaveAttribute('aria-checked', 'true');
     expect(screen.getByText('Home · shares with your approval')).toBeInTheDocument();
@@ -169,7 +176,7 @@ describe('Playground', () => {
     act(() => useAvailability.setState({ setup: { state: 'downloading', fraction: 0.3 } }));
     act(() => useAskPlayground.setState({ phase: 'ready', requestId: 'r2', proposal: landlordCloud, step: 'answer' }));
     expect(await screen.findByText('Answered in the cloud while Nano sets up (sample data only)')).toBeInTheDocument();
-    expect(screen.getAllByText('Cloud · Gemini (sample data; Nano still setting up)').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Gemini in the cloud (sample data; Nano still setting up)').length).toBeGreaterThan(0);
     await expectNoAxeViolations();
   });
 
@@ -289,6 +296,9 @@ describe('Playground', () => {
       expect(screen.queryByRole('link', { name: 'Try now' })).not.toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Use your own data' })).not.toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Reset the device' })).toBeInTheDocument();
+      // No star link in a seat: a new tab in the kiosk window would strand the visitor.
+      expect(screen.getByText(/No sign-in needed/)).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'Star it on GitHub' })).not.toBeInTheDocument();
     } finally {
       window.sessionStorage.removeItem('sieve.seat');
     }

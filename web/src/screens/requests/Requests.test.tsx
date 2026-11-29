@@ -191,7 +191,7 @@ describe('Requests', () => {
     const list = screen.getByRole('listbox', { name: REQUESTS.listLabel });
     expect(within(list).getAllByText(fillText(REQUESTS.waitingOn, { label: 'Chrome on Windows' })).length).toBeGreaterThan(0);
     expect(within(list).queryByRole('link')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: `Approve, ${DEPOSIT_ANSWER.length} characters` })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: `Approve and send ${DEPOSIT_ANSWER.length} characters` })).not.toBeInTheDocument();
     await expectNoAxeViolations();
   });
 
@@ -339,7 +339,7 @@ describe('Requests', () => {
     expect(screen.getByText(`Excerpt: ${REASON}`)).toBeInTheDocument();
     expect(screen.getByRole('region', { name: `Exactly what ${AI} would receive` })).toHaveTextContent(DEPOSIT_ANSWER);
     await expectNoAxeViolations();
-    await user.click(screen.getByRole('button', { name: `Approve, ${DEPOSIT_ANSWER.length} characters` }));
+    await user.click(screen.getByRole('button', { name: `Approve and send ${DEPOSIT_ANSWER.length} characters` }));
     expect(decide).toHaveBeenCalledWith({ requestId: 'req-1', approved: true, step: 'answer', decidedBy: 'app' });
   });
 
@@ -356,7 +356,7 @@ describe('Requests', () => {
     decide.mockResolvedValueOnce({ ok: false, reason: 'expired', message: 'This request expired. Nothing was sent.' });
     setEntries([entry()]);
     renderRequests();
-    await user.click(screen.getByRole('button', { name: `Approve, ${DEPOSIT_ANSWER.length} characters` }));
+    await user.click(screen.getByRole('button', { name: `Approve and send ${DEPOSIT_ANSWER.length} characters` }));
     expect(await screen.findByText('This request expired. Nothing was sent.')).toBeInTheDocument();
     await expectNoAxeViolations();
   });
@@ -365,7 +365,7 @@ describe('Requests', () => {
     useNetwork.setState({ online: false });
     setEntries([entry()]);
     renderRequests();
-    expect(screen.getByRole('button', { name: `Approve, ${DEPOSIT_ANSWER.length} characters` })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: `Approve and send ${DEPOSIT_ANSWER.length} characters` })).toHaveAttribute('aria-disabled', 'true');
     expect(screen.getByText(REQUESTS.blockedOffline)).toBeInTheDocument();
   });
 

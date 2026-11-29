@@ -19,13 +19,22 @@ test.describe('Playground golden path', () => {
     await expect(page.getByTestId('outgoing-text')).toHaveText(DEPOSIT_ANSWER);
     expect(await cloudCalls(page)).toHaveLength(0);
 
+    // The gate says in plain words what each button does (Nov 29).
+    await expect(page.getByTestId('gate-what-happens')).toContainText(`Gemini in the cloud gets only these ${41 + INSTRUCTION.length} characters`);
+    // "What happened, step by step" starts folded: its rows are out of sight until it is opened.
+    await expect(page.getByTestId('trace-total').first()).toHaveText('Nothing left this computer');
+    await expect(traceRow(page, 'select')).toBeHidden();
     await page.getByRole('button', { name: APPROVE }).click();
     await expect(page.getByRole('heading', { name: DRAFT_HEADING })).toBeVisible();
     await expect(page.getByTestId('draft-text')).toHaveText(fakeDraft(DEPOSIT_ANSWER));
     await openTrace(page);
-    await expect(traceRow(page, 'select').getByText('This device · Gemini Nano')).toBeVisible();
-    await expect(traceRow(page, 'draft').getByText('Cloud · Gemini', { exact: true })).toBeVisible();
-    await expect(page.getByTestId('trace-total').first()).toHaveText(`${41 + INSTRUCTION.length} characters left this device`);
+    await expect(traceRow(page, 'select').getByText('On this computer · Gemini Nano')).toBeVisible();
+    await expect(traceRow(page, 'draft').getByText('Gemini in the cloud', { exact: true })).toBeVisible();
+    await expect(page.getByTestId('trace-total').first()).toHaveText(`${41 + INSTRUCTION.length} characters went to the cloud`);
+    // Each row's technical details (the mode asked for, what the SDK reported) stay folded until its info button.
+    await expect(traceRow(page, 'select').getByText('Asked for: PREFER_ON_DEVICE')).toBeHidden();
+    await traceRow(page, 'select').getByRole('button', { name: 'Details for this step' }).click();
+    await expect(traceRow(page, 'select').getByText('Asked for: PREFER_ON_DEVICE')).toBeVisible();
 
     // Exactly one cloud call: the approved text and the instruction, nothing else from the email.
     const cloud = await cloudCalls(page);
@@ -61,7 +70,7 @@ test.describe('Playground golden path', () => {
     await expect(page.getByText('Simulated: no on-device model')).toBeVisible();
     await askChip(page, LANDLORD);
     await openTrace(page);
-    await expect(traceRow(page, 'select').getByText('Cloud · Gemini (sample data)')).toBeVisible();
+    await expect(traceRow(page, 'select').getByText('Gemini in the cloud (sample data)')).toBeVisible();
     // The banner title; its message repeats the phrase ("...so the sample data ran in the cloud.").
     await expect(page.getByText('Sample data ran in the cloud', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: APPROVE }).click();

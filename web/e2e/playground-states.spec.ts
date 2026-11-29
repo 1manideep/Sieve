@@ -98,9 +98,9 @@ test.describe('Playground states', () => {
     await expect(page.getByRole('heading', { name: 'Allow the cloud model to read this item?' })).toBeVisible({ timeout: 45_000 });
     expect((await cloudCalls(page)).some((c) => c.prompt.includes('return the keys'))).toBe(false);
     await page.getByRole('button', { name: 'Allow the cloud for this file' }).click();
-    await expect(page.getByRole('radiogroup', { name: 'Share the least it can' })).toBeVisible({ timeout: 45_000 });
+    await expect(page.getByRole('radiogroup', { name: 'How much to share' })).toBeVisible({ timeout: 45_000 });
     await openTrace(page);
-    await expect(page.locator('li[data-kind="select"][data-where="cloud"]').getByText(/^Cloud · Gemini/)).toBeVisible();
+    await expect(page.locator('li[data-kind="select"][data-where="cloud"]').getByText(/^Gemini in the cloud/)).toBeVisible();
   });
 
   test('Reset the device: added items and receipts are gone', async ({ page }, info) => {

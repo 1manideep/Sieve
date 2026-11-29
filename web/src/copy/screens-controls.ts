@@ -756,7 +756,8 @@ export const EXTENSION_INSTALL = {
 export const TRY = {
   /** The page title is not in 40 section 5.1; it follows the same pattern. */
   title: 'Try it on a real computer · Sieve',
-  heading: 'A Mac mini with Gemini Nano already set up. Yours for five minutes.',
+  // Nov 29: one message, in the owner's words. The lease is 15 minutes (80 section 4), so every line says 15.
+  heading: "Can't set it up on your computer? Use one of our seats.",
   button: 'Try it on a real computer',
   line: 'A Mac with Gemini Nano ready to go, streamed to your browser. About 15 minutes per visit.',
   requesting: 'Asking for a seat on the demo computer…',
@@ -767,47 +768,48 @@ export const TRY = {
   endSession: 'End session',
   viewerTitle: "The demo computer's screen",
   queued:
-    "Both demo computers are in use. You're number {n} in line (about {m} min). Meanwhile, Sieve works on your own computer with your own data.",
+    "Every seat is in use. You're number {n} in line (about {m} min). Meanwhile, Sieve works on your own computer with your own data.",
   offline: 'The demo computer is offline right now. Sieve also works on your own computer with your own data.',
   /** Not quoted in 80: the broker's per-browser and hourly caps (80 section 4) need a line of their own. */
-  limited: "The demo computers can't take another visit from this browser right now. Sieve works on your own computer with your own data.",
+  limited: "The demo computer can't take another visit from this browser right now. Sieve works on your own computer with your own data.",
   ended: 'This session has ended.',
+  /** Under the end-of-seat buttons: the visitor just used the real thing (Nov 29). */
+  star: 'Liked it? Star Sieve on GitHub',
   openSieve: 'Open Sieve',
   again: 'Try again',
   ready: 'A demo computer is ready.',
   // F6 and F6A (docs/design/final-flow.md)
   eyebrow: 'Try on a real computer',
   intro:
-    'Sieve runs the model on the computer itself, which needs a Chrome download most people have not done. So take a seat on the demo computer: the whole app, sample data, the extension installed, a receipt at the end.',
+    'Each seat runs on a Mac with Gemini Nano ready, the Sieve extension installed, and a sample Gmail inbox and a few files already connected.',
   seatsLabel: 'Seats',
   seatName: 'Seat {n}',
   takeSeat: 'Take seat 1',
   joinQueue: 'Join the queue',
   /** Every seat is taken: the queue is the way in. */
-  allInUse: 'Every seat is in use right now. Join the queue and this page opens your seat when one frees up.',
+  allInUse: 'Every seat is in use. Join the queue and your seat opens here when one is free.',
   seatChecking: 'checking…',
   seatFree: 'free now',
   seatYours: 'yours',
   seatInUse: 'in use',
   seatOffline: 'offline',
-  seatOther: 'two seats in all, five minutes each',
-  footnote:
-    'The seat wipes itself when you leave. Nothing you type is kept. The side panel opens with Control+Shift+S. Two people at a time, five minutes each, one extension of five.',
-  placeholderTitle: 'Your seat appears here',
-  placeholderLine: "the demo computer's screen, live, in this frame",
+  seatOther: 'not checked',
+  footnote: 'About 15 minutes per visit. Nothing you type is kept, and the seat resets when you leave.',
+  /** The empty frame before a seat opens. */
+  placeholder: "The demo computer's screen opens here when you take a seat.",
+  /** Questions that match the seat's sample inbox, to ask inside the seat. */
+  ideasTitle: 'Things to ask once you are in',
+  ideas: [
+    'How much was my utility bill this month?',
+    'Did my doctor get back to me about my test?',
+    'When does my flight to Seattle leave?',
+    'What did my landlord say about the deposit?',
+  ],
   fullScreen: 'Full screen',
   fullScreenHint: 'Press Full screen to make the text on the demo computer easy to read.',
   exitFullScreen: 'Exit full screen',
   extend: 'Extend 5 min',
   extendSoon: 'Extending is not available yet.',
   seatBar: 'Your seat',
-  facts: [
-    { title: 'What you get', body: 'Chrome with Nano, the extension, 46 sample items' },
-    { title: 'What stays', body: 'Nothing. The profile is restored from a golden copy' },
-    { title: 'Where it runs', body: "A Mac mini in Mani's apartment, Cloudflare in front" },
-  ],
-  factsLabel: 'About the demo computer',
-  footer: 'On the demo computer, nothing is yours to begin with.',
-  hosts: 'sieve-view.manideep.info · sieve-seats.manideep.info',
   fullNote: "the demo computer's screen · nothing you type is kept",
 } as const;

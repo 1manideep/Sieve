@@ -20,7 +20,7 @@ describe('DraftPanel', () => {
   it('before the decision: the instruction field with its help and a 200 character limit', async () => {
     const onInstructionChange = vi.fn();
     render(<main><DraftPanel {...base} onInstructionChange={onInstructionChange} /></main>);
-    const field = screen.getByLabelText('Instruction for the cloud model');
+    const field = screen.getByLabelText('Instruction for Gemini in the cloud');
     expect(field).toHaveValue('Draft a short, polite reply.');
     expect(field).toHaveAttribute('maxlength', '200');
     expect(field).toHaveAccessibleDescription('Sent with the text above. Keep personal details out of it.');
@@ -32,7 +32,7 @@ describe('DraftPanel', () => {
   it('drafting: the cloud tag and the drafting line', async () => {
     render(<main><DraftPanel {...base} phase="drafting" outcome={shared} /></main>);
     expect(screen.getByText('Gemini is drafting in the cloud…')).toBeInTheDocument();
-    expect(screen.getByText('Cloud · Gemini')).toBeInTheDocument();
+    expect(screen.getByText('Gemini in the cloud')).toBeInTheDocument();
     await expectNoAxeViolations();
   });
 

@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ItemKind, LadderStep, StepOption } from '@sieve/shared';
 import { expectNoAxeViolations } from '@/test/axe';
 import { option, unavailable } from '../__fixtures__/proposals';
-import { LadderControl, type LadderControlProps } from './LadderControl';
+import { LadderControl, stepHint, type LadderControlProps } from './LadderControl';
 
 const all: StepOption[] = [option('answer', 'A'), option('excerpt', 'B'), option('full', 'C')];
 const middleOff: StepOption[] = [option('answer', 'A'), unavailable('excerpt', "Sieve couldn't find the exact lines that hold this answer."), option('full', 'C')];
@@ -26,6 +26,7 @@ function Harness(props: Partial<LadderControlProps> & { onPick?: (s: LadderStep)
         requestedStep={props.requestedStep}
         aiName={props.aiName}
         disabled={props.disabled}
+        explain={props.explain}
         previewId="preview"
       />
       <div id="preview" />
@@ -82,5 +83,20 @@ describe('LadderControl', () => {
     expect(onPick).not.toHaveBeenCalled();
     expect(screen.getByRole('radiogroup')).toHaveAttribute('aria-disabled', 'true');
     await expectNoAxeViolations();
+  });
+  it('with explain, one plain line says what the chosen step sends, and it follows the choice (Nov 29)', async () => {
+    render(<Harness kind="email" explain />);
+    const group = screen.getByRole('radiogroup');
+    expect(group).toHaveAccessibleDescription('Answer only: the one-line answer, nothing else from the email.');
+    await userEvent.click(screen.getByRole('radio', { name: '2 · Excerpt' }));
+    expect(group).toHaveAccessibleDescription('Excerpt: the exact lines of the email that hold the answer, with personal details masked.');
+    await expectNoAxeViolations();
+  });
+
+  it('the plain line for a photo, a file sent as itself, and an item of unknown kind', () => {
+    expect(stepHint('full', 'photo')).toBe('Full photo: the photo itself, without its location data.');
+    expect(stepHint('full', 'document', true)).toBe('The file itself: the original file as it is. Nothing inside it is masked.');
+    expect(stepHint('answer', undefined)).toBe('Answer only: the one-line answer, nothing else from the item.');
+    expect(stepHint('full', 'note')).toBe('Full note: the whole note, with personal details masked.');
   });
 });

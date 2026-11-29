@@ -5,14 +5,14 @@ import { expectNoAxeViolations } from '@/test/axe';
 import { DecisionBar } from './DecisionBar';
 
 describe('DecisionBar', () => {
-  it('in-app: "Approve, N characters" (blue) then "Keep it here", and the mono note', async () => {
+  it('in-app: "Approve and send N characters" (blue) then "Keep it here", and the mono note', async () => {
     const onApprove = vi.fn();
     const onDeny = vi.fn();
-    render(<main><DecisionBar variant="in-app" canApprove onApprove={onApprove} onDeny={onDeny} chars={1234} note="1,234 characters · No personal details found" /></main>);
-    const approve = screen.getByRole('button', { name: 'Approve, 1,234 characters' });
+    render(<main><DecisionBar variant="in-app" canApprove onApprove={onApprove} onDeny={onDeny} chars={1234} note="1,234 characters · No personal details in it" /></main>);
+    const approve = screen.getByRole('button', { name: 'Approve and send 1,234 characters' });
     const keep = screen.getByRole('button', { name: 'Keep it here' });
     expect(approve.compareDocumentPosition(keep)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(screen.getByText("1,234 characters · No personal details found")).toBeInTheDocument();
+    expect(screen.getByText("1,234 characters · No personal details in it")).toBeInTheDocument();
     await userEvent.click(approve);
     await userEvent.click(keep);
     expect(onApprove).toHaveBeenCalledOnce();
@@ -20,9 +20,9 @@ describe('DecisionBar', () => {
     await expectNoAxeViolations();
   });
 
-  it('relay: "Approve, N characters" and "Decline"; without a count, "Approve and send"', () => {
+  it('relay: "Approve and send N characters" and "Decline"; without a count, "Approve and send"', () => {
     const { rerender } = render(<DecisionBar variant="relay" canApprove onApprove={() => undefined} onDeny={() => undefined} chars={41} />);
-    expect(screen.getByRole('button', { name: 'Approve, 41 characters' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Approve and send 41 characters' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Decline' })).toBeInTheDocument();
     rerender(<DecisionBar variant="relay" canApprove onApprove={() => undefined} onDeny={() => undefined} />);
     expect(screen.getByRole('button', { name: 'Approve and send' })).toBeInTheDocument();
@@ -42,7 +42,7 @@ describe('DecisionBar', () => {
   ])('a blocked approve stays focusable with aria-disabled and describes "%s"', async (reason) => {
     const onApprove = vi.fn();
     render(<main><DecisionBar variant="in-app" canApprove={false} approveBlockedReason={reason} onApprove={onApprove} onDeny={() => undefined} chars={41} /></main>);
-    const approve = screen.getByRole('button', { name: 'Approve, 41 characters' });
+    const approve = screen.getByRole('button', { name: 'Approve and send 41 characters' });
     expect(approve).toHaveAttribute('aria-disabled', 'true');
     expect(approve).not.toBeDisabled();
     expect(approve).toHaveAccessibleDescription(reason);
@@ -54,7 +54,7 @@ describe('DecisionBar', () => {
   it('shows a spinner on the busy button and blocks both', async () => {
     const onDeny = vi.fn();
     render(<DecisionBar variant="relay" canApprove busy="approve" onApprove={() => undefined} onDeny={onDeny} chars={41} />);
-    expect(screen.getByRole('button', { name: 'Approve, 41 characters' })).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByRole('button', { name: 'Approve and send 41 characters' })).toHaveAttribute('aria-busy', 'true');
     await userEvent.click(screen.getByRole('button', { name: 'Decline' }));
     expect(onDeny).not.toHaveBeenCalled();
   });

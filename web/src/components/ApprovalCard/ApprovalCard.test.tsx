@@ -46,18 +46,32 @@ describe('ApprovalCard', () => {
     renderCard(p);
     expect(screen.getByRole('heading', { level: 2, name: 'Re: Deposit for the apartment' })).toBeInTheDocument();
     expect(screen.getByTestId('answer-headline').textContent).toBe(DEPOSIT_ANSWER);
-    expect(screen.getByRole('radiogroup', { name: 'Share the least it can' })).toBeInTheDocument();
+    // How much to share: the ladder, named on screen, and one plain line on what the chosen step sends.
+    const ladder = screen.getByRole('radiogroup', { name: 'How much to share' });
+    expect(ladder).toHaveAccessibleDescription('Answer only: the one-line answer, nothing else from the email.');
+    expect(screen.getByText('How much to share')).toBeVisible();
     expect(screen.getByRole('radio', { name: '1 · Answer only' })).toHaveAttribute('aria-checked', 'true');
     expect(screen.getByRole('radio', { name: '3 · Full email' })).toBeInTheDocument();
-    expect(screen.getByTestId('outgoing-text').textContent).toBe(DEPOSIT_ANSWER);
-    expect(screen.getByText('Plus your instruction')).toBeInTheDocument();
+    // Exactly what would be sent, to whom, and how long it is, together.
+    const preview = screen.getByRole('region', { name: 'Exactly what Gemini in the cloud would get' });
+    expect(within(preview).getByTestId('outgoing-text').textContent).toBe(DEPOSIT_ANSWER);
+    expect(within(preview).getByText('Plus your instruction')).toBeInTheDocument();
+    const total = DEPOSIT_ANSWER.length + 'Draft a short, polite reply.'.length;
+    expect(within(preview).getByText(`${DEPOSIT_ANSWER.length} characters · No personal details in it · ${total} characters in total`)).toBeInTheDocument();
     expect(screen.getByText('instruction slot')).toBeInTheDocument();
-    // The gate (F3): its question, then Approve with the count (the text and the instruction), then Keep it here.
+    // The gate (F3): its question, then Approve with the count (the text and the instruction), then Keep it here, then
+    // what each one does.
     expect(screen.getByRole('heading', { level: 3, name: 'Send this to Gemini in the cloud?' })).toBeInTheDocument();
-    const approve = screen.getByRole('button', { name: `Approve, ${DEPOSIT_ANSWER.length + 'Draft a short, polite reply.'.length} characters` });
+    const approve = screen.getByRole('button', { name: `Approve and send ${total} characters` });
     const keep = screen.getByRole('button', { name: 'Keep it here' });
     expect(approve.compareDocumentPosition(keep)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(screen.getByText(/^written here by Gemini Nano · .+ · nothing has left this computer$/)).toBeInTheDocument();
+    const what = screen.getByTestId('gate-what-happens');
+    expect(keep.compareDocumentPosition(what)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(within(what).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+      `If you approve: Gemini in the cloud gets only these ${total} characters and writes the reply from them. Nothing else leaves this computer, and a receipt is saved in "What has AI seen?"`,
+      'If you keep it here: nothing leaves this computer.',
+    ]);
+    expect(screen.getByText(/^Read and answered on this computer by Gemini Nano in .+\. Nothing has left this computer\.$/)).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 3, name: 'Might also matter' })).toBeInTheDocument();
     // "What happened, step by step" is folded under the result; opening it shows the two lanes.
     const trace = screen.getByRole('button', { name: 'What happened, step by step' });
@@ -73,10 +87,13 @@ describe('ApprovalCard', () => {
     expect(screen.queryByTestId('answer-headline')).toBeNull();
     expect(screen.getByRole('radiogroup', { name: 'What Gemini CLI would receive' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Exactly what Gemini CLI would receive' })).toBeInTheDocument();
-    // The final design: the blue "Approve, N characters" and the "Decline" text button, the count and masks in mono.
-    const approve = screen.getByRole('button', { name: `Approve, ${DEPOSIT_ANSWER.length} characters` });
+    // The final design: the blue "Approve and send N characters" and the "Decline" text button, the count and masks
+    // in mono. No plain-words step line and no "If you approve" list: those are the chat's.
+    const approve = screen.getByRole('button', { name: `Approve and send ${DEPOSIT_ANSWER.length} characters` });
     expect(screen.getByRole('button', { name: 'Decline' })).toBeInTheDocument();
-    expect(screen.getByText(`${DEPOSIT_ANSWER.length} characters · No personal details found`)).toBeInTheDocument();
+    expect(screen.getByText(`${DEPOSIT_ANSWER.length} characters · No personal details in it`)).toBeInTheDocument();
+    expect(screen.getByRole('radiogroup')).not.toHaveAttribute('aria-describedby');
+    expect(screen.queryByTestId('gate-what-happens')).toBeNull();
     expect(screen.getByText('Best match')).toBeInTheDocument();
     // 70 R-MCP-09: the social-engineering line, last before the decision buttons
     const line = screen.getByText("Approve only if you asked Gemini CLI for this. If you didn't, decline it and turn off this connection in Settings.");
@@ -98,7 +115,7 @@ describe('ApprovalCard', () => {
     renderCard(props(bankAskFirst, { instructionSlot: <label>Instruction<input /></label> }));
     const banner = document.querySelector('[data-warning="ask-first"]') as HTMLElement;
     expect(banner).toHaveTextContent('Money asks first');
-    const approve = screen.getByRole('button', { name: /^Approve, [\d,]+ characters$/ });
+    const approve = screen.getByRole('button', { name: /^Approve and send [\d,]+ characters$/ });
     const focusables = [...document.querySelectorAll('input, button')];
     const afterBanner = focusables.filter((e) => banner.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING);
     expect(afterBanner[0]).toBe(approve);
@@ -114,13 +131,28 @@ describe('ApprovalCard', () => {
     expect(screen.getByText('Hidden text removed before any model read it')).toBeInTheDocument();
   });
 
+  it('the plain line under the ladder follows the chosen step and the kind of item', () => {
+    const { rerender } = renderCard(props(landlordReady, { step: 'excerpt' }));
+    const ladder = () => screen.getByRole('radiogroup', { name: 'How much to share' });
+    expect(ladder()).toHaveAccessibleDescription('Excerpt: the exact lines of the email that hold the answer, with personal details masked.');
+    rerender(<MemoryRouter><main><ApprovalCard {...props(landlordReady, { step: 'full' })} /></main></MemoryRouter>);
+    expect(ladder()).toHaveAccessibleDescription('Full email: the whole email, with personal details masked.');
+  });
+
   it('decided: the ladder and related checkboxes are disabled, buttons gone, the result shows', async () => {
     renderCard(props(landlordReady, { phase: 'decided', resultSlot: <p data-result-line tabIndex={-1}>Sent only the answer to the cloud model.</p> }));
     expect(screen.queryByRole('button', { name: /^Approve/ })).toBeNull();
+    expect(screen.queryByTestId('gate-what-happens')).toBeNull();
     expect(screen.getByRole('radiogroup')).toHaveAttribute('aria-disabled', 'true');
     expect(screen.getAllByRole('checkbox').every((c) => (c as HTMLInputElement).disabled)).toBe(true);
     expect(screen.getByText('Sent only the answer to the cloud model.')).toHaveFocus();
     await expectNoAxeViolations();
+  });
+
+  it('after something was sent, the line under the answer no longer says nothing has left', () => {
+    renderCard(props(landlordReady, { phase: 'decided', extraTrace: [traceSteps.approve(), traceSteps.draft(69)] }));
+    expect(screen.getByText(/^Read and answered on this computer by Gemini Nano in [^.]+\.\d s\.$/)).toBeInTheDocument();
+    expect(screen.queryByText(/Nothing has left this computer/)).toBeNull();
   });
 
   it('ticking a related item and changing the step call back', async () => {
@@ -153,7 +185,7 @@ describe('ApprovalCard', () => {
     expect(screen.queryByText('Found on this device')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Open on this device' })).toBeNull();
     const rule = document.querySelector('li[data-kind="rule"]') as HTMLElement;
-    expect(within(rule).getByText('Rule').closest('[data-tone]')).toHaveAttribute('data-tone', 'never');
+    expect(within(rule).getByText('Your rules').closest('[data-tone]')).toHaveAttribute('data-tone', 'never');
   });
 
   it('needs-cloud-consent: the consent panel; allowing names the item', async () => {

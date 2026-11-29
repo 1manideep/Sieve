@@ -1,5 +1,5 @@
 /* /try, F6 and F6A (docs/design/final-flow.md). The board is 1440 x 900: a 500px copy column and the frame column,
-   56px apart, then the footer line. Below 1024px the columns stack. */
+   56px apart. Below 1024px the columns stack. */
 .page {
   position: relative;
   display: flex;
@@ -71,9 +71,9 @@
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .actions .big { min-height: 56px; padding: 0 28px; font-size: 17px; }
 .actions .big + .big { padding: 0 22px; font-size: 16px; }
-.footnote { margin: 0; font-size: 13px; line-height: 1.55; color: rgba(255, 255, 255, 0.6); }
+.footnote { margin: 0; font-size: 13px; line-height: 1.55; color: rgba(255, 255, 255, 0.6); text-wrap: pretty; }
 
-/* The frame column: the seat's screen at 16:10, the lease bar, three facts. */
+/* The frame column: the seat's screen at 16:10, the lease bar, things to ask. */
 .side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .session { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 
@@ -90,64 +90,8 @@
   box-shadow: 0 40px 100px rgba(0, 0, 0, 0.6);
   overflow: hidden;
 }
-.frameDots {
-  position: absolute;
-  inset: 0;
-  opacity: 0.35;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.2) 1px, transparent 1.4px);
-  background-size: 18px 18px;
-}
-.frameRibbon {
-  position: absolute;
-  left: -13%;
-  top: 45%;
-  width: 90%;
-  height: 120px;
-  border-radius: var(--radius-pill);
-  background: linear-gradient(90deg, transparent 0%, #1B6EF3 28%, #8AB4F8 55%, #1B6EF3 78%, transparent 100%);
-  filter: blur(60px) brightness(0.7);
-  opacity: 0.5;
-  transform: rotate(-10deg);
-}
-.ghostName { position: absolute; left: 24px; top: 20px; font-size: 18px; font-weight: 500; opacity: 0.5; }
-.ghostHeadline {
-  position: absolute;
-  left: 50%;
-  top: 32%;
-  transform: translateX(-50%);
-  font-size: clamp(22px, 3.05vw, 44px);
-  font-weight: 400;
-  letter-spacing: -0.03em;
-  white-space: nowrap;
-  opacity: 0.4;
-}
-.ghostPrompt {
-  position: absolute;
-  left: 18%;
-  right: 18%;
-  top: 54%;
-  height: 20%;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.06);
-}
-.placeholder {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  max-width: calc(100% - 32px);
-  padding: 18px 24px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 20px;
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  text-align: center;
-}
-.placeholderTitle { font-size: 16px; font-weight: 500; }
-.placeholderLine { font-family: var(--font-mono); font-size: 12px; color: rgba(255, 255, 255, 0.7); }
+.empty { flex-direction: column; gap: 12px; color: rgba(255, 255, 255, 0.45); }
+.emptyLine { margin: 0; max-width: 34ch; padding: 0 20px; text-align: center; font-size: 14px; line-height: 1.5; color: rgba(255, 255, 255, 0.6); }
 
 /* A live seat: the viewer fills the frame. */
 .live { display: block; }
@@ -215,54 +159,18 @@
 .lease .small,
 .pill .small { min-height: 36px; padding: 0 14px; font-size: 13px; }
 
-.facts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 13px;
-  line-height: 1.45;
-}
-.fact {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 12px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: var(--radius-inner);
-  background: rgba(11, 11, 15, 0.6);
-}
-.factTitle { color: rgba(255, 255, 255, 0.6); }
-
-.footer {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 6px 24px;
-  width: 100%;
-  max-width: 1440px;
-  margin: 0 auto;
-  padding: 0 56px 22px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: rgba(255, 255, 255, 0.6);
-}
-.footer > span { min-width: 0; overflow-wrap: anywhere; }
+/* A few questions to ask inside the seat: a plain list. */
+.ideas { display: grid; gap: 8px; padding-top: 4px; }
+.ideasTitle { margin: 0; font-family: var(--font-mono); font-size: 12px; font-weight: 400; color: rgba(255, 255, 255, 0.6); }
+.ideasList { display: grid; gap: 4px; margin: 0; padding: 0 0 0 18px; font-size: 14px; line-height: 1.5; color: var(--color-text-body); }
 
 @media (max-width: 1023px) {
   .page { min-height: 0; }
   .grid { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 16px var(--gutter) 32px; }
-  .footer { padding: 0 var(--gutter) 22px; }
   .fullNote { display: none; }
 }
 
 @media (max-width: 640px) {
-  .facts { grid-template-columns: minmax(0, 1fr); }
-  .ghostName { left: 14px; top: 10px; font-size: 14px; }
-  .placeholder { padding: 12px 16px; gap: 6px; }
   .pill { bottom: 12px; padding: 6px; }
   .pillSeat { flex-basis: 100%; justify-content: center; margin: 4px 0; }
 }

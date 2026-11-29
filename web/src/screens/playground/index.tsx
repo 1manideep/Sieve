@@ -2,8 +2,10 @@
 // no login. The golden path runs through useAskPlayground on the Playground database (40 section 12). The final
 // design: the public header with the Ask / What has AI seen? tabs, a quiet device row (the model toggle, the setup and
 // extension strips), then F2 (the prompt card over "What is on this computer") or F3 (the conversation).
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useShallow } from 'zustand/shallow';
+import { env } from '@/app/env';
 import { useDocumentTitle } from '@/app/useDocumentTitle';
 import { TITLES } from '@/copy/strings';
 import { APPROVAL_COPY, PLAYGROUND_COPY, PLAYGROUND_SUGGESTION_COPY, fill } from '@/copy/screens-main';
@@ -17,6 +19,7 @@ import { ModelSetupPanel } from '@/components/ModelSetupPanel/ModelSetupPanel';
 import { ProgressBar } from '@/components/ProgressBar/ProgressBar';
 import { Tag } from '@/components/Tag/Tag';
 import { TraceList } from '@/components/TraceList/TraceList';
+import { inSeat } from '@/components/TryOnRealComputer/TryOnRealComputer';
 import { TrySlot } from '@/components/TrySlot/TrySlot';
 import { playgroundSuggestions, uploadQuestion } from '@/playground/suggestions';
 import { playgroundBridge } from '@/relay/playgroundBridge';
@@ -320,10 +323,32 @@ export function PlaygroundScreen() {
           </DeviceFrame>
         </ErrorBoundary>
         <AssistantLauncher />
-        <p className={styles.footnote}>{PLAYGROUND_COPY.footnote}</p>
+        <Footnote />
       </main>
       <ItemViewer dbKind="playground" recordId={viewing} onClose={() => setViewing(null)} />
     </div>
+  );
+}
+
+/**
+ * The footnote line, with a star link to the source at its end (Nov 29). Inside a demo computer seat the link is
+ * left out: a new tab in the seat's kiosk window would leave the visitor with no way back.
+ */
+function Footnote() {
+  const { search } = useLocation();
+  const seat = useMemo(() => inSeat(search), [search]);
+  return (
+    <p className={styles.footnote}>
+      {PLAYGROUND_COPY.footnote}
+      {seat ? null : (
+        <>
+          {' '}
+          <a href={env.repoUrl} target="_blank" rel="noopener noreferrer">
+            {PLAYGROUND_COPY.star}
+          </a>
+        </>
+      )}
+    </p>
   );
 }
 

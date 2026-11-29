@@ -40,10 +40,19 @@ export const CATEGORY_COPY = {
 } as const;
 
 export const LADDER_COPY = {
-  labelInApp: 'Share the least it can',
+  labelInApp: 'How much to share',
   labelRelay: 'What {aiName} would receive',
   reasonLine: '{step}: {reason}',
   moreThanAsked: 'More than {aiName} asked for.',
+  // Nov 29: in the chat's gate, one plain line under the ladder says what the chosen step sends. {noun} is "email",
+  // "document", "photo" or "note" ("item" when the kind is unknown); {step} is "Full email" and so on.
+  hint: {
+    answer: 'Answer only: the one-line answer, nothing else from the {noun}.',
+    excerpt: 'Excerpt: the exact lines of the {noun} that hold the answer, with personal details masked.',
+    full: '{step}: the whole {noun}, with personal details masked.',
+    photo: '{step}: the photo itself, without its location data.',
+    file: '{step}: the original file as it is. Nothing inside it is masked.',
+  },
 } as const;
 
 export const REDACTED_COPY = {
@@ -51,14 +60,14 @@ export const REDACTED_COPY = {
 } as const;
 
 export const OUTGOING_COPY = {
-  labelInApp: 'What would leave this device',
+  labelInApp: 'Exactly what Gemini in the cloud would get',
   labelRelay: 'Exactly what {aiName} would receive',
   labelConsent: 'What the cloud model would read',
   plusInstruction: 'Plus your instruction',
   chars: '{chars} characters',
   redactionsOne: '1 personal detail hidden on this device',
   redactionsMany: '{n} personal details hidden on this device',
-  noRedactions: 'No personal details found',
+  noRedactions: 'No personal details in it',
   total: '{n} characters in total',
   overLimit: 'This is more than Sieve sends at once (8,000 characters). Untick an item or pick a lower step.',
   imageAlt: 'The photo that would be shared, without location data',
@@ -72,16 +81,19 @@ export const WARNING_COPY = {
   cleanCheck: 'Checked on this device: no hidden instructions found',
 } as const;
 
+// Nov 29: each step's place in plain words (on this computer, or in the cloud), and the total that crossed.
 export const TRACE_COPY = {
   heading: 'What happened, step by step',
-  totalOne: '1 character left this device',
-  totalMany: '{n} characters left this device',
-  nothingLeft: 'Nothing left this device',
+  totalOne: '1 character went to the cloud',
+  totalMany: '{n} characters went to the cloud',
+  nothingLeft: 'Nothing left this computer',
   badgeYou: 'You',
-  badgeRule: 'Rule',
-  badgeDevice: 'This device · Gemini Nano',
-  badgeCode: 'This device · plain code',
-  badgeCloud: 'Cloud · Gemini',
+  badgeRule: 'Your rules',
+  badgeDevice: 'On this computer · Gemini Nano',
+  badgeCode: 'On this computer · plain code',
+  badgeCloud: 'Gemini in the cloud',
+  /** A cloud step that is not a model call (Gmail's own search). */
+  badgeCloudPlain: 'In the cloud',
   sampleSuffix: ' (sample data)',
   settingUpSuffix: ' (sample data; Nano still setting up)',
   details: 'Details for this step',
@@ -89,38 +101,28 @@ export const TRACE_COPY = {
   sdkOnDevice: 'The Firebase SDK reported: on this device',
   sdkInCloud: 'The Firebase SDK reported: in the cloud',
   model: 'Model: {model}',
-  charsLeftOne: '1 character left the device',
-  charsLeftMany: '{n} characters left the device',
+  charsLeftOne: '1 character went to the cloud',
+  charsLeftMany: '{n} characters went to the cloud',
   plainCode: 'Plain code, no model',
   ms: '{n} ms',
   seconds: '{n} s',
 } as const;
 
-/** The two-lane trace (00 D4): a device lane and a cloud lane, with what crossed between them. */
+/**
+ * The two-lane trace (00 D4): a device lane and a cloud lane, with what crossed between them. Nov 29: each lane says
+ * how many steps ran there; the rows under it say what each step did.
+ */
 export const TWO_LANE_COPY = {
   label: 'Where each step ran',
-  deviceLane: 'On this device',
+  deviceLane: 'On this computer',
   cloudLane: 'In the cloud',
+  stepsOne: '1 step',
+  stepsMany: '{n} steps',
   crossedOne: '1 character crossed to the cloud',
   crossedMany: '{n} characters crossed to the cloud',
   crossedNone: 'Nothing crossed to the cloud',
   emptyCloud: 'Nothing ran in the cloud.',
-  emptyDevice: 'Nothing ran on this device.',
-  kinds: {
-    retrieve: 'Searched',
-    rule: 'Applied your rules',
-    select: 'Read and answered',
-    answer: 'Wrote the answer',
-    excerpt: 'Chose the excerpt',
-    clean: 'Removed hidden text',
-    pii: 'Masked personal details',
-    injection: 'Checked for AI instructions',
-    approve: 'You approved',
-    draft: 'Drafted a reply',
-    caption: 'Described the photo',
-    label: 'Sorted the item',
-    deliver: 'Delivered',
-  },
+  emptyDevice: 'Nothing ran on this computer.',
 } as const;
 
 export const PREPARING_COPY = {
@@ -163,7 +165,7 @@ export const RELATED_COPY = {
 export const DECISION_COPY = {
   inAppDeny: 'Keep it here',
   // The final design: the count is the label, in the chat's gate and on Requests alike.
-  approveChars: 'Approve, {chars} characters',
+  approveChars: 'Approve and send {chars} characters',
   inAppApprovePlain: 'Approve',
   relayApprove: 'Approve and send',               // only when the count is not known
   relayDeny: 'Decline',
@@ -175,10 +177,10 @@ export const DECISION_COPY = {
 } as const;
 
 export const DRAFT_COPY = {
-  instructionLabel: 'Instruction for the cloud model',
+  instructionLabel: 'Instruction for Gemini in the cloud',
   instructionHelp: 'Sent with the text above. Keep personal details out of it.',
   drafting: 'Gemini is drafting in the cloud…',
-  cloudTag: 'Cloud · Gemini',
+  cloudTag: 'Gemini in the cloud',
   title: 'Gemini drafted a reply from those {chars} characters alone',
   copy: 'Copy the draft',
   copied: 'Copied',
@@ -204,10 +206,12 @@ export const CONVERSATION_COPY = {
   searchedRest: 'Searched {n} items on this computer · picked 1 · {rest} were never read by a model',
   searchedRestOne: 'Searched {n} items on this computer · picked 1 · 1 was never read by a model',
   searchedUnknown: 'Searched this computer · picked 1',
-  metaDevice: 'written here by Gemini Nano · {t} · nothing has left this computer',
-  metaCloud: 'written in the cloud by Gemini from sample data · {t}',
-  metaCloudOwn: 'written in the cloud by Gemini, with your OK · {t}',
-  metaCode: 'nothing has left this computer',
+  // Nov 29: where the item was read, in a plain sentence; "Nothing has left" only until something is sent
+  metaDevice: 'Read and answered on this computer by Gemini Nano in {t}. Nothing has left this computer.',
+  metaDeviceSent: 'Read and answered on this computer by Gemini Nano in {t}.',
+  metaCloud: 'Read and answered by Gemini in the cloud, from sample data, in {t}.',
+  metaCloudOwn: 'Read and answered by Gemini in the cloud, with your OK, in {t}.',
+  metaCode: 'Nothing has left this computer.',
   whatHappened: 'What happened, step by step',
   // the Ask page as a chat: the reply alone, with these under it
   looking: 'Looking on this computer…',
@@ -219,6 +223,12 @@ export const CONVERSATION_COPY = {
   details: 'Details',
   hideDetails: 'Hide details',
   gateTitle: 'Send this to Gemini in the cloud?',
+  // Nov 29: under the gate's buttons, what each one does
+  ifApproveLead: 'If you approve:',
+  ifApprove:
+    'Gemini in the cloud gets only these {chars} characters and writes the reply from them. Nothing else leaves this computer, and a receipt is saved in "What has AI seen?"',
+  ifKeepLead: 'If you keep it here:',
+  ifKeep: 'nothing leaves this computer.',
   footer: 'Only what you approve leaves your computer. Sieve can make mistakes; the receipt never does.',
 } as const;
 
@@ -548,6 +558,8 @@ export const PLAYGROUND_COPY = {
   backToMine: 'Back to my data',
   footnote:
     "No sign-in needed. What you add stays in this browser's storage, and Reset wipes it. Everything else here is sample data.",
+  /** The link at the end of the footnote (Nov 29); not shown inside a demo computer seat. */
+  star: 'Star it on GitHub',
   resetTitle: 'Reset the Playground?',
   resetBody:
     "This deletes the files and emails you added and the Playground's receipts from this browser, then puts the sample data back.",

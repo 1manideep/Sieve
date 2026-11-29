@@ -2,7 +2,7 @@
 // How it works, Try on a real computer, GitHub and the white Open Sieve pill on the right, which signs in with Google
 // like the hero button on /welcome (the Playground is not linked: it is the demo seats' screen). Under 1024px
 // the text links sit behind a menu button. The footer carries the sentence. On /welcome the header floats over the
-// stage (the board draws the stars behind it), and /welcome and /try draw their own footers.
+// stage (the board draws the stars behind it). /welcome draws its own footer, and /try has none.
 import { useId, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { env } from '@/app/env';
@@ -18,7 +18,7 @@ const LINKS = [
   { to: '/try', label: PUBLIC_NAV.tryComputer },
 ] as const;
 
-/** Screens that draw their own footer line. */
+/** Screens without the shared footer line: /welcome draws its own, /try has none. */
 const OWN_FOOTER = new Set(['/', '/try']);
 
 export function PublicLayout() {

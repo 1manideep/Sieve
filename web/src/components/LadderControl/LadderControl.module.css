@@ -29,6 +29,7 @@
 .locked { cursor: default; }
 .locked:not(.checked):hover { background: transparent; }
 
+.hint { margin: 0; font-size: 13px; line-height: 1.5; color: var(--color-text-secondary); }
 .reasons { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; font-size: 13px; color: var(--color-text-muted); }
 .more { margin: 0; font-size: 13px; font-weight: 500; color: var(--color-warn-text, #FDD663); }
 

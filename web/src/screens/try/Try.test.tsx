@@ -1,10 +1,11 @@
-// /try (80 sections 1, 4 and 7; F6 and F6A): the seat rows from GET /health on arrival, Take seat 1 / Join the queue,
-// granted with the viewer and the lease bar, full screen (the browser's, or the window when the browser refuses),
+// /try (80 sections 1, 4 and 7; F6 and F6A): the seat rows from GET /health on arrival, Take seat 1 while a seat is
+// free and Join the queue only when none is, granted with the viewer and the lease bar, full screen (the browser's, or the window when the browser refuses),
 // queued with polling every 10 s, offline and capped replies, End session. The broker is a vi.fn on fetch.
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RouterProvider, createMemoryRouter } from 'react-router-dom';
+import { env } from '@/app/env';
 import { HEALTH_POLL_MS, QUEUE_POLL_MS, SEAT_BROKER_URL } from '@/components/TryOnRealComputer/broker';
 import { TRY, fillText } from '@/copy/screens-controls';
 import { useAnnouncer } from '@/state/announcer';
@@ -94,21 +95,33 @@ afterEach(() => {
 });
 
 describe('/try', () => {
-  it('on arrival only asks how many seats are free, and offers Take seat 1 and Join the queue', async () => {
+  it('asks for a star only at the end of a seat', async () => {
+    serve(health(1, 2));
+    renderTry();
+    await flush();
+    expect(screen.queryByRole('link', { name: TRY.star })).not.toBeInTheDocument();
+  });
+
+  it('on arrival only asks how many seats are free, and offers Take seat 1 alone while a seat is free', async () => {
     serve(health(1, 2));
     renderTry();
     expect(document.title).toBe(TRY.title);
     expect(screen.getByRole('heading', { level: 1, name: TRY.heading })).toBeInTheDocument();
     expect(screen.getByText(TRY.intro)).toBeInTheDocument();
+    expect(screen.getByText(TRY.footnote)).toBeInTheDocument();
     expect(seatTexts()).toEqual([`${fillText(TRY.seatName, { n: 1 })}${TRY.seatChecking}`, `${fillText(TRY.seatName, { n: 2 })}${TRY.seatChecking}`]);
     await flush();
     expect(seatTexts()).toEqual([`${fillText(TRY.seatName, { n: 1 })}${TRY.seatFree}`, `${fillText(TRY.seatName, { n: 2 })}${TRY.seatInUse}`]);
     expect(screen.getByRole('button', { name: TRY.takeSeat })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: TRY.joinQueue })).toBeInTheDocument();
+    // A seat is free: one way in, no queue.
+    expect(screen.queryByRole('button', { name: TRY.joinQueue })).not.toBeInTheDocument();
+    expect(screen.queryByText(TRY.allInUse)).not.toBeInTheDocument();
     // Arriving moves no focus.
     expect(document.activeElement).toBe(document.body);
-    expect(screen.getByText(TRY.placeholderTitle)).toBeInTheDocument();
-    expect(within(screen.getByRole('list', { name: TRY.factsLabel })).getAllByRole('listitem')).toHaveLength(3);
+    expect(screen.getByText(TRY.placeholder)).toBeInTheDocument();
+    // The questions to ask inside the seat, as a plain list under their heading.
+    const ideas = screen.getByRole('region', { name: TRY.ideasTitle });
+    expect(within(ideas).getAllByRole('listitem').map((li) => li.textContent)).toEqual([...TRY.ideas]);
     expect(fetchMock).toHaveBeenCalledOnce();
     expect(fetchMock).toHaveBeenCalledWith(`${SEAT_BROKER_URL}/health`, expect.objectContaining({ method: 'GET', credentials: 'omit' }));
     await expectNoAxeViolations();
@@ -150,7 +163,9 @@ describe('/try', () => {
     expect(within(strip).getAllByRole('button').map((b) => b.textContent)).toEqual([TRY.fullScreen, TRY.extend, TRY.endSession]);
     expect(within(strip).getByRole('button', { name: TRY.fullScreen })).toHaveFocus();
     expect(within(strip).getByText(TRY.fullScreenHint)).toBeInTheDocument();
-    expect(screen.queryByText(TRY.placeholderTitle)).not.toBeInTheDocument();
+    expect(screen.queryByText(TRY.placeholder)).not.toBeInTheDocument();
+    // The questions stay under the open seat, where they are asked.
+    expect(screen.getByRole('region', { name: TRY.ideasTitle })).toBeInTheDocument();
     expect(seatTexts()).toEqual([`${fillText(TRY.seatName, { n: 1 })}${TRY.seatYours}`, `${fillText(TRY.seatName, { n: 2 })}${TRY.seatFree}`]);
     await flush(16);
     expect(useAnnouncer.getState().polite).toBe(TRY.ready);
@@ -164,12 +179,42 @@ describe('/try', () => {
     expect(screen.queryByTitle(TRY.viewerTitle)).not.toBeInTheDocument();
     expect(screen.getByText(TRY.ended)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: TRY.openSieve })).toBeInTheDocument();
+    // The end of the seat asks for a star once, in a new tab.
+    const star = screen.getByRole('link', { name: TRY.star });
+    expect(star).toHaveAttribute('href', env.repoUrl);
+    expect(star).toHaveAttribute('target', '_blank');
+    expect(star).toHaveAttribute('rel', 'noopener noreferrer');
     // The rows ask the broker again once the session is over.
     expect(fetchMock.mock.calls.filter(([url]) => String(url) === `${SEAT_BROKER_URL}/health`)).toHaveLength(2);
     expect(screen.getByRole('button', { name: TRY.takeSeat })).toHaveFocus();
     await user.click(screen.getByRole('button', { name: TRY.takeSeat }));
     expect(screen.getByRole('status')).toHaveTextContent(TRY.requesting);
     expect(fetchMock.mock.calls.filter(([url]) => String(url) === `${SEAT_BROKER_URL}/seat`)).toHaveLength(2);
+  });
+
+  it('offers Join the queue only once the broker says no seat is free', async () => {
+    serve(health(2, 2), health(0, 2), health(1, 2));
+    renderTry();
+    // Still checking: no queue yet.
+    expect(screen.queryByRole('button', { name: TRY.joinQueue })).not.toBeInTheDocument();
+    await flush();
+    expect(screen.getByRole('button', { name: TRY.takeSeat })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: TRY.joinQueue })).not.toBeInTheDocument();
+    await flush(HEALTH_POLL_MS);
+    expect(screen.getByRole('button', { name: TRY.joinQueue })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: TRY.takeSeat })).not.toBeInTheDocument();
+    await flush(HEALTH_POLL_MS);
+    expect(screen.queryByRole('button', { name: TRY.joinQueue })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: TRY.takeSeat })).toBeInTheDocument();
+  });
+
+  it('says the same seat length everywhere: 15 minutes, as the broker leases it', () => {
+    const lines = [TRY.heading, TRY.intro, TRY.footnote, TRY.line, TRY.seatOther, TRY.allInUse, TRY.queued];
+    for (const line of lines) expect(line).not.toMatch(/\bfive minutes|\b5 minutes|minutes each/i);
+    expect(TRY.footnote).toMatch(/About 15 minutes per visit/);
+    expect(TRY.line).toMatch(/About 15 minutes per visit/);
+    // Nothing on the page names where the demo computer is, and no copy has a dash pair.
+    for (const line of Object.values(TRY).flat()) expect(String(line)).not.toMatch(/apartment|\u2014|--/);
   });
 
   it('makes Join the queue the way in when every seat is in use', async () => {
@@ -313,6 +358,7 @@ describe('/try', () => {
     await flush(2000);
     expect(screen.queryByTitle(TRY.viewerTitle)).not.toBeInTheDocument();
     expect(screen.getByText(TRY.ended)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: TRY.star })).toHaveAttribute('href', env.repoUrl);
   });
 
   it('waits in line, polls every 10 s, and opens the seat when one frees up', async () => {

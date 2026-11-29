@@ -1,7 +1,7 @@
 // DecisionBar (40 section 16.11). A blocked approve stays focusable (aria-disabled) with its reason described.
 // There is no keyboard shortcut for approving or denying, on purpose. The final design, in the chat's gate and on
-// Requests alike: the blue "Approve, N characters", then a text button ("Keep it here" in the app, "Decline" for an
-// outside assistant), then an optional note in mono at the right (characters and masked details).
+// Requests alike: the blue "Approve and send N characters", then a text button ("Keep it here" in the app, "Decline"
+// for an outside assistant), then an optional note in mono at the right (characters and masked details).
 import { useId, type ReactNode } from 'react';
 import { formatCount } from '@/copy/format';
 import { DECISION_COPY, fill } from '@/copy/screens-main';
@@ -21,7 +21,7 @@ export interface DecisionBarProps {
   note?: ReactNode;
 }
 
-/** "Approve, 41 characters"; without a count, "Approve" (in-app) or "Approve and send" (an outside assistant). */
+/** "Approve and send 41 characters"; without a count, "Approve" (in-app) or "Approve and send" (an outside assistant). */
 export function approveLabel(variant: 'in-app' | 'relay', chars?: number): string {
   if (chars !== undefined) return fill(DECISION_COPY.approveChars, { chars: formatCount(chars) });
   return variant === 'relay' ? DECISION_COPY.relayApprove : DECISION_COPY.inAppApprovePlain;

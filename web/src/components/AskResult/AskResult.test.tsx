@@ -73,12 +73,12 @@ describe('AskResult', () => {
     expect(screen.getByTestId('answer-headline').textContent).toBe(DEPOSIT_ANSWER);
     expect(screen.getByRole('heading', { name: 'Send this to Gemini in the cloud?' })).toBeInTheDocument();
     expect(screen.getByTestId('outgoing-text').textContent).toBe(DEPOSIT_ANSWER);
-    expect(screen.getByLabelText('Instruction for the cloud model')).toHaveValue('Draft a short, polite reply.');
+    expect(screen.getByLabelText('Instruction for Gemini in the cloud')).toHaveValue('Draft a short, polite reply.');
     await expectNoAxeViolations();
-    await userEvent.click(screen.getByRole('button', { name: `Approve, ${DEPOSIT_ANSWER.length + 'Draft a short, polite reply.'.length} characters` }));
+    await userEvent.click(screen.getByRole('button', { name: `Approve and send ${DEPOSIT_ANSWER.length + 'Draft a short, polite reply.'.length} characters` }));
     expect(approveAndDraft).toHaveBeenCalledOnce();
     expect(await screen.findByRole('heading', { name: 'Gemini drafted a reply from those 69 characters alone' })).toBeInTheDocument();
-    expect(screen.getByTestId('trace-total')).toHaveTextContent('69 characters left this device');
+    expect(screen.getByTestId('trace-total')).toHaveTextContent('69 characters went to the cloud');
     expect(screen.getByText('sent 69 characters to Gemini · receipt #rc1').closest('p')).toHaveFocus();
     await expectNoAxeViolations();
   });
@@ -88,7 +88,7 @@ describe('AskResult', () => {
       useAsk.setState({ phase: 'ready', requestId: 'r1', proposal: landlordReady, step: 'answer' });
     });
     renderResult(false);
-    expect(screen.getByRole('button', { name: /^Approve, [\d,]+ characters$/ })).toHaveAccessibleDescription("You're offline. Drafting needs the cloud model.");
+    expect(screen.getByRole('button', { name: /^Approve and send [\d,]+ characters$/ })).toHaveAccessibleDescription("You're offline. Drafting needs the cloud model.");
   });
 
   it('keep local: "Keep it here" keeps it on the device', async () => {

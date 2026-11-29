@@ -1,6 +1,6 @@
 // TwoLaneTrace (00 D4): a device lane and a cloud lane side by side, with the characters that crossed on the arrow
-// between them. Lanes follow each step's `where` exactly as the trace recorded it.
-import { useId } from 'react';
+// between them. Lanes follow each step's `where` exactly as the trace recorded it. Nov 29: each lane says how many
+// steps ran there; the trace rows under it name each step, so the lanes no longer list them again.
 import type { TraceStep } from '@sieve/shared';
 import { formatCount } from '@/copy/format';
 import { TWO_LANE_COPY, fill } from '@/copy/screens-main';
@@ -17,25 +17,18 @@ export function crossedText(steps: TraceStep[]): string {
   return n === 1 ? TWO_LANE_COPY.crossedOne : fill(TWO_LANE_COPY.crossedMany, { n: formatCount(n) });
 }
 
+export function stepsText(n: number): string {
+  return n === 1 ? TWO_LANE_COPY.stepsOne : fill(TWO_LANE_COPY.stepsMany, { n: formatCount(n) });
+}
+
 function Lane({ title, steps, empty, tone }: { title: string; steps: TraceStep[]; empty: string; tone: 'device' | 'cloud' }) {
-  const id = useId();
   return (
     <div className={`${styles.lane} ${tone === 'device' ? styles.device : styles.cloud}`} data-lane={tone}>
-      <p id={id} className={styles.laneTitle}>
+      <p className={styles.laneTitle}>
         <Icon name={tone === 'device' ? 'device' : 'cloud'} size={16} />
         {title}
       </p>
-      {steps.length === 0 ? (
-        <p className={styles.empty}>{empty}</p>
-      ) : (
-        <ol className={styles.items} aria-labelledby={id}>
-          {steps.map((s, i) => (
-            <li key={`${s.kind}-${s.at}-${i}`} className={styles.item}>
-              {TWO_LANE_COPY.kinds[s.kind]}
-            </li>
-          ))}
-        </ol>
-      )}
+      <p className={styles.count}>{steps.length === 0 ? empty : stepsText(steps.length)}</p>
     </div>
   );
 }

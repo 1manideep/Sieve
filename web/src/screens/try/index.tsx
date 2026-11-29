@@ -1,14 +1,17 @@
 // /try (80 sections 1, 4 and 7; F6 and F6A in docs/design/final-flow.md). On arrival the page only asks the broker's
 // GET /health how many seats are free, for the two seat rows; a seat is asked for (POST /seat) when the visitor
-// presses Take seat 1 or Join the queue, so a look at the page never spends one of the browser's daily seats. Then the
+// presses Take seat 1 (or Join the queue, offered only when no seat is free), so a look at the page never spends one
+// of the browser's daily seats. Under the frame, a few questions that match the seat's sample inbox. Then the
 // seat's screen shows in the 16:10 frame with the lease bar (time left, Full screen, Extend 5 min, End session), or
 // the place in line (polled every 10 s), or the offline copy. Full screen asks the browser for it on the frame; when
 // the browser refuses (or has no API, as on iPhone) the frame covers the window instead. Either way one glass pill at
 // the bottom holds the seat's controls. When no seat can be had, Open Sieve signs in with Google: Sieve also works on
 // the visitor's own computer, with their own data.
 import { useCallback, useEffect, useRef, useState, type MutableRefObject, type ReactNode, type RefObject } from 'react';
+import { env } from '@/app/env';
 import { useDocumentTitle } from '@/app/useDocumentTitle';
 import { Button } from '@/components/Button/Button';
+import { Icon } from '@/components/icons';
 import { Spinner } from '@/components/Spinner/Spinner';
 import {
   HEALTH_FAILURES_TO_HIDE,
@@ -22,7 +25,7 @@ import {
   type SeatQueued,
 } from '@/components/TryOnRealComputer/broker';
 import { useOpenSieve } from '@/components/useOpenSieve';
-import { SENTENCE, TRY, fillText } from '@/copy/screens-controls';
+import { TRY, fillText } from '@/copy/screens-controls';
 import { announce } from '@/state/announcer';
 import styles from './try.module.css';
 
@@ -128,23 +131,18 @@ export function Component() {
 
         <div className={styles.side}>
           {view.kind === 'granted' ? <Session view={view} onEnded={ended} /> : <Placeholder />}
-          <ul className={styles.facts} aria-label={TRY.factsLabel}>
-            {TRY.facts.map((f) => (
-              <li key={f.title} className={styles.fact}>
-                <span className={styles.factTitle}>{f.title}</span>
-                <span>{f.body}</span>
-              </li>
-            ))}
-          </ul>
+          <section className={styles.ideas} aria-labelledby="try-ideas">
+            <h2 id="try-ideas" className={styles.ideasTitle}>
+              {TRY.ideasTitle}
+            </h2>
+            <ul className={styles.ideasList}>
+              {TRY.ideas.map((q) => (
+                <li key={q}>{q}</li>
+              ))}
+            </ul>
+          </section>
         </div>
       </div>
-
-      <footer className={styles.footer}>
-        <span>
-          {SENTENCE} {TRY.footer}
-        </span>
-        <span>{TRY.hosts}</span>
-      </footer>
     </div>
   );
 }
@@ -333,10 +331,11 @@ function Next({ view, health, onAsk, onRetry, firstRef }: NextProps) {
       );
     }
     const busy = view.kind === 'requesting' ? view.via : undefined;
+    // Join the queue only when the broker says no seat is free; otherwise the one way in is Take seat 1.
     const full = health.kind === 'up' && health.free === 0;
     const take = (
       <Button
-        ref={full ? undefined : first}
+        ref={first}
         variant="primary"
         size="lg"
         className={styles.big}
@@ -349,8 +348,8 @@ function Next({ view, health, onAsk, onRetry, firstRef }: NextProps) {
     );
     const queue = (
       <Button
-        ref={full ? first : undefined}
-        variant={full ? 'primary' : 'secondary'}
+        ref={first}
+        variant="primary"
         size="lg"
         className={styles.big}
         busy={busy === 'queue'}
@@ -370,10 +369,7 @@ function Next({ view, health, onAsk, onRetry, firstRef }: NextProps) {
               {openSieve('secondary')}
             </>
           ) : (
-            <>
-              {take}
-              {queue}
-            </>
+            take
           )}
         </div>
         {busy !== undefined ? (
@@ -406,42 +402,45 @@ function Next({ view, health, onAsk, onRetry, firstRef }: NextProps) {
       );
     case 'limited':
       return <Message text={TRY.limited}>{openSieve('primary', true)}</Message>;
-    case 'ended':
+    case 'ended': {
+      // The visitor just used the real thing: one quiet ask for a star, in a new tab.
+      const star = (
+        <p className={styles.footnote}>
+          <a href={env.repoUrl} target="_blank" rel="noopener noreferrer">
+            {TRY.star}
+          </a>
+        </p>
+      );
       return (
-        <Message text={TRY.ended}>
+        <Message text={TRY.ended} note={star}>
           <Button ref={first} variant="primary" size="lg" className={styles.big} onClick={() => onAsk('take')}>
             {TRY.takeSeat}
           </Button>
           {openSieve('secondary')}
         </Message>
       );
+    }
   }
 }
 
-function Message({ text, live, children }: { text: string; live?: boolean; children: ReactNode }) {
+function Message({ text, live, note, children }: { text: string; live?: boolean; note?: ReactNode; children: ReactNode }) {
   return (
     <div className={styles.next}>
       <p className={styles.message} role={live ? 'status' : undefined}>
         {text}
       </p>
       <div className={styles.actions}>{children}</div>
+      {note}
     </div>
   );
 }
 
-/** The frame before a seat opens: the demo computer's home, faint, and where the seat will appear. */
+/** The frame before a seat opens: empty and calm, with one line on what will show there. */
 function Placeholder() {
   return (
-    <div className={styles.frame}>
-      <div className={styles.frameDots} aria-hidden="true" />
-      <div className={styles.frameRibbon} aria-hidden="true" />
-      <div className={styles.ghostName} aria-hidden="true">Sieve</div>
-      <div className={styles.ghostHeadline} aria-hidden="true">Ask your own data.</div>
-      <div className={styles.ghostPrompt} aria-hidden="true" />
-      <div className={styles.placeholder}>
-        <span className={styles.placeholderTitle}>{TRY.placeholderTitle}</span>
-        <span className={styles.placeholderLine}>{TRY.placeholderLine}</span>
-      </div>
+    <div className={`${styles.frame} ${styles.empty}`}>
+      <Icon name="device" size={28} />
+      <p className={styles.emptyLine}>{TRY.placeholder}</p>
     </div>
   );
 }

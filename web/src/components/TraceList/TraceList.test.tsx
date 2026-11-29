@@ -19,28 +19,37 @@ function rowOf(kind: string): HTMLElement {
 }
 
 describe('TraceList', () => {
-  it('shows one badge per kind and where', async () => {
+  it('tags each step with its place in plain words: on this computer, or in the cloud', async () => {
     render(<main><TraceList steps={steps} /></main>);
-    expect(within(rowOf('retrieve')).getByText('This device · plain code')).toBeInTheDocument();
-    expect(within(rowOf('rule')).getByText('Rule').closest('[data-tone]')).toHaveAttribute('data-tone', 'warn');
-    expect(within(rowOf('select')).getByText('This device · Gemini Nano')).toBeInTheDocument();
+    expect(within(rowOf('retrieve')).getByText('On this computer · plain code')).toBeInTheDocument();
+    expect(within(rowOf('rule')).getByText('Your rules').closest('[data-tone]')).toHaveAttribute('data-tone', 'warn');
+    expect(within(rowOf('select')).getByText('On this computer · Gemini Nano')).toBeInTheDocument();
     expect(within(rowOf('approve')).getByText('You')).toBeInTheDocument();
-    expect(within(rowOf('draft')).getByText('Cloud · Gemini')).toBeInTheDocument();
+    expect(within(rowOf('draft')).getByText('Gemini in the cloud')).toBeInTheDocument();
+    // The row's sentence is the step's own label, as recorded.
+    expect(within(rowOf('select')).getByText('Picked "Re: Deposit for the apartment" and wrote the answer')).toBeInTheDocument();
     await expectNoAxeViolations();
   });
 
   it('colours rule rows red with neverRule, and adds "(sample data)" to cloud badges except the draft', () => {
     expect(badgeFor(traceSteps.ruleNever(), { neverRule: true }).tone).toBe('never');
-    expect(badgeFor(traceSteps.selectCloud('x'), { sampleData: true }).text).toBe('Cloud · Gemini (sample data)');
-    expect(badgeFor(traceSteps.draft(10), { sampleData: true }).text).toBe('Cloud · Gemini');
-    expect(badgeFor(traceSteps.selectCloud('x'), { sampleData: true, nanoSettingUp: true }).text).toBe('Cloud · Gemini (sample data; Nano still setting up)');
+    expect(badgeFor(traceSteps.selectCloud('x'), { sampleData: true }).text).toBe('Gemini in the cloud (sample data)');
+    expect(badgeFor(traceSteps.draft(10), { sampleData: true }).text).toBe('Gemini in the cloud');
+    expect(badgeFor(traceSteps.selectCloud('x'), { sampleData: true, nanoSettingUp: true }).text).toBe('Gemini in the cloud (sample data; Nano still setting up)');
   });
 
-  it('totals the characters that left, or says nothing left', async () => {
+  it('a cloud step with no model call (Gmail\'s own search) is "In the cloud", not Gemini', () => {
+    const gmail: TraceStep = { kind: 'retrieve', label: "Gmail's own search was asked too", where: 'cloud', ms: 0, charsSent: 12, at: 1 };
+    expect(badgeFor(gmail)).toEqual({ tone: 'cloud', text: 'In the cloud' });
+  });
+
+  it('totals the characters that went to the cloud, or says nothing left this computer', async () => {
     const { rerender } = render(<main><TraceList steps={steps} /></main>);
-    expect(screen.getByTestId('trace-total')).toHaveTextContent('69 characters left this device');
+    expect(screen.getByTestId('trace-total')).toHaveTextContent('69 characters went to the cloud');
     rerender(<main><TraceList steps={steps.slice(0, 3)} /></main>);
-    expect(screen.getByTestId('trace-total')).toHaveTextContent('Nothing left this device');
+    expect(screen.getByTestId('trace-total')).toHaveTextContent('Nothing left this computer');
+    rerender(<main><TraceList steps={[traceSteps.draft(1)]} /></main>);
+    expect(screen.getByTestId('trace-total')).toHaveTextContent('1 character went to the cloud');
     await expectNoAxeViolations();
   });
 
@@ -49,6 +58,8 @@ describe('TraceList', () => {
     const select = rowOf('select');
     const button = within(select).getByRole('button', { name: 'Details for this step' });
     expect(button).toHaveAttribute('aria-expanded', 'false');
+    // Folded: the requested mode and the SDK's words stay out of sight until asked for.
+    expect(within(select).getByText('Asked for: PREFER_ON_DEVICE')).not.toBeVisible();
     await userEvent.click(button);
     expect(button).toHaveAttribute('aria-expanded', 'true');
     expect(within(select).getByText('Asked for: PREFER_ON_DEVICE')).toBeVisible();
@@ -57,7 +68,7 @@ describe('TraceList', () => {
     const draft = rowOf('draft');
     await userEvent.click(within(draft).getByRole('button', { name: 'Details for this step' }));
     expect(within(draft).getByText('The Firebase SDK reported: in the cloud')).toBeVisible();
-    expect(within(draft).getByText('69 characters left the device')).toBeVisible();
+    expect(within(draft).getByText('69 characters went to the cloud')).toBeVisible();
     const retrieve = rowOf('retrieve');
     await userEvent.click(within(retrieve).getByRole('button', { name: 'Details for this step' }));
     expect(within(retrieve).getByText('Plain code, no model')).toBeVisible();

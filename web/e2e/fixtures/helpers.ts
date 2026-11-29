@@ -7,8 +7,8 @@ export const BANK = "What's my latest bank balance?";
 export const PARCEL = 'What does the parcel delivery email want?';
 export const MY_TEST = 'What does my test email want?';
 export const INSTRUCTION = 'Draft a short, polite reply.';
-/** The gate's blue button carries the count it would send: "Approve, 69 characters". */
-export const APPROVE = /^Approve, [\d,]+ characters$/;
+/** The gate's blue button carries the count it would send: "Approve and send 69 characters". */
+export const APPROVE = /^Approve and send [\d,]+ characters$/;
 export const KEEP_HERE = 'Keep it here';
 /** The draft's heading names the count that left: "Gemini drafted a reply from those 69 characters alone". */
 export const DRAFT_HEADING = /^Gemini drafted a reply from those [\d,]+ characters alone$/;

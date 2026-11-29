@@ -1,5 +1,7 @@
 // TraceList (40 section 16.7): every step, where it ran as the SDK reported it, and what left the device.
-// The badge always follows `where`; the UI never guesses. Optionally starts with the two-lane view (00 D4).
+// The badge always follows `where`; the UI never guesses. Optionally starts with the two-lane view (00 D4). Nov 29:
+// each row is the place tag in plain words ("On this computer · Gemini Nano", "Gemini in the cloud") and the step's
+// sentence; the requested mode, what the SDK reported and the model stay folded under the row's info button.
 import { useId, useState } from 'react';
 import type { TraceStep } from '@sieve/shared';
 import { formatCount } from '@/copy/format';
@@ -51,7 +53,9 @@ export function badgeFor(step: TraceStep, opts: { sampleData?: boolean; neverRul
         ? TRACE_COPY.settingUpSuffix
         : TRACE_COPY.sampleSuffix
       : '';
-  return { tone: 'cloud', text: TRACE_COPY.badgeCloud + suffix };
+  // A cloud step with no model call (Gmail's own search) is "In the cloud", not Gemini.
+  const name = step.model || step.sdkReported ? TRACE_COPY.badgeCloud : TRACE_COPY.badgeCloudPlain;
+  return { tone: 'cloud', text: name + suffix };
 }
 
 function detailLines(step: TraceStep): string[] {

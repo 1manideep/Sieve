@@ -21,11 +21,13 @@
 .total { font: 400 12px/1.5 var(--font-mono); color: var(--color-text-muted, rgba(255, 255, 255, 0.6)); }
 
 .body { display: grid; gap: var(--space-3); min-width: 0; padding: 14px 16px; border-radius: var(--radius-inner, 16px); background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); }
+/* Folded by the heading button: the grid above must not undo the hidden attribute. */
+.body[hidden] { display: none; }
 .rows { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
 
 .row { display: grid; gap: var(--space-1); min-width: 0; }
 .rowMain { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
-.label { flex: 1 1 260px; min-width: 0; font-size: 14px; line-height: 1.5; color: var(--color-text-body); overflow-wrap: anywhere; }
+.label { flex: 1 1 200px; min-width: 0; font-size: 14px; line-height: 1.5; color: var(--color-text-body); overflow-wrap: anywhere; }
 .ms { font: 400 12px/1.4 var(--font-mono); color: var(--color-text-subtle); white-space: nowrap; }
 
 .info {
@@ -42,4 +44,5 @@
 }
 .info:hover { background: rgba(255, 255, 255, 0.08); }
 
-.details { margin: 0 0 0 var(--space-2); padding: 0 0 0 var(--space-3); border-left: 2px solid rgba(255, 255, 255, 0.12); list-style: none; font: 400 12px/1.5 var(--font-mono); color: var(--color-text-muted); display: grid; gap: 2px; }
+/* Folded until the row's info button opens it (no display here, so the hidden attribute holds). */
+.details { margin: 0 0 0 var(--space-2); padding: 0 0 0 var(--space-3); border-left: 2px solid rgba(255, 255, 255, 0.12); list-style: none; font: 400 12px/1.5 var(--font-mono); color: var(--color-text-muted); }

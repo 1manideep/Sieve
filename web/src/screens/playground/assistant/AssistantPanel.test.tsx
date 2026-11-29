@@ -242,7 +242,7 @@ describe('AssistantPanel', () => {
     expect(within(approval).getByTestId('outgoing-text')).toHaveTextContent(DEPOSIT_ANSWER);
     await expectNoAxeViolations(container);
 
-    await userEvent.click(within(approval).getByRole('button', { name: 'Approve, 41 characters' }));
+    await userEvent.click(within(approval).getByRole('button', { name: 'Approve and send 41 characters' }));
     expect(decide).toHaveBeenCalledWith({ requestId: REQ, approved: true, step: 'answer', decidedBy: 'app' });
     finish();
   });
@@ -270,7 +270,7 @@ describe('AssistantPanel', () => {
     // Two lanes: Sieve's steps on this device, then what Gemini did in the cloud; 41 characters crossed.
     const trace = screen.getByRole('region', { name: 'Where each step ran' });
     expect(within(trace).getByTestId('lane-arrow')).toHaveTextContent('41 characters crossed to the cloud');
-    expect(within(trace).getByTestId('trace-total')).toHaveTextContent('41 characters left this device');
+    expect(within(trace).getByTestId('trace-total')).toHaveTextContent('41 characters went to the cloud');
     expect(within(trace).getByText('Gemini in the cloud received 41 characters you approved')).toBeInTheDocument();
     expect(within(trace).getByText('Gemini wrote its reply in the cloud (2 model calls)')).toBeInTheDocument();
     expect(within(trace).getByText('You approved: Answer only')).toBeInTheDocument();
