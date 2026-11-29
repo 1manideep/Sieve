@@ -524,6 +524,8 @@ export const DEFAULT_DRAFT_INSTRUCTION_COPY = 'Draft a short, polite reply.';
 export const PLAYGROUND_COPY = {
   heading: 'Playground',
   tag: 'Playground',
+  // Sample data, so not "Ask your own data" (the Ask page's headline).
+  headlineLines: ['Ask this sample computer.', 'Only one line leaves.'],
   // The final design: the public header, the Nano pill, the "What is on this computer" row
   openSource: 'OPEN SOURCE',
   tryNow: 'Try now',

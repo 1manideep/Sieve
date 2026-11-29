@@ -6,7 +6,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { useShallow } from 'zustand/shallow';
 import { useAskPlayground } from '@/state/ask';
 import { PLAYGROUND_SETTINGS } from '@/state/settings';
-import { ASK_COPY, PLAYGROUND_COPY } from '@/copy/screens-main';
+import { PLAYGROUND_COPY } from '@/copy/screens-main';
 import { AskHome } from '@/components/AskResult/AskHome';
 import { AskResult } from '@/components/AskResult/AskResult';
 import { FollowUp } from '@/components/AskResult/FollowUp';
@@ -89,7 +89,7 @@ export function AskPanel(props: AskPanelProps) {
     <div id={id} role="tabpanel" aria-labelledby={labelledBy} hidden={hidden} className={styles.askPanel}>
       {phase === 'idle' || setupNotice ? (
         <AskHome
-          headlineLines={ASK_COPY.headlineLines}
+          headlineLines={PLAYGROUND_COPY.headlineLines}
           lead={PLAYGROUND_COPY.intro}
           notices={notices}
           card={

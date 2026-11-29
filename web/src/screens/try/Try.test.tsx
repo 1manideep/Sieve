@@ -149,6 +149,7 @@ describe('/try', () => {
     expect(within(strip).getByRole('timer')).toHaveTextContent('15:00 left');
     expect(within(strip).getAllByRole('button').map((b) => b.textContent)).toEqual([TRY.fullScreen, TRY.extend, TRY.endSession]);
     expect(within(strip).getByRole('button', { name: TRY.fullScreen })).toHaveFocus();
+    expect(within(strip).getByText(TRY.fullScreenHint)).toBeInTheDocument();
     expect(screen.queryByText(TRY.placeholderTitle)).not.toBeInTheDocument();
     expect(seatTexts()).toEqual([`${fillText(TRY.seatName, { n: 1 })}${TRY.seatYours}`, `${fillText(TRY.seatName, { n: 2 })}${TRY.seatFree}`]);
     await flush(16);
@@ -258,6 +259,7 @@ describe('/try', () => {
       expect(pill).toHaveTextContent(`${fillText(TRY.seatName, { n: 1 })} · 05:00 left`);
       expect(within(pill).getByRole('button', { name: TRY.exitFullScreen })).toHaveFocus();
       expect(screen.getAllByRole('timer')).toHaveLength(1);
+      expect(screen.queryByText(TRY.fullScreenHint)).not.toBeInTheDocument();
 
       await user.click(within(pill).getByRole('button', { name: TRY.extend }));
       await flush(16);
