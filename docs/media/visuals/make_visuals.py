@@ -168,7 +168,7 @@ def race():
     g += label(40, 312, 'THE BARS FILL AT THE MEASURED SPEED AND START AGAIN EVERY 26 SECONDS', size=10)
     return frame(W, H, g, style)
 
-for theme in ('light', 'dark'):
+for theme in ('light',):  # the README is light everywhere, also for dark-mode readers
     use(theme)
     for name, fn in (('sieve-flow', sieve), ('live-rounds', rounds), ('shortlist', shortlist), ('prompt-speed', race)):
         (OUT / f'{name}{"" if theme == "light" else "-dark"}.svg').write_text(fn())

@@ -28,10 +28,7 @@ Built for #BuildHybridAI 2026 with Firebase AI Logic: Gemini Nano on the device,
 
 When you connect an AI assistant to your inbox, it searches and reads widely to find one answer, including mail written by strangers. Sieve turns that around.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/media/sieve-flow-dark.svg">
-  <img src="docs/media/sieve-flow.svg" alt="Animation: emails from your inbox stream into Gemini Nano on your computer and stop there; one line comes out, you approve it, and your AI gets 41 characters and nothing else." width="900">
-</picture>
+<img src="docs/media/sieve-flow.svg" alt="Animation: emails from your inbox stream into Gemini Nano on your computer and stop there; one line comes out, you approve it, and your AI gets 41 characters and nothing else." width="900">
 
 - **Ask in the app.** Gemini Nano searches your Gmail, folders and photos and answers on your device. If you want a reply drafted, Gemini in the cloud writes it from only the line you approved.
 - **Or let your assistant ask.** Any assistant that speaks MCP can call Sieve. The request shows up in Sieve or its Chrome side panel, and you approve one sentence, an excerpt or the whole item.
@@ -68,24 +65,15 @@ Coming soon: it will replace the picture at the top.
 
 We measured every change instead of guessing: a search benchmark on sample data, timings of Gemini Nano in Chrome, and ten live rounds on a real mailbox, with every miss counted.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/media/live-rounds-dark.svg">
-  <img src="docs/media/live-rounds.svg" alt="Animation: ten rows of 27 squares, one per question about a real mailbox. Round 1 has 5 right and 14 missed; round 10 has 24 right and 1 missed." width="900">
-</picture>
+<img src="docs/media/live-rounds.svg" alt="Animation: ten rows of 27 squares, one per question about a real mailbox. Round 1 has 5 right and 14 missed; round 10 has 24 right and 1 missed." width="900">
 
 The first live round answered 5 of 27 questions right. The fixes between rounds were general ones: Gemini Nano suggests other words to search for, plain code finds the newest email for "the latest" questions, and a yes-or-no question gets a small second call. Two sets of questions written before any result was seen scored 11 of 12 each.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/media/shortlist-dark.svg">
-  <img src="docs/media/shortlist.svg" alt="Animation: 68 squares, one per benchmark question. For 65 of them the right item was in the five Gemini Nano reads: 51 ranked first, 14 more in the top five, 3 missed." width="900">
-</picture>
+<img src="docs/media/shortlist.svg" alt="Animation: 68 squares, one per benchmark question. For 65 of them the right item was in the five Gemini Nano reads: 51 ranked first, 14 more in the top five, 3 missed." width="900">
 
 Gemini Nano only ever reads the best five items. Hybrid search (meaning plus keywords), a small reranker and other search words from Gemini Nano put the right one there for 65 of the 68 benchmark questions, among 2,020 items.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/media/prompt-speed-dark.svg">
-  <img src="docs/media/prompt-speed.svg" alt="Animation: bars fill at the measured speed of one Gemini Nano prompt: 2.5 seconds for 3,500 characters, 4 seconds for 6,000, and 23 seconds for 9,000." width="900">
-</picture>
+<img src="docs/media/prompt-speed.svg" alt="Animation: bars fill at the measured speed of one Gemini Nano prompt: 2.5 seconds for 3,500 characters, 4 seconds for 6,000, and 23 seconds for 9,000." width="900">
 
 On the device, prompt length is the cost. Sieve keeps each prompt near 6,000 characters, which is also why it reads five items and not seven.
 
