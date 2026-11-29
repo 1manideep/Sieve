@@ -91,7 +91,7 @@ Gemini Nano only ever reads the best five items. Hybrid search (meaning plus key
 
 On the device, prompt length is the cost. Sieve keeps each prompt near 6,000 characters, which is also why it reads five items and not seven.
 
-Every round, table and caveat: **[How Sieve is tested](https://sieve.manideep.info/how#tests)**.
+Every round, table and caveat: **[How Sieve is tested](https://sieve.manideep.info/how#tests)**. The story behind the numbers: **[manideep.info/blog/sieve](https://manideep.info/blog/sieve)**.
 
 ## Built with Firebase AI Logic
 
@@ -103,6 +103,7 @@ Where each call lives in the code: [docs/DETAILS.md](docs/DETAILS.md#where-the-f
 
 ## Read more
 
+- **[The full story on my blog](https://manideep.info/blog/sieve)**: why I built Sieve, what broke, and how each fix was measured.
 - [How it works](https://sieve.manideep.info/how): the design, the privacy pipeline and the tests, in 16 short sections.
 - [Technical details](docs/DETAILS.md): architecture, the need-to-know ladder, category rules, the relay, the extension, running and testing it.
 
