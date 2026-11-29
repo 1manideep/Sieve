@@ -8,7 +8,7 @@ Sieve is an entry in Google's #BuildHybridAI 2026 hackathon, and judging runs un
 
 ## Your first pull request
 
-1. Pick an issue labelled `good first issue` and comment that you're taking it, so two people don't do the same work.
+1. Pick an issue and comment that you're taking it, so two people don't do the same work. New to the code? Start with `good first issue`. Experienced? Look at `intermediate` and `advanced`, and filter by area: `area: on-device AI`, `area: search and retrieval`, `area: privacy and security`, `area: agents and MCP`, `area: infra and deploy`, `area: Chrome extension`, `area: web app` or `area: evals and research`.
 2. Fork the repository, clone your fork, and make a branch from `dev`.
 3. Set up as below, make the change, and run `npm run check`.
 4. Open the pull request against `dev`, say which issue it closes (`Closes #12`), and add a screenshot if anything visible changed.
