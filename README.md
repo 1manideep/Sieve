@@ -8,7 +8,7 @@ Gemini Nano finds what a task needs in your email, files and photos, on your own
 You see the exact text that would leave, and your AI gets only the line you approve.<br>
 Built for #BuildHybridAI 2026 with Firebase AI Logic: Gemini Nano on the device, Gemini in the cloud.
 
-**[Try it free in your browser](https://sieve.manideep.info/playground)** · [Try on a real computer](https://sieve.manideep.info/try) · [Get the extension](#the-extension) · [How it works](https://sieve.manideep.info/how) · [How it is tested](https://sieve.manideep.info/how#tests) · [Watch the demo](#video)
+**[Try it free in your browser](https://sieve.manideep.info/playground)** · [Real computer](https://sieve.manideep.info/try) · [Extension](#the-extension) · [How it works](https://sieve.manideep.info/how) · [Tests](https://sieve.manideep.info/how#tests) · [Demo video](#video)
 
 [![GitHub stars](https://img.shields.io/github/stars/1manideep/Sieve?style=flat&logo=github&label=stars&color=e3b341)](https://github.com/1manideep/Sieve/stargazers)
 [![BuildHybridAI 2026 entry](https://img.shields.io/badge/%23BuildHybridAI-2026_entry-ff7139)](https://sieve.manideep.info)
