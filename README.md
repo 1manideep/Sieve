@@ -1,10 +1,28 @@
+<div align="center">
+
 # Sieve
 
-Licensed under the [Apache License 2.0](LICENSE).
+**Give AI the answer, not your inbox.** Open source under the [Apache 2.0 license](LICENSE).
 
-**Give AI the answer, not your inbox.** Sieve finds what a task needs in your email, files and photos with Gemini Nano on your own computer, shows you the exact text that would leave, and shares only what you approve.
-
+Gemini Nano finds what a task needs in your email, files and photos, on your own computer.<br>
+You see the exact text that would leave, and your AI gets only the line you approve.<br>
 Built for #BuildHybridAI 2026 with Firebase AI Logic: Gemini Nano on the device, Gemini in the cloud.
+
+**[Try it free in your browser](https://sieve.manideep.info/playground)** · [Try on a real computer](https://sieve.manideep.info/try) · [Get the extension](#the-extension) · [How it works](https://sieve.manideep.info/how) · [How it is tested](https://sieve.manideep.info/how#tests) · [Watch the demo](#video)
+
+[![GitHub stars](https://img.shields.io/github/stars/1manideep/Sieve?style=flat&logo=github&label=stars&color=e3b341)](https://github.com/1manideep/Sieve/stargazers)
+[![BuildHybridAI 2026 entry](https://img.shields.io/badge/%23BuildHybridAI-2026_entry-ff7139)](https://sieve.manideep.info)
+[![Gemini Nano on your device](https://img.shields.io/badge/Gemini_Nano-on_your_device-4285f4)](https://sieve.manideep.info/how)
+[![Firebase AI Logic hybrid inference](https://img.shields.io/badge/Firebase_AI_Logic-hybrid_inference-ffa000)](#where-the-firebase-ai-logic-calls-live)
+[![License Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-blue)](LICENSE)
+[![Live tests, misses included](https://img.shields.io/badge/live_tests-misses_included-2ea44f)](https://sieve.manideep.info/how#tests)
+
+<!-- Swap this picture for the demo video (its thumbnail, linked to YouTube) once the video is public. -->
+<a href="https://sieve.manideep.info/playground"><img src="docs/media/sieve-hero.png" alt="Sieve's side panel next to the Playground: Gemini asked what the landlord said about the deposit, and the panel shows the one sentence that would be sent, with Approve and Deny" width="900"></a>
+
+<sub>The Sieve side panel next to the Playground, with invented sample data. The demo video goes here.</sub>
+
+</div>
 
 ## What you will see with Nano, and without it
 
