@@ -796,6 +796,7 @@ export const TRY = {
   placeholderTitle: 'Your seat appears here',
   placeholderLine: "the demo computer's screen, live, in this frame",
   fullScreen: 'Full screen',
+  fullScreenHint: 'Press Full screen to make the text on the demo computer easy to read.',
   exitFullScreen: 'Exit full screen',
   extend: 'Extend 5 min',
   extendSoon: 'Extending is not available yet.',

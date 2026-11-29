@@ -585,6 +585,7 @@ function Session({ view, onEnded }: { view: Extract<View, { kind: 'granted' }>; 
           </Button>
         </div>
       </div>
+      {full === 'off' ? <p className={styles.footnote}>{TRY.fullScreenHint}</p> : null}
     </section>
   );
 }

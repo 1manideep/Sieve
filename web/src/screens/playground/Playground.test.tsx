@@ -75,7 +75,7 @@ describe('Playground', () => {
     expect(screen.getByRole('link', { name: 'Sieve' })).toHaveAttribute('href', '/');
     expect(screen.getByText('OPEN SOURCE')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Try now' })).toHaveAttribute('href', '/try');
-    expect(screen.getByRole('heading', { level: 1, name: 'Ask your own data. Only one line leaves.' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Ask this sample computer. Only one line leaves.' })).toBeInTheDocument();
     expect(screen.getByText('A pretend computer in your browser. Add files, write test emails, ask anything. Nothing leaves it unless you approve.')).toBeInTheDocument();
     const card = screen.getByRole('region', { name: 'Ask the pretend computer' });
     expect(within(card).getByLabelText('Ask the Playground')).toBeInTheDocument();
@@ -276,6 +276,22 @@ describe('Playground', () => {
     expect(actions.reset).toHaveBeenCalledOnce();
     await vi.waitFor(() => expect(useToasts.getState().toasts.map((t) => t.title)).toContain('The Playground was reset.'));
     expect(usePlayground.getState().tab).toBe('ask');
+  });
+
+  it('inside a demo computer seat (?seat=1) hides Try now and Use your own data, and keeps Reset', async () => {
+    try {
+      render(
+        <MemoryRouter initialEntries={['/playground?seat=1']}>
+          <PlaygroundScreen />
+        </MemoryRouter>,
+      );
+      expect(screen.getByRole('heading', { level: 1, name: 'Ask this sample computer. Only one line leaves.' })).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'Try now' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Use your own data' })).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Reset the device' })).toBeInTheDocument();
+    } finally {
+      window.sessionStorage.removeItem('sieve.seat');
+    }
   });
 
   it('"Use your own data" is fenced: what Google\'s warning asks for and the local folder before Google sign-in', async () => {

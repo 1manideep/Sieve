@@ -20,16 +20,6 @@
 .ms { font: 400 12px/1.4 var(--font-mono); color: var(--color-text-subtle, rgba(255, 255, 255, 0.5)); white-space: nowrap; }
 .check { flex: none; color: var(--color-ok, #6DD58C); }
 
-.dot {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  margin: 0 4px;
-  border-radius: var(--radius-pill, 999px);
-  background: var(--color-accent, #8AB4F8);
-  animation: pulse 1.2s ease-in-out infinite;
-}
-
 .answer { display: grid; gap: var(--space-1); min-width: 0; }
 .eyebrow { margin: 0; font: 400 11px/1.4 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-subtle, rgba(255, 255, 255, 0.5)); }
 .answerText { margin: 0; font: 400 20px/1.4 var(--font-sans); letter-spacing: -0.01em; color: var(--color-text); overflow-wrap: anywhere; }
@@ -38,11 +28,10 @@
 
 .slow { margin: 0; font-size: 14px; color: var(--color-text-muted); }
 
-@keyframes pulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
 @keyframes blink { 50% { opacity: 0; } }
 @keyframes appear { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .card, .dot, .caret { animation: none; }
+  .card, .caret { animation: none; }
 }
 .orb { flex: none; display: inline-flex; width: 20px; height: 20px; }

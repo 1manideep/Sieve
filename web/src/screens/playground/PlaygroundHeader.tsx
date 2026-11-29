@@ -1,14 +1,17 @@
 // PlaygroundHeader (40 section 13.9), in the public header style of the final design: "Sieve" as text, the OPEN
 // SOURCE pill, the Playground tag; on the right the Ask / What has AI seen? tabs, "Reset the device", "Use your own
-// data" (fenced before Google sign-in, 00 D9) or "Back to my data", and the white "Try now".
-import { useRef, useState, type KeyboardEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+// data" (fenced before Google sign-in, 00 D9) or "Back to my data", and the white "Try now". Inside a demo computer
+// seat (?seat=N) the last two are hidden: "Try now" would open the seat page inside the seat, and "Use your own data"
+// would start a Google sign-in on a shared computer.
+import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button, LinkButton } from '@/components/Button/Button';
 import { ConfirmDialog, Dialog } from '@/components/Dialog/Dialog';
 import { APP_NAME } from '@/copy/strings';
 import { PLAYGROUND_COPY, fill } from '@/copy/screens-main';
 import { useSession } from '@/state/session';
 import { waitForGoogle } from '@/components/signIn';
+import { inSeat } from '@/components/TryOnRealComputer/TryOnRealComputer';
 import styles from './playground.module.css';
 
 export interface PlaygroundTabs {
@@ -25,6 +28,8 @@ export interface PlaygroundHeaderProps {
 
 export function PlaygroundHeader({ onReset, tabs }: PlaygroundHeaderProps) {
   const navigate = useNavigate();
+  const { search } = useLocation();
+  const seat = useMemo(() => inSeat(search), [search]);
   const kind = useSession((s) => s.kind);
   const signingIn = useSession((s) => s.signingIn);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -94,7 +99,7 @@ export function PlaygroundHeader({ onReset, tabs }: PlaygroundHeaderProps) {
             <Button variant="ghost" className={styles.headerLink} onClick={() => setConfirmReset(true)}>
               {PLAYGROUND_COPY.reset}
             </Button>
-            {kind === 'google' ? (
+            {seat ? null : kind === 'google' ? (
               <Button variant="ghost" className={styles.headerLink} onClick={() => navigate('/')}>
                 {PLAYGROUND_COPY.backToMine}
               </Button>
@@ -103,9 +108,11 @@ export function PlaygroundHeader({ onReset, tabs }: PlaygroundHeaderProps) {
                 {PLAYGROUND_COPY.useOwn}
               </Button>
             )}
-            <LinkButton to="/try" variant="primary" className={styles.tryNow}>
-              {PLAYGROUND_COPY.tryNow}
-            </LinkButton>
+            {seat ? null : (
+              <LinkButton to="/try" variant="primary" className={styles.tryNow}>
+                {PLAYGROUND_COPY.tryNow}
+              </LinkButton>
+            )}
           </div>
         </div>
       </div>
