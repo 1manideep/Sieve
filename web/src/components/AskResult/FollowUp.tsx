@@ -1,9 +1,10 @@
-// FollowUp (the final design, F3): the pill fixed at the bottom of the conversation column: the question field again,
-// the ladder step as a small chip, the mic, the round white submit the screen passes in, and the footer line. Dock is
-// that bottom strip alone, so the Ask page can keep its prompt card in the same place before the first question.
-import { forwardRef, type ReactNode } from 'react';
-import type { LadderStep } from '@sieve/shared';
-import { ASK_COPY, CONVERSATION_COPY } from '@/copy/screens-main';
+// FollowUp (the final design, F3): the bar fixed at the bottom of the conversation column: the question field again,
+// "Answer with" (Nov 29: Gemini Nano on this computer, or Gemini in the cloud, which asks first), the mic, the round
+// white submit the screen passes in, and the footer line. Dock is that bottom strip alone, so the Ask page can keep its
+// prompt card in the same place before the first question.
+import { forwardRef, useId, type ReactNode } from 'react';
+import type { AnswerWith } from '@/state/ask';
+import { CLOUD_COPY, CONVERSATION_COPY } from '@/copy/screens-main';
 import { QuestionInput, type QuestionInputHandle } from '../QuestionInput/QuestionInput';
 import { Glyph } from './glyphs';
 import { MicButton } from './PromptCard';
@@ -16,10 +17,11 @@ export interface FollowUpProps {
   onChange(q: string): void;
   onSubmit(q: string): void;
   button: ReactNode;
-  step: LadderStep;
+  answerWith: AnswerWith;
+  onAnswerWith(w: AnswerWith): void;
   describedBy?: string;
   children?: ReactNode;
-  /** True while an approval or its draft runs: a new question would replace the one being approved. */
+  /** True while Gemini is asked: a new question would replace the one being approved. */
   disabled?: boolean;
 }
 
@@ -34,9 +36,10 @@ export function Dock({ children }: { children: ReactNode }) {
 }
 
 export const FollowUp = forwardRef<QuestionInputHandle, FollowUpProps>(function FollowUp(
-  { label, placeholder, value, onChange, onSubmit, button, step, describedBy, children, disabled = false },
+  { label, placeholder, value, onChange, onSubmit, button, answerWith, onAnswerWith, describedBy, children, disabled = false },
   ref,
 ) {
+  const withId = useId();
   return (
     <Dock>
       <QuestionInput
@@ -53,9 +56,14 @@ export const FollowUp = forwardRef<QuestionInputHandle, FollowUpProps>(function 
         leading={<Glyph name="plus" size={20} className={styles.plus} />}
         trailing={
           <>
-            <span className={styles.stepChip}>
-              {ASK_COPY.ladderSteps[step]}
-              <Glyph name="chevron" size={14} />
+            <span className={styles.with}>
+              <label htmlFor={withId} className={styles.withLabel}>
+                {CLOUD_COPY.answerWith}
+              </label>
+              <select id={withId} className={styles.select} value={answerWith} onChange={(e) => onAnswerWith(e.target.value as AnswerWith)}>
+                <option value="nano">{CLOUD_COPY.answerWithNano}</option>
+                <option value="cloud">{CLOUD_COPY.answerWithCloud}</option>
+              </select>
             </span>
             <MicButton onText={onChange} compact />
           </>

@@ -1,0 +1,19 @@
+/* The chat row at the top of Ask (Nov 29): "Chats" (one dropdown) at the left, "New chat" at the right. */
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; width: 100%; max-width: 850px; min-width: 0; margin: 0 auto; }
+.menu { position: relative; }
+.toggle, .link { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0; border: 0; background: none; color: var(--color-text-secondary); font: inherit; font-size: 14px; cursor: pointer; }
+.link { min-height: 32px; color: var(--color-accent); font-size: 13px; }
+.panel { position: absolute; z-index: 5; top: 100%; left: 0; display: grid; gap: 8px; width: min(440px, calc(100vw - 32px)); max-height: 60vh; overflow: auto; padding: 8px 14px 10px; border: 1px solid #2e2e35; border-radius: 16px; background: #0d0d11; }
+.panel[hidden] { display: none; }
+.list { display: grid; margin: 0; padding: 0; list-style: none; }
+.row { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid #26262c; }
+.open { display: grid; flex: 1; gap: 2px; min-width: 0; min-height: 44px; padding: 8px 0; border: 0; background: none; color: var(--color-text); font: inherit; text-align: left; cursor: pointer; }
+.title { overflow: hidden; font-size: 14px; white-space: nowrap; text-overflow: ellipsis; }
+.meta, .note { margin: 0; font: 400 12px/1.5 var(--font-mono); color: var(--color-text-muted); }
+.gemini { color: #f6c013; }
+.delete { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: none; color: var(--color-text-muted); cursor: pointer; }
+.foot, .confirm { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; font-size: 13px; }
+@media (max-width: 639px) {
+  .menu:has(.panel:not([hidden])) { flex-basis: 100%; }
+  .panel { position: static; width: 100%; }
+}

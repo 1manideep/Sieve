@@ -13,14 +13,14 @@ export {
 export { verifyAnswer, verifyPrompt, type VerifyOptions, type VerifyValue } from './tasks/verify';
 export { searchWords, parseWords } from './tasks/words';
 export { captionPhoto } from './tasks/caption';
-export { draftReply, draftPrompt } from './tasks/draft';
+export { answerFromText, answerThread, answerPrompt, threadPrompt, fitThread, readCloudReply, type CloudAnswer, type ThreadExchange } from './tasks/cloudAnswer';
 export { codeLabel, isBulkTab, isHealthStrong, isSystemSender, CODE_LABEL_RULES, HEALTH_STRONG } from './tasks/codeLabel';
 export { toJpegPart } from './image';
 
 // Prompts and versions
 export { PROMPT_VERSIONS } from './versions';
 export {
-  LABEL_SYSTEM, LABEL_SCHEMA, SELECT_SYSTEM, SELECT_SCHEMA, VERIFY_SYSTEM, VERIFY_SCHEMA, CAPTION_SYSTEM, DRAFT_SYSTEM, DEFAULT_DRAFT_INSTRUCTION,
+  LABEL_SYSTEM, LABEL_SCHEMA, SELECT_SYSTEM, SELECT_SCHEMA, VERIFY_SYSTEM, VERIFY_SCHEMA, CAPTION_SYSTEM, CLOUD_ANSWER_SYSTEM, NOT_IN_TEXT,
 } from './prompts';
 
 // Setup, availability and the device engine

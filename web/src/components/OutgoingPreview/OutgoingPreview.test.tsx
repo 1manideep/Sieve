@@ -32,16 +32,13 @@ describe('OutgoingPreview', () => {
     await expectNoAxeViolations();
   });
 
-  it('in-app: the instruction block and the total; one redaction reads in the singular', async () => {
-    const instruction = 'Draft a short, polite reply.';
+  it('one redaction reads in the singular', async () => {
     render(
       <main>
-        <OutgoingPreview id="p" label="Exactly what Gemini in the cloud would get" option={option('excerpt', 'Hi [name].', { redactions: 1 })} instruction={instruction} />
+        <OutgoingPreview id="p" label="Exactly what Gemini CLI would receive" option={option('excerpt', 'Hi [name].', { redactions: 1 })} />
       </main>,
     );
-    expect(screen.getByText('Plus your instruction')).toBeInTheDocument();
-    expect(screen.getByTestId('outgoing-instruction').textContent).toBe(`“${instruction}”`);
-    expect(screen.getByText(`10 characters · 1 personal detail hidden on this device · ${10 + instruction.length} characters in total`)).toBeInTheDocument();
+    expect(screen.getByText('10 characters · 1 personal detail hidden on this device')).toBeInTheDocument();
     await expectNoAxeViolations();
   });
 

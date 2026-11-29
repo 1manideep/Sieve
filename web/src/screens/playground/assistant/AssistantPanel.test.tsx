@@ -172,7 +172,7 @@ describe('AssistantPanel', () => {
     const { container } = renderPanel();
     expect(screen.getByText(COPY.honest)).toBeInTheDocument();
     expect(ASSISTANT_SUGGESTIONS).toEqual([
-      'What did my landlord say about the deposit? Draft a reply.',
+      'What did my landlord say about the deposit?',
       'When does my flight to Seattle leave?',
       'What do my test results say?',
     ]);

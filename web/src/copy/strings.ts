@@ -30,7 +30,7 @@ export const SHELL = {
   narrowNotice: 'Sieve is made for a computer. Some screens may feel cramped here.',
   dismiss: 'Dismiss',
   offline:
-    "You're offline. Sieve still searches this device. Requests from other AIs and drafting with the cloud model wait until you're back.",
+    "You're offline. Sieve still searches this device. Requests from other AIs and asking Gemini in the cloud wait until you're back.",
   notifications: 'Notifications',
   working: 'Working',
   // 70 R-PLAT-09: another tab deleted or upgraded the index this tab had open (robust/copy.ts has the same words)
@@ -295,22 +295,30 @@ export const ASK_FLOW = {
   tooSlow: 'Sieve took too long on this device. Nothing was shared.',
   stopped: 'Stopped.',
   keptLocal: 'Kept on this device. Nothing was shared.',
-  draftReady: 'Draft ready.',
-  offlineDraft: "You're offline. Drafting needs the cloud model.",
+  cloudReady: 'Gemini answered.',
   relatedFailed: "Couldn't prepare this item.",
-  approveTrace: (stepLabel: string) => `You approved: ${stepLabel}`,
+  /** The "You allowed" step of the trace: what the person let Gemini in the cloud read (Nov 29). */
+  approveTrace: (scope: string, n: string) => `You let Gemini read ${scope} and your question: ${n} characters, nothing else.`,
   mismatch: "Sieve stopped: the text to send didn't match what you approved. Nothing was sent.",
   receiptFailed: "Couldn't save the receipt, so nothing was sent. Try again.",
 } as const;
 
-/** draftReply errors (40 section 12.3 table). `aborted` is silent. */
-export const DRAFT_ERRORS = {
-  quota: 'The cloud model is busy right now. Try again in a minute.',
-  appCheck: "The cloud model couldn't confirm this is the real Sieve app. Reload the page and try again.",
-  timeout: 'The cloud model took too long. Try again.',
-  tooLong: "That's too long for the cloud model. Pick a lower step.",
-  badOutput: "The cloud model's reply didn't come through properly. Try again.",
-  other: "The cloud model couldn't draft a reply. Try again.",
+/** What Gemini in the cloud may read for a second answer (Nov 29): the ladder steps in plain words. {noun} is the kind. */
+export const CLOUD_SCOPES = {
+  answer: "only Nano's answer",
+  excerpt: 'the lines with the answer',
+  full: 'the whole {noun}, details hidden',
+} as const;
+
+/** Errors of the cloud answer and its follow-ups (were draftReply's, 40 section 12.3 table). `aborted` is silent. */
+export const CLOUD_ERRORS = {
+  quota: 'Gemini in the cloud is busy right now. Try again in a minute.',
+  appCheck: "Gemini in the cloud couldn't confirm this is the real Sieve app. Reload the page and try again.",
+  timeout: 'Gemini in the cloud took too long. Try again.',
+  tooLong: "That's too long for Gemini in the cloud. Let it read less.",
+  badOutput: "Gemini's reply didn't come through properly. Try again.",
+  other: "Gemini in the cloud couldn't answer. Try again.",
+  offline: "You're offline. Asking Gemini needs a connection.",
 } as const;
 
 /** Relay decisions (40 section 11.8). */

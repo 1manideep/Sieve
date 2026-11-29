@@ -35,7 +35,7 @@ export function askCardView(s: AskViewInput, opts: { online: boolean; compose: C
     selected,
     canApprove: s.phase === 'ready' && proposal.outcome === 'ready' && reason === undefined,
     approveBlockedReason: reason,
-    cardPhase: s.phase === 'drafting' || s.phase === 'done' ? 'decided' : 'open',
+    cardPhase: s.phase === 'asking' || s.phase === 'done' ? 'decided' : 'open',
     stepPhrase: stepPhrase(s.step, proposal.item?.kind, itemCount),
     itemCount,
   };

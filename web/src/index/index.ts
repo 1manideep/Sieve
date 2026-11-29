@@ -14,7 +14,7 @@ export { removeRecord, removeRecords, verifyFresh, writeIfCurrent, patchRecord, 
 export type { IntegrityReport, FreshResult, UnverifiedReason } from './consistency';
 
 // 20 section 4: database lifecycle, storage, tabs
-export { clockFor, dataClassOf, openDbNamed, SCHEMA_V1 } from './db';
+export { clockFor, dataClassOf, openDbNamed, SCHEMA_V1, SCHEMA_V2_ADDS } from './db';
 export type { BlobRow, SearchRow, TombstoneRow, VectorRow, ConsentRow, SourceRow, RemoveReason, SourceInventory, IndexingStage } from './db';
 export { ready, wipeDb, closeDb, whenVocabReady } from './lifecycle';
 export { requestPersistence, getStorageStatus, ensureSpace, isQuotaError } from './storage';

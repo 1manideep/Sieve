@@ -15,7 +15,7 @@ export const PURPOSE_NAME: Record<Purpose, string> = {
   'yes-no': 'Reading the answer as yes or no',
   'search-words': 'Thinking of other search words',
   caption: 'Describing the photo',
-  draft: 'Drafting',
+  draft: 'Answering from the text you allowed',
   'injection-check': 'The AI-instruction check',
   'pii-check': 'The personal details check',
 };

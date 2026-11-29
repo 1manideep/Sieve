@@ -12,6 +12,7 @@ import { useShallow } from 'zustand/shallow';
 import { useDocumentTitle } from '@/app/useDocumentTitle';
 import { AskHome } from '@/components/AskResult/AskHome';
 import { AskResult } from '@/components/AskResult/AskResult';
+import { ChatBar } from '@/components/ChatsMenu/ChatBar';
 import { Dock, FollowUp } from '@/components/AskResult/FollowUp';
 import { askModelPill } from '@/components/AskResult/modelPill';
 import { NoticeRow } from '@/components/AskResult/NoticeRow';
@@ -36,8 +37,10 @@ const MODEL_NOTICE_ID = 'ask-model-notice';
 // Loaded only while indexing shows, so the after-sign-in bundle stays inside its budget (40 section 17.1).
 const IndexingCard = lazy(() => import('@/screens/sources/IndexingCard').then((m) => ({ default: m.IndexingCard })));
 
-function runAsk(q?: string): void {
-  useAskReal.getState().ask(q).catch((error: unknown) => console.error(error));
+function runAsk(q?: string, chat = false): void {
+  // In a chat the question bar sends: to Gemini when "Answer with" says so and Gemini has answered here, else Nano.
+  const s = useAskReal.getState();
+  (chat ? s.send(q) : s.ask(q)).catch((error: unknown) => console.error(error));
 }
 
 /** Whether any real source is connected; undefined until known (no notice while unknown). */
@@ -56,7 +59,13 @@ export function AskScreen() {
   const focusWhenIdle = useRef(false);
   const ownerConflict = useSession((s) => s.ownerConflict);
   const online = useNetwork((s) => s.online);
-  const { question, phase, step, approving } = useAskReal(useShallow((s) => ({ question: s.question, phase: s.phase, step: s.step, approving: s.approving })));
+  const { question, phase, approving, answerWith, chat, waitingCloud } = useAskReal(
+    useShallow((s) => ({
+      question: s.question, phase: s.phase, approving: s.approving, answerWith: s.answerWith,
+      chat: s.phase !== 'idle' || s.turns.length > 0 || s.opened !== undefined,
+      waitingCloud: s.phase === 'asking' || s.followUps.some((f) => f.status === 'asking'),
+    })),
+  );
   const { text, setup } = useAvailability(useShallow((s) => ({ text: s.text, setup: s.setup })));
   const { cloudFallback, defaultStep } = useSettings(useShallow((s) => ({ cloudFallback: s.settings.cloudFallbackForOwnData, defaultStep: s.settings.defaultStep })));
   const indexing = useIndexing(useShallow((s) => ({ state: s.state, left: s.left })));
@@ -84,29 +93,30 @@ export function AskScreen() {
 
   // Nov 24: "New ask" in the rail while already on Ask. The link goes to the page that is open, so nothing used to
   // change and the last answer stayed. Each click is a new visit with its own key; a new key on a mounted screen
-  // starts over. Coming back from another screen mounts it afresh and keeps the conversation.
+  // starts over. Coming back from another screen mounts it afresh and keeps the conversation. Nov 29: it is New chat,
+  // so the chat is saved to the history first.
   const visit = useLocation().key;
   const firstVisit = useRef(visit);
   useEffect(() => {
     if (visit === firstVisit.current) return;
     firstVisit.current = visit;
     focusWhenIdle.current = true;
-    useAskReal.getState().reset();
+    useAskReal.getState().newChat().catch((error: unknown) => console.error(error));
   }, [visit]);
 
   // "New ask" returns to the prompt card; the field there takes focus once it exists.
   useEffect(() => {
-    if (phase === 'idle' && focusWhenIdle.current) {
+    if (!chat && focusWhenIdle.current) {
       focusWhenIdle.current = false;
       inputRef.current?.focus();
     }
-  }, [phase]);
+  }, [chat]);
 
   const preparing = phase === 'preparing';
   // As in a chat, a sent question leaves the box empty for the next one; the store keeps the one asked in `asked`.
   const submit = (q: string) => {
     if (gate === 'setting-up') setWaiting(q.trim());
-    else if (gate === 'open') runAsk(q);
+    else if (gate === 'open') runAsk(q, chat);
     else return;
     useAskReal.getState().setQuestion('');
   };
@@ -164,7 +174,7 @@ export function AskScreen() {
   const onChange = (q: string) => useAskReal.getState().setQuestion(q);
 
   let body: ReactNode;
-  if (phase === 'idle') {
+  if (!chat) {
     // F2: the indexing card takes the place of the one-line 'indexing' notice; the other notices stay.
     const indexingShown = indexing.state !== 'idle';
     const homeNotices = notices.filter((n) => n.id !== 'indexing');
@@ -204,17 +214,11 @@ export function AskScreen() {
           useAsk={useAskReal}
           variant="in-app"
           dbKind="real"
-          chat
           notices={others.length > 0 ? renderNotices(others) : undefined}
           setupPct={gate === 'setting-up' ? pct : undefined}
           online={online}
           onSeeReceipts={() => navigate('/seen')}
           receiptsHref="/seen"
-          onAskAgain={() => {
-            focusWhenIdle.current = true;
-            useAskReal.getState().reset();
-            useAskReal.getState().setQuestion('');
-          }}
         />
       </div>
     );
@@ -222,11 +226,14 @@ export function AskScreen() {
 
   return (
     <div className={styles.page} data-phase={phase}>
+      {ownerConflict ? null : <ChatBar useAsk={useAskReal} kind="real" onNewChat={() => {
+            focusWhenIdle.current = true;
+          }} />}
       {body}
       {/* The question box. On the home, in the dock after the chips: a plain box, so a home taller than the window
           scrolls and the box never covers the chips. In a chat, the follow-up pill, held at the bottom of the window
           while the conversation scrolls under it. */}
-      {phase === 'idle' ? (
+      {!chat ? (
         <div className={styles.dock}>
           <Dock>
             <PromptCard
@@ -256,8 +263,9 @@ export function AskScreen() {
           onChange={onChange}
           onSubmit={submit}
           button={submitButton(true)}
-          step={step}
-          disabled={approving || phase === 'drafting'}
+          answerWith={answerWith}
+          onAnswerWith={(w) => useAskReal.getState().setAnswerWith(w)}
+          disabled={approving || waitingCloud}
         >
           {waitingRow}
         </FollowUp>

@@ -4,7 +4,7 @@
 //   Nano 'available' and the mode allows the device: on_device; else the cloud: in_cloud.
 // Outputs are deterministic. Faults come from window.__sieveE2E.faults[purpose], consumed one per call:
 //   'hang', 'hang-while-hidden', 'throw:<DOMException name>', 'ai-error:<code>:<status>', 'bad-json',
-//   'item:<Pn>', 'answer:<text>', 'answers:false' (verify-answer), 'availability:<state>'.
+//   'item:<Pn>', 'answer:<text>' (select-answer and draft), 'answers:false' (verify-answer), 'availability:<state>'.
 import type { NanoAvailability } from '@sieve/shared';
 import type { E2EHooks, SieveE2E } from '../e2e';
 import type { HybridCaller, ModelCallResult, ModelSpec, SdkPart } from '../hybrid';
@@ -118,8 +118,13 @@ function reply(spec: ModelSpec, prompt: string, recordIds: string[], fault: stri
     case 'caption':
       return JSON.stringify({ caption: FIXED_CAPTION });
     case 'draft': {
-      const approved = /<<<\n([\s\S]*?)\n>>>/.exec(prompt)?.[1] ?? '';
-      return `Draft: ${approved}`;
+      // The cloud answer (cloudAnswer.ts): 'answer:<text>' replies with that text (NOT_IN_TEXT first for "not in
+      // the text"); a follow-up names its new question; a first ask repeats the first sentence of the allowed text.
+      if (fault?.startsWith('answer:')) return fault.slice(7);
+      const next = /^New question: (.*)$/m.exec(prompt)?.[1];
+      if (next !== undefined) return `Follow-up answer: ${next}`;
+      const allowed = /<<<\n([\s\S]*?)\n>>>/.exec(prompt)?.[1] ?? '';
+      return `Cloud answer: ${(allowed.match(/[^.!?]+[.!?]/)?.[0] ?? allowed).trim()}`;
     }
     case 'injection-check': {
       const canaries = (state().canaries ?? DEFAULT_CANARIES).map((c) => c.toLowerCase());

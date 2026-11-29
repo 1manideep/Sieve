@@ -213,7 +213,7 @@ describe('Ask', () => {
     expect(screen.queryByText('Your index is up to date.')).toBeNull();
   });
 
-  it('preparing: Stop replaces Ask; ready (F3): the question bubble, the gate with the exact text, the follow-up pill', async () => {
+  it('preparing: Stop replaces Ask; ready (F3): the question bubble, the second-answer choice with the exact text, the follow-up bar', async () => {
     const stop = vi.fn();
     act(() => {
       useAskReal.setState({
@@ -228,23 +228,28 @@ describe('Ask', () => {
     await expectNoAxeViolations();
     act(() => useAskReal.setState({ phase: 'ready', proposal: landlordReady, step: 'answer' }));
     expect(screen.getByText(landlordReady.question)).toBeInTheDocument();
-    // a chat: the answer alone, with Copy, Open the item and Details under it; the card stays closed until asked for
+    // a chat: the answer and its meta line, with Copy, Open the email and Details under it; the details stay closed
     expect(screen.getByText(DEPOSIT_ANSWER)).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Send this to Gemini in the cloud?' })).toBeNull();
+    expect(screen.getByTestId('answer-meta')).toHaveTextContent('Gemini Nano · this computer · from "Re: Deposit for the apartment"');
+    expect(screen.queryByRole('heading', { name: 'Second answer from Gemini in the cloud?' })).toBeNull();
     expect(screen.queryByTestId('outgoing-text')).toBeNull();
     expect(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Open the item' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Open the email' })).toBeInTheDocument();
     const details = screen.getByRole('button', { name: 'Details' });
     expect(details).toHaveAttribute('aria-expanded', 'false');
     await expectNoAxeViolations();
     await userEvent.click(details);
     expect(screen.getByRole('button', { name: 'Hide details' })).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByRole('heading', { name: 'Send this to Gemini in the cloud?' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Second answer from Gemini in the cloud?' })).toBeInTheDocument();
     expect(screen.getByTestId('outgoing-text').textContent).toBe(DEPOSIT_ANSWER);
+    expect(screen.getByRole('heading', { name: 'What happened' })).toBeInTheDocument();
     expect(screen.getByLabelText('Ask a follow-up')).toHaveAttribute('placeholder', 'Ask a follow-up about your own data');
+    // "Answer with": Gemini Nano on this computer until Gemini has answered in this chat
+    expect(screen.getByRole('combobox', { name: 'Answer with' })).toHaveValue('nano');
     expect(screen.getByRole('button', { name: 'Ask' })).toBeInTheDocument();
     expect(screen.getByText('Only what you approve leaves your computer. Sieve can make mistakes; the receipt never does.')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 3, name: 'Might also matter' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Might also matter (2)' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'New chat' })).toBeInTheDocument();
     await expectNoAxeViolations();
   });
 
@@ -267,7 +272,8 @@ function answered(proposal: Proposal, requestId = proposal.requestId) {
   act(() => useAskReal.setState({ phase: 'ready', requestId, question: '', asked: proposal.question, proposal, step: 'answer' }));
 }
 
-const card = () => screen.queryByRole('article', { name: 'Result' });
+/** The details of an answer: the outcome's panel (any outcome but an answer) or the second-answer choice. */
+const card = () => document.querySelector('[data-outcome], [data-testid="cloud-choice"]');
 const details = () => screen.getByRole('button', { name: /^(Details|Hide details)$/ });
 
 describe('Ask as a chat', () => {
@@ -307,10 +313,11 @@ describe('Ask as a chat', () => {
       expect(details()).toHaveAttribute('aria-expanded', 'false');
       // nothing to copy and no item to open: a Health item is never opened, even here
       expect(screen.queryByRole('button', { name: 'Copy' })).toBeNull();
-      expect(screen.queryByRole('button', { name: 'Open the item' })).toBeNull();
+      expect(screen.queryByRole('button', { name: /^Open the/ })).toBeNull();
       await userEvent.click(details());
       expect(details()).toHaveAttribute('aria-expanded', 'true');
       expect(card()).toHaveAttribute('data-outcome', proposal.outcome);
+      expect(screen.getByRole('heading', { name: 'What happened' })).toBeInTheDocument();
       await userEvent.click(details());
       expect(card()).toBeNull();
     }
@@ -321,15 +328,13 @@ describe('Ask as a chat', () => {
     renderAsk();
     answered(landlordReady);
     await userEvent.click(details());
-    expect(card()).toBeInTheDocument();
-    expect(screen.getByText(/^Searched .* picked 1/)).toBeInTheDocument();
+    expect(screen.getByTestId('cloud-choice')).toBeInTheDocument();
     act(() => useAskReal.setState({ phase: 'preparing', requestId: 'r2', proposal: undefined, liveSteps: [] }));
     expect(details()).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByTestId('preparing-card')).toBeNull();
     answered(landlordReady, 'r2');
     expect(screen.getByText(DEPOSIT_ANSWER)).toBeInTheDocument();
     expect(card()).toBeNull();
-    expect(screen.queryByText(/^Searched .* picked 1/)).toBeNull();
   });
 
   it('"New ask" while already on Ask starts over: the last question goes and the run stops (Nov 24)', async () => {
@@ -404,7 +409,7 @@ describe('Ask as a chat', () => {
     answered(uploadNeedsConsent);
     expect(screen.getByText('Allow the cloud model to read this item?')).toBeInTheDocument();
     expect(card()).toBeNull();
-    expect(screen.getByRole('button', { name: 'Open the item' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Open the document' })).toBeInTheDocument();
     await expectNoAxeViolations();
     await userEvent.click(screen.getByRole('button', { name: 'Allow the cloud for this item' }));
     expect(allowCloudFor).toHaveBeenCalledWith('upload:upload-1');
@@ -435,7 +440,8 @@ describe('Ask as a chat', () => {
     answered(errorOutcome);
     const box = screen.getByLabelText('Ask a follow-up');
     await userEvent.type(box, 'Where is my lease?{Enter}');
-    expect(run).toHaveBeenLastCalledWith('Where is my lease?');
+    // the bar sends: with "Answer with" on Nano, a new question on this computer
+    expect(run).toHaveBeenLastCalledWith('Where is my lease?', { cloudFirst: false });
     expect(box).toHaveValue('');
     expect(await screen.findByText('Where is my lease?')).toBeInTheDocument();
     await screen.findByRole('button', { name: 'Try again' });
@@ -487,5 +493,38 @@ describe('Ask as a chat', () => {
     expect(screen.getByText(blocking)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Ask' })).toHaveAccessibleDescription(blocking);
     await expectNoAxeViolations();
+  });
+
+  it('New chat saves this chat on this computer and starts over; Chats lists it; a saved chat opens read only; Clear chat history empties it', async () => {
+    useSession.setState({ kind: 'google', user: { uid: 'u1', isAnonymous: false }, ownerConflict: false });
+    await db.table('chats').clear();
+    renderAsk();
+    act(() => useAskReal.setState({ phase: 'ready', requestId: 'r1', question: '', asked: landlordReady.question, proposal: landlordReady, step: 'excerpt', chatId: 'chat-a', chatStartedAt: Date.now(), reset: useAskReal.getInitialState().reset, newChat: useAskReal.getInitialState().newChat, openChat: useAskReal.getInitialState().openChat, forget: useAskReal.getInitialState().forget }));
+    await userEvent.click(screen.getByRole('button', { name: 'New chat' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Ask your own data. Only one line leaves.' })).toBeInTheDocument();
+    expect(await db.table('chats').count()).toBe(1);
+    await userEvent.click(await screen.findByRole('button', { name: 'Chats' }));
+    expect(await screen.findByText('Saved only on this computer.')).toBeInTheDocument();
+    const row = await screen.findByRole('button', { name: new RegExp(`^${landlordReady.question.replace(/[.?]/g, '\\$&')}`) });
+    await expectNoAxeViolations();
+    await userEvent.click(row);
+    expect(await screen.findByTestId('saved-chat')).toBeInTheDocument();
+    expect(screen.getByText(DEPOSIT_ANSWER)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Copy' })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Chats' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Clear chat history' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Clear all' }));
+    expect(await screen.findByText('No saved chats yet.')).toBeInTheDocument();
+    expect(await db.table('chats').count()).toBe(0);
+    expect(useAskReal.getState().opened).toBeUndefined();
+  });
+
+  it('"Answer with" in the question bar switches between Gemini Nano and Gemini in the cloud', async () => {
+    renderAsk();
+    answered(landlordReady);
+    const select = screen.getByRole('combobox', { name: 'Answer with' });
+    expect(within(select).getAllByRole('option').map((o) => o.textContent)).toEqual(['Gemini Nano, this computer', 'Gemini in the cloud, asks first']);
+    await userEvent.selectOptions(select, 'cloud');
+    expect(useAskReal.getState().answerWith).toBe('cloud');
   });
 });

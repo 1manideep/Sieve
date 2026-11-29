@@ -58,7 +58,8 @@ export function badgeFor(step: TraceStep, opts: { sampleData?: boolean; neverRul
   return { tone: 'cloud', text: name + suffix };
 }
 
-function detailLines(step: TraceStep): string[] {
+/** The technical facts of a step: plain code, the mode asked for, what the SDK reported, the model, what left. */
+export function detailLines(step: TraceStep): string[] {
   const lines: string[] = [];
   if (step.where === 'code') lines.push(TRACE_COPY.plainCode);
   if (step.modeRequested) lines.push(fill(TRACE_COPY.askedFor, { mode: step.modeRequested }));

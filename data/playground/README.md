@@ -88,7 +88,7 @@ The Playground chips (40 section 13.9) and the test-only questions of 20 section
 
 | Id | Question | Expected item | Also in the top 5 | Rule |
 |---|---|---|---|---|
-| landlord | What did my landlord say about the deposit? Draft a reply. | pg-mail-02 (Dana, "Re: Deposit for the apartment") | pg-mail-01 or pg-mail-03 (same thread) | Home: approve |
+| landlord | What did my landlord say about the deposit? | pg-mail-02 (Dana, "Re: Deposit for the apartment") | pg-mail-01 or pg-mail-03 (same thread) | Home: approve |
 | hotdog | Find the photo where I had five hot dogs in my mouth | pg-photo-01 (by caption) | pg-photo-02 | Photos: approve |
 | bank | What's my latest bank balance? | pg-mail-11 (ending balance $3,482.17) | pg-mail-12 | Money: ask-first |
 | health | What do my test results say? | pg-mail-15 (blocked: title and sender only) | | Health: never |

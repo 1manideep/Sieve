@@ -87,8 +87,8 @@ export function PlaygroundScreen() {
   const { text, image, setup } = useAvailability(useShallow((s) => ({ text: s.text, image: s.image, setup: s.setup })));
   const online = useNetwork((s) => s.online);
   const receipts = useReceipts((s) => s.receipts);
-  const { proposal, phase, requestId, question } = useAskPlayground(
-    useShallow((s) => ({ proposal: s.proposal, phase: s.phase, requestId: s.requestId, question: s.question })),
+  const { proposal, phase, requestId, asked, chat } = useAskPlayground(
+    useShallow((s) => ({ proposal: s.proposal, phase: s.phase, requestId: s.requestId, asked: s.proposal?.question ?? s.asked, chat: s.turns.length > 0 || s.opened !== undefined })),
   );
   const db = useDb('playground');
   const narrow = useMediaQuery(NARROW);
@@ -179,6 +179,8 @@ export function PlaygroundScreen() {
   };
 
   const reset = async () => {
+    // The chat first: a save it still had queued must not land after the wipe (Reset clears the Playground's chats).
+    useAskPlayground.getState().reset();
     try {
       await usePlayground.getState().reset();
     } catch (error) {
@@ -206,7 +208,7 @@ export function PlaygroundScreen() {
               size="sm"
               onClick={() => {
                 setBefore({ trace: proposal?.trace ?? [], ms: selectMs(proposal), requestId });
-                ask(question);
+                ask(asked);
               }}
             >
               {APPROVAL_COPY.askAgainDevice}
@@ -257,7 +259,7 @@ export function PlaygroundScreen() {
   }
 
   // Before a question (or while the sample data is still being set up) the Ask tab is F2, whose headline is the h1.
-  const hero = pg.tab === 'ask' && (phase === 'idle' || setupNotice !== undefined);
+  const hero = pg.tab === 'ask' && ((phase === 'idle' && !chat) || setupNotice !== undefined);
   const tabs = { tab: pg.tab, onTab: (t: 'ask' | 'seen') => usePlayground.getState().setTab(t), seenCount: receipts.length, ids };
 
   return (

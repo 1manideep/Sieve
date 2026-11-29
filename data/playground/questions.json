@@ -5,7 +5,7 @@
     {
       "id": "landlord",
       "chip": true,
-      "text": "What did my landlord say about the deposit? Draft a reply.",
+      "text": "What did my landlord say about the deposit?",
       "expectTop": "pg-mail-02",
       "expectInTopK": [
         "pg-mail-02"

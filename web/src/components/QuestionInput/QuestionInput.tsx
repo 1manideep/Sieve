@@ -33,7 +33,7 @@ export interface QuestionInputProps {
   leading?: ReactNode;
   trailing?: ReactNode;
   autoFocus?: boolean;
-  /** The field waits (the follow-up while an approval or a draft runs): no typing, no submit. */
+  /** The field waits (the follow-up while Gemini is asked): no typing, no submit. */
   disabled?: boolean;
 }
 

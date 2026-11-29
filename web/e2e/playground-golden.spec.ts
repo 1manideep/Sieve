@@ -1,11 +1,12 @@
-// The golden path in the Playground (40 sections 12 and 19.2; acceptance AT-1 to AT-4).
+// The golden path in the Playground (40 sections 12 and 19.2; acceptance AT-1 to AT-4). Nov 29, 2026: the answer,
+// then a second answer from Gemini in the cloud on the text the person allows (in place of the draft).
 import { expect, test } from '@playwright/test';
-import { DEPOSIT_ANSWER, fakeDraft } from './fixtures/fakeModel';
-import { APPROVE, DRAFT_HEADING, INSTRUCTION, LANDLORD, LANDLORD_OTHER_SENTENCE, askChip, chip, openPlayground, openTrace, tabTo, traceRow } from './fixtures/helpers';
+import { DEPOSIT_ANSWER, fakeCloudAnswer } from './fixtures/fakeModel';
+import { ASK_GEMINI, LANDLORD, LANDLORD_OTHER_SENTENCE, askChip, chip, openPlayground, openTrace, result, tabTo, traceRow } from './fixtures/helpers';
 import { cloudCalls, prepareStubs, seamCalls } from './fixtures/stubs';
 
 test.describe('Playground golden path', () => {
-  test('on-device model ready: answer on the device, draft in the cloud, one receipt', async ({ page }) => {
+  test('on-device model ready: answer on the device, a second answer from Gemini in the cloud, one receipt', async ({ page }) => {
     const { forbidden, errors } = await prepareStubs(page, { availability: 'available' });
     await openPlayground(page, errors);
     await expect(page.getByRole('button', { name: 'Use your own data' })).toBeVisible();
@@ -13,47 +14,55 @@ test.describe('Playground golden path', () => {
     await chip(page, LANDLORD).click();
     // A running trace row appears before the result.
     await expect(page.getByTestId('preparing-card').locator('[data-status="running"]').first()).toBeVisible();
-    await expect(page.locator('article[aria-label="Result"]')).toBeVisible({ timeout: 45_000 });
+    await expect(result(page)).toBeVisible({ timeout: 45_000 });
 
-    await expect(page.getByRole('radio', { name: '1 · Answer only' })).toHaveAttribute('aria-checked', 'true');
-    await expect(page.getByTestId('outgoing-text')).toHaveText(DEPOSIT_ANSWER);
+    // The answer, and its one meta line: Gemini Nano on this computer, from the item.
+    await expect(page.getByTestId('answer-headline')).toHaveText(DEPOSIT_ANSWER);
+    await expect(page.getByTestId('answer-meta').first()).toHaveText('Gemini Nano · this computer · from "Re: Deposit for the apartment"');
+    // The second-answer choice starts at the lines with the answer, and shows them exactly, with the count.
+    const reads = page.getByRole('combobox', { name: 'It reads' });
+    await expect(reads).toHaveValue('excerpt');
+    const excerpt = (await page.getByTestId('outgoing-text').textContent()) ?? '';
+    expect(excerpt).toContain('$1,200');
+    expect(excerpt).not.toContain(LANDLORD_OTHER_SENTENCE);
+    const chars = excerpt.length + LANDLORD.length;
+    await expect(page.getByTestId('outgoing-count')).toHaveText(`${chars} characters with your question`);
     expect(await cloudCalls(page)).toHaveLength(0);
+    await expect(page.getByTestId('steps-summary')).toHaveText(/ · nothing left this computer$/);
 
-    // The gate says in plain words what each button does (Nov 29).
-    await expect(page.getByTestId('gate-what-happens')).toContainText(`Gemini in the cloud gets only these ${41 + INSTRUCTION.length} characters`);
-    // "What happened, step by step" starts folded: its rows are out of sight until it is opened.
-    await expect(page.getByTestId('trace-total').first()).toHaveText('Nothing left this computer');
-    await expect(traceRow(page, 'select')).toBeHidden();
-    await page.getByRole('button', { name: APPROVE }).click();
-    await expect(page.getByRole('heading', { name: DRAFT_HEADING })).toBeVisible();
-    await expect(page.getByTestId('draft-text')).toHaveText(fakeDraft(DEPOSIT_ANSWER));
+    await page.getByRole('button', { name: ASK_GEMINI }).click();
+    const cloud = page.getByTestId('cloud-answer');
+    await expect(cloud).toContainText(fakeCloudAnswer(excerpt));
+    await expect(cloud.getByTestId('answer-meta')).toHaveText(`Gemini in the cloud · read ${chars} characters you allowed`);
+    // the whole choice gives way to one line, and asking again brings it back
+    await expect(page.getByRole('button', { name: 'Ask Gemini again with more or less' })).toBeVisible();
+    await expect(page.getByTestId('cloud-choice')).toHaveCount(0);
+    await expect(reads).toHaveCount(0);
+    await expect(page.getByTestId('steps-summary')).toHaveText(new RegExp(` · ${chars} characters went to the cloud$`));
+
+    // Every step, where it ran as the SDK reported it.
     await openTrace(page);
-    await expect(traceRow(page, 'select').getByText('On this computer · Gemini Nano')).toBeVisible();
-    await expect(traceRow(page, 'draft').getByText('Gemini in the cloud', { exact: true })).toBeVisible();
-    // The step sentences are plain (Nov 29): the tag says where and the time has its own column, so a sentence says
-    // neither; the search says how it found its matches.
+    await expect(traceRow(page, 'select')).toContainText('This computer · Gemini Nano');
+    await expect(page.locator('li[data-kind="draft"][data-where="cloud"]')).toContainText('Gemini in the cloud');
+    await expect(page.locator('li[data-kind="draft"][data-where="cloud"]')).toContainText(`Answered your question from the text you allowed: ${chars} characters went to the cloud`);
     await expect(page.locator('li[data-kind="retrieve"] span[dir="auto"]').filter({ hasText: /^Found / })).toHaveText(/^Found \d+ likely match(es)? by meaning/);
     await expect(traceRow(page, 'answer').locator('span[dir="auto"]')).toHaveText('Checked the answer: the item answers the question');
-    await expect(traceRow(page, 'draft').locator('span[dir="auto"]')).toHaveText(`Drafted a reply from the approved text: ${41 + INSTRUCTION.length} characters of your data went to the cloud`);
-    const sentences = await page.locator('article[aria-label="Result"] li[data-kind] span[dir="auto"]').allTextContents();
+    await expect(traceRow(page, 'select')).toContainText('Asked for: PREFER_ON_DEVICE');
+    await expect(traceRow(page, 'select')).toContainText('The Firebase SDK reported: on this device');
+    const sentences = await page.locator('li[data-kind] span[dir="auto"]').allTextContents();
     expect(sentences.filter((t) => /this device|\d+ ms\b/.test(t))).toEqual([]);
-    await expect(page.getByTestId('trace-total').first()).toHaveText(`${41 + INSTRUCTION.length} characters went to the cloud`);
-    // Each row's technical details (the mode asked for, what the SDK reported) stay folded until its info button.
-    await expect(traceRow(page, 'select').getByText('Asked for: PREFER_ON_DEVICE')).toBeHidden();
-    await traceRow(page, 'select').getByRole('button', { name: 'Details for this step' }).click();
-    await expect(traceRow(page, 'select').getByText('Asked for: PREFER_ON_DEVICE')).toBeVisible();
 
-    // Exactly one cloud call: the approved text and the instruction, nothing else from the email.
-    const cloud = await cloudCalls(page);
-    expect(cloud.map((c) => c.purpose)).toEqual(['draft']);
-    expect(cloud[0].prompt).toContain(DEPOSIT_ANSWER);
-    expect(cloud[0].prompt).toContain(INSTRUCTION);
-    expect(cloud[0].prompt).not.toContain(LANDLORD_OTHER_SENTENCE);
+    // Exactly one cloud call: the question and the allowed lines, nothing else from the email.
+    const sent = await cloudCalls(page);
+    expect(sent.map((c) => [c.purpose, c.mode, c.data])).toEqual([['draft', 'PREFER_IN_CLOUD', 'approved']]);
+    expect(sent[0].prompt).toContain(excerpt);
+    expect(sent[0].prompt).toContain(LANDLORD);
+    expect(sent[0].prompt).not.toContain(LANDLORD_OTHER_SENTENCE);
 
     // Every model call of the visit (11 section 10.7): loading and indexing the sample data make none; the question
     // makes one search-words (other words for the search, from the question alone), one select-answer, one
     // verify-answer on the chosen item (10 section 12.3 step 12b), then one injection-check and one pii-check on the
-    // text that would leave, all on the device.
+    // text that would leave, all on the device; then the one cloud answer.
     const calls = await seamCalls(page);
     expect(calls.map((c) => c.purpose)).toEqual(['search-words', 'select-answer', 'verify-answer', 'injection-check', 'pii-check', 'draft']);
     expect(calls[0]).toMatchObject({ recordIds: [], sdkReported: 'on_device' });
@@ -66,7 +75,7 @@ test.describe('Playground golden path', () => {
     await expect(page.locator('li[data-kind="pii"][data-where="device"]').getByText('No more personal details in the text to share')).toBeVisible();
 
     await page.getByRole('tab', { name: 'What has AI seen? (1)' }).click();
-    await expect(page.getByTestId('receipt-what')).toHaveText('Answer only from "Re: Deposit for the apartment"');
+    await expect(page.getByTestId('receipt-what')).toHaveText('Excerpt from "Re: Deposit for the apartment"');
     expect(forbidden).toEqual([]);
   });
 
@@ -76,12 +85,13 @@ test.describe('Playground golden path', () => {
     await page.getByRole('radio', { name: 'Not available (simulate)' }).click();
     await expect(page.getByText('Simulated: no on-device model')).toBeVisible();
     await askChip(page, LANDLORD);
+    await expect(page.getByTestId('answer-meta').first()).toHaveText('Gemini in the cloud · sample data · from "Re: Deposit for the apartment"');
     await openTrace(page);
-    await expect(traceRow(page, 'select').getByText('Gemini in the cloud (sample data)')).toBeVisible();
-    // The banner title; its message repeats the phrase ("...so the sample data ran in the cloud.").
+    await expect(traceRow(page, 'select')).toContainText('Gemini in the cloud (sample data)');
+    // The warning's title, in the choice right above Ask Gemini.
     await expect(page.getByText('Sample data ran in the cloud', { exact: true })).toBeVisible();
-    await page.getByRole('button', { name: APPROVE }).click();
-    await expect(page.getByTestId('draft-text')).toHaveText(fakeDraft(DEPOSIT_ANSWER));
+    await page.getByRole('button', { name: ASK_GEMINI }).click();
+    await expect(page.getByTestId('cloud-answer')).toContainText('Cloud answer: ');
     // Without the on-device model the share-time injection check of sample data runs in the cloud (as the ingest check
     // did before); the personal details check never leaves the device, so it is skipped.
     const cloud = (await cloudCalls(page)).map((c) => c.purpose);
@@ -100,7 +110,7 @@ test.describe('Playground golden path', () => {
     await field.fill(LANDLORD);
     await field.press('Enter');
     await expect.poll(() => count('select-answer'), { timeout: 45_000 }).toBe(2);
-    await expect(page.getByRole('button', { name: APPROVE }).last()).toBeVisible({ timeout: 45_000 });
+    await expect(page.getByRole('button', { name: ASK_GEMINI }).last()).toBeVisible({ timeout: 45_000 });
     expect([await count('verify-answer'), await count('injection-check'), await count('pii-check')]).toEqual([2, 1, 1]);
     await openTrace(page);
     await expect(page.getByText('This exact text was checked before: no hidden instructions').first()).toBeVisible();
@@ -113,26 +123,27 @@ test.describe('Playground golden path', () => {
     await expect(option).toHaveAttribute('aria-disabled', 'true');
     await expect(page.getByText(/No on-device model in this Chrome\. Sample files run in the cloud and are labelled\./)).toBeVisible();
     await askChip(page, LANDLORD);
+    await page.getByRole('combobox', { name: 'It reads' }).selectOption('answer');
     await expect(page.getByTestId('outgoing-text')).toHaveText(DEPOSIT_ANSWER);
-    await page.getByRole('button', { name: APPROVE }).click();
-    await expect(page.getByTestId('draft-text')).toHaveText(fakeDraft(DEPOSIT_ANSWER));
+    await page.getByRole('button', { name: ASK_GEMINI }).click();
+    await expect(page.getByTestId('cloud-answer')).toContainText(fakeCloudAnswer(DEPOSIT_ANSWER));
   });
 
-  test('keyboard only: chip, ladder, approve', async ({ page }) => {
+  test('keyboard only: chip, what Gemini reads, Ask Gemini', async ({ page }) => {
     const { errors } = await prepareStubs(page, { availability: 'available' });
     await openPlayground(page, errors);
     await tabTo(page, chip(page, LANDLORD));
     await page.keyboard.press('Enter');
-    await expect(page.locator('article[aria-label="Result"]')).toBeVisible({ timeout: 45_000 });
-    const answer = page.getByRole('radio', { name: '1 · Answer only' });
-    await tabTo(page, answer);
-    await page.keyboard.press('ArrowRight');
-    await expect(page.getByRole('radio', { name: '2 · Excerpt' })).toHaveAttribute('aria-checked', 'true');
-    await expect(page.getByTestId('outgoing-text')).not.toHaveText(DEPOSIT_ANSWER);
-    const excerpt = (await page.getByTestId('outgoing-text').textContent()) ?? '';
-    await tabTo(page, page.getByRole('button', { name: APPROVE }));
+    await expect(result(page)).toBeVisible({ timeout: 45_000 });
+    const reads = page.getByRole('combobox', { name: 'It reads' });
+    await tabTo(page, reads);
+    // A closed select takes type-to-select from the keyboard ("o" for "only Nano's answer"); the arrows open its list.
+    await page.keyboard.type('o');
+    await expect(reads).toHaveValue('answer');
+    await expect(page.getByTestId('outgoing-text')).toHaveText(DEPOSIT_ANSWER);
+    await tabTo(page, page.getByRole('button', { name: ASK_GEMINI }));
     await page.keyboard.press('Enter');
-    // The excerpt was approved, so the seam's draft is "Draft: " plus the excerpt (60 section 3.9.1).
-    await expect(page.getByTestId('draft-text')).toHaveText(fakeDraft(excerpt));
+    // Nano's answer was what Gemini could read, so the seam's answer repeats it (60 section 3.9.1).
+    await expect(page.getByTestId('cloud-answer')).toContainText(fakeCloudAnswer(DEPOSIT_ANSWER));
   });
 });

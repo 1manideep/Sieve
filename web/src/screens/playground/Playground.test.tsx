@@ -90,7 +90,7 @@ describe('Playground', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'What is on this computer' })).toBeInTheDocument();
     const suggestions = screen.getByText('Try asking').parentElement as HTMLElement;
     expect(within(suggestions).getAllByRole('button').map((b) => b.textContent)).toEqual([
-      'What did my landlord say about the deposit? Draft a reply.',
+      'What did my landlord say about the deposit?',
       'Find the photo where I had five hot dogs in my mouth',
       "What's my latest bank balance?",
       'What do my test results say?',
@@ -126,19 +126,23 @@ describe('Playground', () => {
     start.mockRestore();
   });
 
-  it('a chip asks; the ready result shows the exact text and the sample-data trace', async () => {
+  it('a chip asks; the ready result shows the answer, the second-answer choice with the exact text, and the steps', async () => {
     renderPlayground();
-    await userEvent.click(screen.getByRole('button', { name: 'What did my landlord say about the deposit? Draft a reply.' }));
-    expect(ask).toHaveBeenCalledWith('What did my landlord say about the deposit? Draft a reply.');
+    await userEvent.click(screen.getByRole('button', { name: 'What did my landlord say about the deposit?' }));
+    expect(ask).toHaveBeenCalledWith('What did my landlord say about the deposit?');
     act(() => useAskPlayground.setState({ phase: 'ready', requestId: 'r1', proposal: landlordReady, step: 'answer' }));
     // F3: the conversation replaces the home; the headline is gone and the page keeps a hidden h1.
     expect(await screen.findByTestId('outgoing-text')).toHaveTextContent(DEPOSIT_ANSWER);
     expect(screen.getByTestId('outgoing-text').textContent).toBe(DEPOSIT_ANSWER);
     expect(screen.getByRole('heading', { level: 1, name: 'Playground' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: `Approve and send ${DEPOSIT_ANSWER.length + 'Draft a short, polite reply.'.length} characters` })).toBeInTheDocument();
+    // Nov 29: the same chat as Ask, with Details open: the choice of what Gemini reads, then what happened
+    expect(screen.getByTestId('answer-meta')).toHaveTextContent('Gemini Nano · this computer · from "Re: Deposit for the apartment"');
+    expect(screen.getByRole('combobox', { name: 'It reads' })).toHaveValue('answer');
+    expect(screen.getByRole('button', { name: 'Ask Gemini' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'What happened' })).toBeInTheDocument();
     expect(screen.getByLabelText('Ask the Playground')).toHaveAttribute('placeholder', 'Ask a follow-up about this computer');
-    expect(screen.getByRole('radio', { name: '1 · Answer only' })).toHaveAttribute('aria-checked', 'true');
-    expect(screen.getByText('Home · shares with your approval')).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Answer with' })).toHaveValue('nano');
+    expect(screen.getByRole('button', { name: 'New chat' })).toBeInTheDocument();
     await expectNoAxeViolations();
   });
 
@@ -187,7 +191,8 @@ describe('Playground', () => {
     act(() => useAvailability.setState({ text: 'available', setup: { state: 'done' } }));
     expect(useToasts.getState().toasts.map((t) => t.title)).toContain('Gemini Nano is ready. From now on, answers stay on this computer.');
     await userEvent.click(await screen.findByRole('button', { name: 'Ask again on this device' }));
-    expect(ask).toHaveBeenCalledWith('deposit?');
+    // the question asked, not what the box holds
+    expect(ask).toHaveBeenCalledWith(landlordCloud.question);
     act(() => useAskPlayground.setState({ phase: 'ready', requestId: 'r3', proposal: landlordReady }));
     expect(await screen.findByText('Before: in the cloud, 1800 ms · Now: on this device, 9400 ms')).toBeInTheDocument();
     expect(screen.getByText('On this device, nothing left your computer.')).toBeInTheDocument();

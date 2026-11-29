@@ -1,0 +1,21 @@
+/* The details under an answer (Nov 29): open, hairline dividers, no boxes. */
+.part { display: grid; gap: 16px; min-width: 0; padding-top: 24px; border-top: 1px solid #26262c; }
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.title { margin: 0; font: 500 17px/1.3 var(--font-sans); }
+.title:focus { outline: none; }
+.title:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+.reads { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--color-text-secondary); }
+.select { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #3a3a42; background: #111115; color: #fff; font: inherit; font-size: 14px; cursor: pointer; }
+.text { margin: 0; font-size: 15px; line-height: 1.6; color: var(--color-text-body); white-space: pre-wrap; overflow-wrap: anywhere; }
+.count { font: 400 12px/1.5 var(--font-mono); color: var(--color-text-muted); white-space: nowrap; }
+.warnings { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.5; color: var(--color-warn-text); }
+.warnings [data-warning='pii-redacted'] { color: var(--color-text-secondary); }
+.actions, .after { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.after { font-size: 14px; color: var(--color-text-muted); }
+.flush { margin-left: -12px; }
+.note, .error { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--color-text-secondary); }
+.error { color: var(--color-warn-text); }
+.related { display: grid; gap: 8px; }
+.related > div[hidden] { display: none; }
+.link { display: inline-flex; align-items: center; gap: 4px; justify-self: start; min-height: 40px; padding: 0; border: 0; background: none; color: var(--color-accent); font: inherit; font-size: 14px; cursor: pointer; }
+.receipt { color: var(--color-accent); font-size: 14px; }

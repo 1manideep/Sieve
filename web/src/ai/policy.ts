@@ -24,7 +24,7 @@ export function consentsOf(db: SieveDb): ConsentTable | undefined {
 }
 
 export const POLICY_MESSAGES = {
-  draftNotApproved: 'Drafts are made only from text you approved.',
+  draftNotApproved: 'Gemini in the cloud reads only text you approved.',
   notSetUp: 'The on-device model is not set up yet.',
   stillDownloading: 'The on-device model is still downloading.',
   noDevice: 'This Chrome has no on-device model.',

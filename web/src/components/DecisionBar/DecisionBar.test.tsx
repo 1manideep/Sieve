@@ -34,7 +34,7 @@ describe('DecisionBar', () => {
   });
 
   it.each([
-    "You're offline. Drafting needs the cloud model.",
+    "You're offline. Asking Gemini needs a connection.",
     "You're offline. Sieve can send this when you're back online.",
     'This is more than Sieve sends at once (8,000 characters). Untick an item or pick a lower step.',
     "This step isn't available.",

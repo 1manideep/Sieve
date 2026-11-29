@@ -1,17 +1,14 @@
 // Page helpers for the Playground specs. Copy is written out exactly as 40 quotes it, so a copy change fails here.
 import { expect, type Locator, type Page } from '@playwright/test';
 
-export const LANDLORD = 'What did my landlord say about the deposit? Draft a reply.';
+export const LANDLORD = 'What did my landlord say about the deposit?';
 export const HEALTH = 'What do my test results say?';
 export const BANK = "What's my latest bank balance?";
 export const PARCEL = 'What does the parcel delivery email want?';
 export const MY_TEST = 'What does my test email want?';
-export const INSTRUCTION = 'Draft a short, polite reply.';
-/** The gate's blue button carries the count it would send: "Approve and send 69 characters". */
-export const APPROVE = /^Approve and send [\d,]+ characters$/;
-export const KEEP_HERE = 'Keep it here';
-/** The draft's heading names the count that left: "Gemini drafted a reply from those 69 characters alone". */
-export const DRAFT_HEADING = /^Gemini drafted a reply from those [\d,]+ characters alone$/;
+/** The second-answer choice (Nov 29): Ask Gemini (text only) and No thanks. */
+export const ASK_GEMINI = 'Ask Gemini';
+export const NO_THANKS = 'No thanks';
 
 /** Open the Playground and wait for the pretend computer to be ready; a seeding failure fails fast with the console errors. */
 export async function openPlayground(page: Page, errors: string[] = []): Promise<void> {
@@ -77,17 +74,22 @@ export function traceRow(page: Page, kind: string): Locator {
   return page.locator(`li[data-kind="${kind}"]`).first();
 }
 
-/** "What happened, step by step" is folded under the result (the final design); open it to read the rows. */
+/** "What happened" shows the stages; "Show all steps" lists every step with where it ran (the rows to read). */
 export async function openTrace(page: Page): Promise<void> {
-  const toggle = page.locator('article[aria-label="Result"]').getByRole('button', { name: 'What happened, step by step' }).first();
+  const toggle = page.getByRole('button', { name: /^(Show|Hide) all steps$/ }).last();
   if ((await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click();
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
 }
 
-/** Ask a suggestion and wait for its result card. */
+/** The details of the answer the Playground shows open: the second-answer choice, or another outcome's panel. */
+export function result(page: Page): Locator {
+  return page.locator('[data-testid="cloud-choice"], [data-outcome]').last();
+}
+
+/** Ask a suggestion and wait for its result. */
 export async function askChip(page: Page, text: string): Promise<void> {
   await chip(page, text).click();
-  await expect(page.locator('article[aria-label="Result"]')).toBeVisible({ timeout: 45_000 });
+  await expect(result(page)).toBeVisible({ timeout: 45_000 });
 }
 
 /** Press Tab until the locator has focus (at most `max` presses). */

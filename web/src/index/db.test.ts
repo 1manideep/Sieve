@@ -7,7 +7,7 @@ import { dropDb, freshDb, until } from '../../../tests/harness/indexEnv';
 import { setMlClient } from '../ml/client';
 import { DB_VERSION, PLAYGROUND_NOW, SEARCH_FINGERPRINT, STORAGE_RECHECK } from './config';
 import { checkIntegrity } from './consistency';
-import { SCHEMA_V1, SieveDb, clockFor, dataClassOf, openDb, peekDb } from './db';
+import { SCHEMA_V1, SCHEMA_V2_ADDS, SieveDb, clockFor, dataClassOf, openDb, peekDb } from './db';
 import { onIndexEvent } from './events';
 import { IngestError, ingest } from './ingest';
 import { DbBlockedError, deleteDbOrTimeout, ready } from './lifecycle';
@@ -22,8 +22,8 @@ vi.mock('@/privacy/sanitize/sanitize', async () => ({ sanitizeIncoming: (await i
 beforeEach(() => setMlClient(createHashEmbedClient()));
 afterEach(() => setMlClient(null));
 
-describe('A-DB-1: names, singletons, the eight stores', () => {
-  it('opens both databases by name, once per kind, with exactly the SCHEMA_V1 indexes', async () => {
+describe('A-DB-1: names, singletons, the eight stores and the chats of version 2', () => {
+  it('opens both databases by name, once per kind, with exactly the SCHEMA_V1 indexes plus the chats store', async () => {
     const real = openDb('real');
     const pg = openDb('playground');
     expect(real.name).toBe(REAL_DB_NAME);
@@ -31,7 +31,9 @@ describe('A-DB-1: names, singletons, the eight stores', () => {
     expect(openDb('real')).toBe(real);
     await real.open();
     const stores = Object.fromEntries(real.tables.map((t) => [t.name, [t.schema.primKey.src, ...t.schema.indexes.map((i) => i.src)].join(', ')]));
-    expect(stores).toEqual(SCHEMA_V1);
+    expect(stores).toEqual({ ...SCHEMA_V1, ...SCHEMA_V2_ADDS });
+    expect(SCHEMA_V2_ADDS).toEqual({ chats: 'id, updatedAt' });
+    expect(real.verno).toBe(2);
     expect(clockFor(pg)).toBe(PLAYGROUND_NOW);
     expect(dataClassOf(real, { source: 'playground' })).toBe('own');
     expect(dataClassOf(pg, { source: 'playground' })).toBe('sample');
@@ -46,7 +48,7 @@ describe('A-DB-3: the search fingerprint is pinned to DB_VERSION', () => {
   });
 });
 
-describe('A-DB-2: a v1 database opens under a v2 that clears search and vectors', () => {
+describe('A-DB-2: a database opens under a later version that clears search and vectors', () => {
   it('keeps records; the integrity check rebuilds the keyword index and queues every embeddable record', async () => {
     const v1 = freshDb();
     const name = v1.name;
@@ -59,10 +61,11 @@ describe('A-DB-2: a v1 database opens under a v2 that clears search and vectors'
     const { closeDb } = await import('./lifecycle');
     await closeDb(v1);
 
+    // Version 2 added the chats store (Nov 29, 2026), so the next version to clear search and vectors is 3.
     class V2 extends SieveDb {
       constructor() {
         super(name, 'real');
-        this.version(2).stores({}).upgrade(async (tx) => {
+        this.version(3).stores({}).upgrade(async (tx) => {
           await tx.table('search').clear();
           await tx.table('vectors').clear();
         });

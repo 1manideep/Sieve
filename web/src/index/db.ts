@@ -1,9 +1,13 @@
 // The IndexedDB layout (01 section 5, 20 section 4): SieveDb, schema, openDb, ready, clockFor, dataClassOf, wipeDb.
+// Version 2 (Nov 29, 2026) adds one store, `chats`: the Ask page's and the Playground's past chats. They hold answers
+// from the person's own data, so they live here and nowhere else, and every wipe of this database (Delete my account,
+// "Clear it and continue", the Playground's Reset) takes them with it.
 import Dexie, { type EntityTable } from 'dexie';
 import { PLAYGROUND_DB_NAME, REAL_DB_NAME } from '@sieve/shared';
 import type { IndexRecord, Receipt, SourceKind } from '@sieve/shared';
 import { PLAYGROUND_NOW } from './config';
 import { emitIndexEvent } from './events';
+import type { StoredChat } from '@/state/types';
 import type { SkipReason, SourceErrorCode, SourcePhase } from '../sources/types';
 
 export type RemoveReason = 'source-deleted' | 'trashed' | 'user-removed' | 'disconnected' | 'moved';
@@ -55,6 +59,11 @@ export const SCHEMA_V1 = {
   consents: 'recordId',
 } as const;
 
+/** Version 2: past chats, newest first by updatedAt. Adds a store and changes nothing in the version 1 stores. */
+export const SCHEMA_V2_ADDS = {
+  chats: 'id, updatedAt',
+} as const;
+
 export class SieveDb extends Dexie {
   records!: EntityTable<IndexRecord, 'id'>;
   blobs!: EntityTable<BlobRow, 'id'>;
@@ -64,6 +73,7 @@ export class SieveDb extends Dexie {
   sources!: EntityTable<SourceRow, 'kind'>;
   receipts!: EntityTable<Receipt, 'id'>;
   consents!: EntityTable<ConsentRow, 'recordId'>;
+  chats!: EntityTable<StoredChat, 'id'>;
   readonly sieveKind: 'real' | 'playground';
   /** Another tab deleted or upgraded this database: the handle is closed for good, and the tab must reload. */
   stale = false;
@@ -71,6 +81,7 @@ export class SieveDb extends Dexie {
     super(name);
     this.sieveKind = sieveKind;
     this.version(1).stores(SCHEMA_V1);
+    this.version(2).stores(SCHEMA_V2_ADDS);
     this.on('versionchange', () => {
       // Another tab waits for this connection to close (delete, Clear it and continue, Reset, an upgrade). Close now
       // and keep it closed: Dexie's own handler (skipped by returning false) would reopen on the next query.

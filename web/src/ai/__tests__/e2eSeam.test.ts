@@ -40,12 +40,14 @@ describe('the e2e model seam (60 section 3.9.1, 70 section 15.4)', () => {
     window.__sieveE2E = { nano: 'available', faults: { 'select-answer': ['bad-json', 'item:none'], draft: ['ai-error:fetch-error:429'], label: ['availability:downloading'] } };
     const first = await runModel({ purpose: 'select-answer', mode: 'PREFER_ON_DEVICE', data: 'sample', prompt: 'Question: x\n\nP1\n<<<\nHello.\n>>>', schema: SELECT_SCHEMA });
     expect(first.ok && first.value).toEqual({ item: 'none', answer: '' });
-    const draft = await runModel({ purpose: 'draft', mode: 'PREFER_IN_CLOUD', data: 'approved', prompt: 'Instruction: x\n\nApproved text:\n<<<\nHi.\n>>>' });
+    const draft = await runModel({ purpose: 'draft', mode: 'PREFER_IN_CLOUD', data: 'approved', prompt: 'Question: x\n\nText the person allowed you to read:\n<<<\nHi.\n>>>' });
     expect(!draft.ok && draft.error.code).toBe('quota');
     const label = await runModel({ purpose: 'label', mode: 'ONLY_ON_DEVICE', data: 'own', prompt: 'x' });
     expect(!label.ok && label.error.code).toBe('downloading');
-    const draft2 = await runModel<string>({ purpose: 'draft', mode: 'PREFER_IN_CLOUD', data: 'approved', prompt: 'Instruction: x\n\nApproved text:\n<<<\nHi.\n>>>' });
-    expect(draft2.ok && draft2.value).toBe('Draft: Hi.');
+    const draft2 = await runModel<string>({ purpose: 'draft', mode: 'PREFER_IN_CLOUD', data: 'approved', prompt: 'Question: x\n\nText the person allowed you to read:\n<<<\nHi.\n>>>' });
+    expect(draft2.ok && draft2.value).toBe('Cloud answer: Hi.');
+    const follow = await runModel<string>({ purpose: 'draft', mode: 'PREFER_IN_CLOUD', data: 'approved', prompt: 'Question: x\nYour answer: y\n\nNew question: And then?' });
+    expect(follow.ok && follow.value).toBe('Follow-up answer: And then?');
   });
 
   it('a hang fault waits until the timeout', async () => {

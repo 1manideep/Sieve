@@ -249,7 +249,7 @@ export const HOW_SECTIONS: readonly HowSection[] = [
         ul: [
           '**Never leaves the device:** mail and file contents, the index, subjects and previews, photo captions, personal details found in them, and answers that were not approved.',
           '**Reaches Firebase:** who asked, the question, the status of the request, the approved text until it is collected, receipts without content, settings and grants.',
-          "**Reaches Gemini in the cloud:** text the person approved, when they ask Sieve to draft a reply from it. A person's own data goes to the cloud for any other step only if they turn on cloud fallback and allow that single request.",
+          "**Reaches Gemini in the cloud:** text the person approved and their question, when they ask Gemini for a second answer, and that conversation again for their follow-ups. A person's own data goes to the cloud for any other step only if they turn on cloud fallback and allow that single request.",
         ],
       },
     ],
@@ -469,7 +469,7 @@ export const HOW_SECTIONS: readonly HowSection[] = [
             ['The second check', DEVICE_ONLY, 'As for the answer'],
             ['Categories, photo captions, the check for hidden instructions', DEVICE_ONLY, 'As for the answer'],
             ['The personal details pass', DEVICE_ONLY, DEVICE_ONLY],
-            ['Draft a reply', 'Cloud from approved text only', 'The same'],
+            ['A second answer and follow-ups', 'Cloud from approved text only', 'The same'],
           ],
         },
       },

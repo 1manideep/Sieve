@@ -16,19 +16,10 @@
 }
 .followUp > * { width: 100%; }
 .plus { flex: none; color: var(--color-text-secondary, rgba(255, 255, 255, 0.75)); }
-.stepChip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex: none;
-  height: 36px;
-  padding: 0 12px;
-  border-radius: var(--radius-pill, 999px);
-  font-size: 13px;
-  color: var(--color-text-secondary, rgba(255, 255, 255, 0.75));
-}
+.with { display: inline-flex; align-items: center; gap: 8px; flex: none; font-size: 13px; color: var(--color-text-muted); }
+.select { min-height: 40px; max-width: 100%; padding: 0 12px; border-radius: 999px; border: 1px solid #3a3a42; background: #16161b; color: #fff; font: inherit; cursor: pointer; }
 .note { margin: 0; font: 400 11px/1.5 var(--font-mono); color: var(--color-text-muted, rgba(255, 255, 255, 0.6)); text-align: center; }
 
-@media (max-width: 479px) {
-  .stepChip { display: none; }
+@media (max-width: 559px) {
+  .withLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 }

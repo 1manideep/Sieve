@@ -1,7 +1,8 @@
 // AskPanel (40 section 13.9): the Playground's Ask tab, in the final design. Before a question, F2: the headline, the
 // quiet rows (the no-model note, seeding), the glass prompt card and the suggestions. After one, F3: the conversation
-// and the follow-up pill. "What is on this computer" follows in both, in the same place in the tree, so adding a file
-// or a test email works mid-conversation and the row keeps its state. The store is useAskPlayground throughout.
+// as a chat (Nov 29: the same as Ask, with Details open, Chats and New chat) and the follow-up bar. "What is on this
+// computer" follows in both, in the same place in the tree, so adding a file or a test email works mid-conversation
+// and the row keeps its state. The store is useAskPlayground throughout; its chats stay in the Playground's database.
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useShallow } from 'zustand/shallow';
 import { useAskPlayground } from '@/state/ask';
@@ -9,6 +10,7 @@ import { PLAYGROUND_SETTINGS } from '@/state/settings';
 import { PLAYGROUND_COPY } from '@/copy/screens-main';
 import { AskHome } from '@/components/AskResult/AskHome';
 import { AskResult } from '@/components/AskResult/AskResult';
+import { ChatBar } from '@/components/ChatsMenu/ChatBar';
 import { FollowUp } from '@/components/AskResult/FollowUp';
 import { usePreferredStep } from '@/components/AskResult/preferredStep';
 import { AskButton, PromptCard } from '@/components/AskResult/PromptCard';
@@ -38,7 +40,13 @@ export interface AskPanelProps {
 
 export function AskPanel(props: AskPanelProps) {
   const { id, labelledBy, hidden, model, suggestions, online, onAsk, onSeeReceipts, headerSlot, sampleData, nanoSettingUp, setupNotice, computer, onAttach } = props;
-  const { question, phase, step, approving } = useAskPlayground(useShallow((s) => ({ question: s.question, phase: s.phase, step: s.step, approving: s.approving })));
+  const { question, phase, approving, answerWith, chat, waitingCloud } = useAskPlayground(
+    useShallow((s) => ({
+      question: s.question, phase: s.phase, approving: s.approving, answerWith: s.answerWith,
+      chat: s.phase !== 'idle' || s.turns.length > 0 || s.opened !== undefined,
+      waitingCloud: s.phase === 'asking' || s.followUps.some((f) => f.status === 'asking'),
+    })),
+  );
   const inputRef = useRef<QuestionInputHandle>(null);
   const focusWhenIdle = useRef(false);
   const [preferred, setPreferred] = usePreferredStep(useAskPlayground, PLAYGROUND_SETTINGS.defaultStep);
@@ -47,11 +55,11 @@ export function AskPanel(props: AskPanelProps) {
   const preparing = phase === 'preparing';
 
   useEffect(() => {
-    if (phase === 'idle' && focusWhenIdle.current) {
+    if (!chat && focusWhenIdle.current) {
       focusWhenIdle.current = false;
       inputRef.current?.focus();
     }
-  }, [phase]);
+  }, [chat]);
 
   const notices =
     note || setupNotice ? (
@@ -84,10 +92,19 @@ export function AskPanel(props: AskPanelProps) {
     );
 
   const onChange = (q: string) => useAskPlayground.getState().setQuestion(q);
+  // In a chat the bar sends: to Gemini when "Answer with" says so and Gemini has answered here, else Nano.
+  const send = (q: string) => {
+    const store = useAskPlayground.getState();
+    store.send(q).catch((error: unknown) => console.error(error));
+    store.setQuestion('');
+  };
 
   return (
     <div id={id} role="tabpanel" aria-labelledby={labelledBy} hidden={hidden} className={styles.askPanel}>
-      {phase === 'idle' || setupNotice ? (
+      {setupNotice ? null : <ChatBar useAsk={useAskPlayground} kind="playground" onNewChat={() => {
+            focusWhenIdle.current = true;
+          }} />}
+      {!chat || setupNotice ? (
         <AskHome
           headlineLines={PLAYGROUND_COPY.headlineLines}
           lead={PLAYGROUND_COPY.intro}
@@ -122,14 +139,10 @@ export function AskPanel(props: AskPanelProps) {
             dbKind="playground"
             online={online}
             onSeeReceipts={onSeeReceipts}
-            onAskAgain={() => {
-              focusWhenIdle.current = true;
-              useAskPlayground.getState().reset();
-              useAskPlayground.getState().setQuestion('');
-            }}
             headerSlot={headerSlot}
             sampleData={sampleData}
             nanoSettingUp={nanoSettingUp}
+            detailsOpen
           />
           <FollowUp
             ref={inputRef}
@@ -137,15 +150,16 @@ export function AskPanel(props: AskPanelProps) {
             placeholder={PLAYGROUND_COPY.followUpPlaceholder}
             value={question}
             onChange={onChange}
-            onSubmit={onAsk}
+            onSubmit={send}
             button={submitButton(true)}
-            step={step}
-            disabled={approving || phase === 'drafting'}
+            answerWith={answerWith}
+            onAnswerWith={(w) => useAskPlayground.getState().setAnswerWith(w)}
+            disabled={approving || waitingCloud}
           />
         </div>
       )}
       <div className={styles.computerSlot}>{computer}</div>
-      {phase === 'idle' || setupNotice ? (
+      {!chat || setupNotice ? (
         <div className={styles.homeFooter}>
           {setupNotice ? null : <p className={styles.idle}>{PLAYGROUND_COPY.idleHint}</p>}
           <p className={styles.footerLine}>{PLAYGROUND_COPY.footerLine}</p>

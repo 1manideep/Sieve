@@ -9,9 +9,8 @@ import styles from './OutgoingPreview.module.css';
 
 export interface OutgoingPreviewProps {
   id: string;
-  label: string;          // "What would leave this device" | "Exactly what {aiName} would receive" | "What the cloud model would read"
+  label: string;          // "Exactly what {aiName} would receive" | "What the cloud model would read"
   option: StepOption;     // composed; option.text is rendered exactly, through RedactedText
-  instruction?: string;   // in-app: rendered as a second block
   overLimit?: boolean;
   /** Leave out the characters-and-redactions line (the gate shows it next to its buttons instead). */
   hideFooter?: boolean;
@@ -34,7 +33,7 @@ function SharedPhoto({ image }: { image: SharedImage }) {
   return <img ref={ref} className={styles.image} alt={OUTGOING_COPY.imageAlt} width={image.width} height={image.height} />;
 }
 
-export function footerText(option: StepOption, instruction?: string): string {
+export function footerText(option: StepOption): string {
   // a file is not text: its size, and the plain fact that nothing in it was masked (never "No personal details found")
   if (option.file) return fill(OUTGOING_COPY.fileFooter, { size: sharedFileSize(option.file.bytes) });
   const parts = [fill(OUTGOING_COPY.chars, { chars: formatCount(option.chars) })];
@@ -45,11 +44,10 @@ export function footerText(option: StepOption, instruction?: string): string {
         ? OUTGOING_COPY.redactionsOne
         : fill(OUTGOING_COPY.redactionsMany, { n: formatCount(option.redactions) }),
   );
-  if (instruction !== undefined) parts.push(fill(OUTGOING_COPY.total, { n: formatCount(option.chars + instruction.length) }));
   return parts.join(' · ');
 }
 
-export function OutgoingPreview({ id, label, option, instruction, overLimit = false, hideFooter = false }: OutgoingPreviewProps) {
+export function OutgoingPreview({ id, label, option, overLimit = false, hideFooter = false }: OutgoingPreviewProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [scrolls, setScrolls] = useState(false);
 
@@ -71,15 +69,7 @@ export function OutgoingPreview({ id, label, option, instruction, overLimit = fa
         {option.image ? <SharedPhoto image={option.image} /> : null}
         {option.file ? <p className={styles.over}>{OUTGOING_COPY.fileNote}</p> : null}
       </div>
-      {instruction !== undefined ? (
-        <div className={styles.instruction}>
-          <p className={styles.label}>{OUTGOING_COPY.plusInstruction}</p>
-          <p className={styles.instructionText} dir="auto" data-testid="outgoing-instruction">
-            “{instruction}”
-          </p>
-        </div>
-      ) : null}
-      {hideFooter ? null : <p className={styles.footer}>{footerText(option, instruction)}</p>}
+      {hideFooter ? null : <p className={styles.footer}>{footerText(option)}</p>}
       {overLimit ? <p className={styles.over}>{OUTGOING_COPY.overLimit}</p> : null}
     </section>
   );

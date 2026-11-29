@@ -35,8 +35,12 @@ export const PASSAGE_SNAP_CHARS = 200;                       // how far a core m
 export const ANSWER_MAX_CHARS = 300;
 export const EXCERPT_MAX_CHARS = 600;
 export const CAPTION_MAX_CHARS = 200;
-export const DRAFT_MAX_CHARS = 2000;
-export const DRAFT_INSTRUCTION_MAX_CHARS = 200;
+export const CLOUD_ANSWER_MAX_CHARS = 1200;                  // a cloud answer kept for the screen and the next follow-up
+// A follow-up resends the conversation so far (questions, text already allowed, Gemini's answers), newest first until
+// either cap: at most 8 earlier turns and 12,000 characters, so a long thread never grows without limit. The largest
+// single turn (8,000 characters of text, a 500-character question and an answer) always fits.
+export const THREAD_MAX_TURNS = 8;
+export const THREAD_MAX_CHARS = 12000;
 export const CLOUD_PROMPT_MAX_CHARS = 60000;
 
 export const LABEL_BATCH_SIZE = 10;                          // measured 6 to 9 s per 10

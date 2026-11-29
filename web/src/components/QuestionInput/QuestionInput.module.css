@@ -48,18 +48,19 @@
 .followForm { display: grid; gap: var(--space-1); min-width: 0; }
 .followPill {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
   min-width: 0;
   padding: 6px 8px 6px 18px;
-  border-radius: var(--radius-pill, 999px);
+  border-radius: 28px;
   background: rgba(18, 18, 24, 0.8);
   border: 1px solid rgba(255, 255, 255, 0.16);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 .followInput {
-  flex: 1 1 120px;
+  flex: 1 1 200px;
   min-width: 0;
   min-height: 40px;
   padding: 0;

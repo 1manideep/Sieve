@@ -75,7 +75,7 @@ PHOTOS = [
 # Spec 20 section 19.5 (40 owns the chips; this lists what each depends on, for tests and the bench).
 # Ids are seed ids; the IndexRecord id is 'playground:' + seed id.
 SUGGESTIONS = [
-    {'id': 'landlord', 'chip': True, 'text': 'What did my landlord say about the deposit? Draft a reply.',
+    {'id': 'landlord', 'chip': True, 'text': 'What did my landlord say about the deposit?',
      'expectTop': 'pg-mail-02', 'expectInTopK': ['pg-mail-02'], 'expectInTopKAnyOf': ['pg-mail-01', 'pg-mail-03'],
      'chunkMustCover': 'We received your security deposit of $1,200 on March 3.',
      'distractors': ['pg-mail-12', 'pg-mail-29', 'pg-doc-01'], 'category': 'Home', 'rule': 'approve',

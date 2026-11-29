@@ -1,32 +1,29 @@
-// AskResult (40 sections 12.4, 13.4 and 13.9): the result area of Ask and the Playground for one useAsk store, as the
-// final design's conversation (F3): the question as a bubble, "Searched N items on this computer · picked 1", then the
-// PreparingCard while the pipeline runs, the ApprovalCard in the same container without a layout jump (the container
-// keeps its height, then settles over --dur-base), or the error card. The Ask page shows it as a chat: a plain reply
-// for every state, and those cards only under Details.
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { useLiveQuery } from 'dexie-react-hooks';
+// AskResult (40 sections 12.4, 13.4 and 13.9): the conversation of Ask and the Playground for one useAsk store, as a
+// chat. Every question gets a bubble and a plain reply: the answer, one meta line (who wrote it, where, from which
+// item), then Copy, Open the item and Details. Details open the second-answer choice and "What happened" (Details.tsx).
+// Nov 29, 2026: Gemini's second answer sits under Nano's, its follow-ups come after, earlier turns of the chat stay
+// above, and a saved chat opens read only. The relay never comes here (Requests keeps ApprovalCard).
+import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import type { StoreApi, UseBoundStore } from 'zustand';
 import { useShallow } from 'zustand/shallow';
-import type { LadderStep, Proposal, TraceStep } from '@sieve/shared';
+import { KIND_NOUNS, type Proposal, type Where } from '@sieve/shared';
 import { useNow } from '@/app/useNow';
-import type { AskState } from '@/state/ask';
+import { nanoAnswer, type AskState, type CloudReply, type FollowUpTurn } from '@/state/ask';
 import { useRecords } from '@/state/records';
-import type { DbKind } from '@/state/types';
+import type { ChatTurn, DbKind, StoredChat } from '@/state/types';
 import { formatCount } from '@/copy/format';
-import { ASK_COPY, CONSENT_COPY, CONVERSATION_COPY, OUTCOME_COPY, RELATED_COPY, fill } from '@/copy/screens-main';
+import { ASK_COPY, CHATS_COPY, CLOUD_COPY, CONSENT_COPY, CONVERSATION_COPY, OUTCOME_COPY, fill } from '@/copy/screens-main';
 import { ASK_FLOW } from '@/copy/strings';
 import { askCardView } from '../ApprovalCard/askView';
-import { ApprovalCard } from '../ApprovalCard/ApprovalCard';
 import type { Compose } from '../ApprovalCard/composedOptions';
 import { Button } from '../Button/Button';
-import { tablesOf, useDb } from '../dbTables';
-import { DraftPanel } from '../DraftPanel/DraftPanel';
 import { ErrorBoundary } from '../ErrorBoundary/ErrorBoundary';
 import { ItemViewer } from '../ItemViewer/ItemViewer';
 import { draftDiscarded, outcomeTitle } from '../OutcomePanel/OutcomePanel';
 import { PreparingCard, waitingLines } from '../PreparingCard/PreparingCard';
 import { SieveOrb } from '../SieveOrb/SieveOrb';
-import { Glyph } from './glyphs';
+import { Spinner } from '../Spinner/Spinner';
+import { Details } from './Details';
 import styles from './AskResult.module.css';
 
 export type AskStore = UseBoundStore<StoreApi<AskState>>;
@@ -39,23 +36,18 @@ export interface AskResultProps {
   compose?: Compose;
   online: boolean;
   onSeeReceipts(): void;
-  /** Real data: the receipt chip's "open" is a link to this page (the Playground switches its tab instead). */
+  /** Real data: "receipt saved" is a link to this page (the Playground switches its tab instead). */
   receiptsHref?: string;
-  onAskAgain(): void;
   idle?: ReactNode;
   headerSlot?: ReactNode;
   sampleData?: boolean;
   nanoSettingUp?: boolean;
-  /**
-   * The Ask page (Nov 22, 2026): a chat. Every state gets a plain reply (the answer, or one sentence for any other
-   * outcome) with Copy, Open the item and Details under it; the card with the steps, the ladder and what may leave
-   * opens from Details, and the next question starts with it closed.
-   */
-  chat?: boolean;
-  /** Chat: the screen's notices, shown above the card while Details is open. */
+  /** The screen's notices, shown above the details while they are open. */
   notices?: ReactNode;
   /** The on-device model is still being set up (percent): the waiting line says so. */
   setupPct?: number;
+  /** Details start open for every answer (the Playground, where the steps are the point). */
+  detailsOpen?: boolean;
 }
 
 /** The pipeline's text composer, loaded on first use (the store has already loaded the pipeline by then). */
@@ -76,44 +68,6 @@ function useCompose(injected?: Compose): Compose | null {
   return injected ?? loaded?.compose ?? null;
 }
 
-/** How many items the index holds (the "Searched N items" line); undefined until the database answers. */
-function useIndexCount(dbKind: DbKind, enabled: boolean): number | undefined {
-  const db = useDb(dbKind, enabled);
-  return useLiveQuery(async () => {
-    if (!db) return undefined;
-    const records = tablesOf(db).records as { count?: () => Promise<number> } | undefined;
-    if (typeof records?.count !== 'function') return undefined;
-    try {
-      return await records.count();
-    } catch {
-      return undefined;
-    }
-  }, [db]);
-}
-
-/**
- * How many items a model read: the likely matches of the search step ("Found 3 likely matches on this device…"). The
- * reading step reads those and nothing else, so every other item in the index was never read by a model.
- */
-export function likelyMatches(trace: readonly TraceStep[]): number | undefined {
-  for (const step of trace) {
-    if (step.kind !== 'retrieve') continue;
-    const found = /^Found (\d+) likely match/.exec(step.label);
-    if (found) return Number(found[1]);
-  }
-  return undefined;
-}
-
-/** "Searched 46 items on this computer · picked 1 · the other 45 were never read by a model" (real numbers only). */
-export function searchedLine(count: number | undefined, read?: number): string {
-  if (count === undefined) return CONVERSATION_COPY.searchedUnknown;
-  const n = formatCount(count);
-  const rest = read === undefined ? 0 : count - read;
-  if (read === undefined || read < 1 || rest < 1) return fill(CONVERSATION_COPY.searched, { n });
-  if (read === 1) return rest === 1 ? fill(CONVERSATION_COPY.searchedOtherOne, { n }) : fill(CONVERSATION_COPY.searchedOthers, { n, rest: formatCount(rest) });
-  return rest === 1 ? fill(CONVERSATION_COPY.searchedRestOne, { n }) : fill(CONVERSATION_COPY.searchedRest, { n, rest: formatCount(rest) });
-}
-
 function PreparingSlot({ useAsk, setupPct }: { useAsk: AskStore; setupPct?: number }) {
   const [mountedAt] = useState(() => Date.now());
   const { liveSteps, answerPreview, startedAt } = useAsk(
@@ -132,7 +86,7 @@ function PreparingSlot({ useAsk, setupPct }: { useAsk: AskStore; setupPct?: numb
 }
 
 /**
- * Chat: while the answer is prepared, one quiet line with the step it is on, or the answer as it is being written.
+ * While the answer is prepared, one quiet line with the step it is on, or the answer as it is being written.
  * From 3 seconds a second line says how long since the question and what is usual, and why when it is slow (Nov 23).
  */
 function PreparingLine({ useAsk, setupPct }: { useAsk: AskStore; setupPct?: number }) {
@@ -164,13 +118,7 @@ function PreparingLine({ useAsk, setupPct }: { useAsk: AskStore; setupPct?: numb
   );
 }
 
-/** Chat: the answer at the chosen step, else at the first step that has one. */
-function chatAnswer(p: Proposal, step: LadderStep): string | undefined {
-  const option = p.options.find((o) => o.step === step && o.available) ?? p.options.find((o) => o.available);
-  return option?.text.trim() ? option.text : undefined;
-}
-
-/** Chat: any outcome but an answer, in one plain sentence, in the words the card and the announcement use. */
+/** Any outcome but an answer, in one plain sentence, in the words the details and the announcement use. */
 function chatSentence(p: Proposal): string {
   const reason = p.options[0]?.unavailableReason;
   switch (p.outcome) {
@@ -190,11 +138,127 @@ function chatSentence(p: Proposal): string {
   }
 }
 
+type Tone = 'nano' | 'code' | 'cloud';
+const toneOf = (where: Where | undefined): Tone => (where === 'device' ? 'nano' : where === 'cloud' ? 'cloud' : 'code');
+
+/** The meta line under an answer: a dot in the colour of where it was written, then who, where and from what. */
+function Meta({ tone, children }: { tone: Tone; children: ReactNode }) {
+  return (
+    <p className={styles.meta} data-testid="answer-meta">
+      <span className={styles.dot} data-place={tone} aria-hidden="true" />
+      <span>{children}</span>
+    </p>
+  );
+}
+
+/** "Gemini Nano · this computer · from "Re: Deposit"", or the cloud's line when the answer was written there. */
+export function nanoMeta(where: Where | undefined, title: string, sample: boolean): string {
+  if (where === 'device') return fill(CONVERSATION_COPY.metaNano, { title });
+  if (where === 'cloud') return fill(sample ? CONVERSATION_COPY.metaCloudSample : CONVERSATION_COPY.metaCloudOwn, { title });
+  return fill(CONVERSATION_COPY.metaCode, { title });
+}
+
+/** Gemini's second answer, right under Nano's. */
+function CloudAnswer({ cloud }: { cloud: CloudReply }) {
+  const n = formatCount(cloud.chars);
+  return (
+    <div className={styles.reply} data-testid="cloud-answer">
+      <p className={styles.cloudText} dir="auto">
+        {cloud.found ? cloud.answer : cloud.answer || CLOUD_COPY.notFound}
+      </p>
+      <Meta tone={toneOf(cloud.where)}>{fill(cloud.where === 'cloud' ? CLOUD_COPY.meta : CLOUD_COPY.metaDevice, { n })}</Meta>
+    </div>
+  );
+}
+
+function Bubble({ children, bubbleRef }: { children: ReactNode; bubbleRef?: Ref<HTMLParagraphElement> }) {
+  return (
+    <div className={styles.bubbleRow}>
+      <p ref={bubbleRef} className={styles.bubble} dir="auto" tabIndex={bubbleRef ? -1 : undefined}>
+        <span className="visually-hidden">{CONVERSATION_COPY.you} </span>
+        {children}
+      </p>
+    </div>
+  );
+}
+
+/** A turn that is over: an earlier question of this chat, or a turn of a saved chat. Read only. */
+function PastTurn({ turn }: { turn: ChatTurn }) {
+  const notFound = turn.kind === 'gemini' && turn.found === false;
+  return (
+    <>
+      <Bubble>{turn.question}</Bubble>
+      <div className={styles.reply}>
+        <p className={turn.kind === 'gemini' ? styles.cloudText : turn.title ? `${styles.replyText} ${styles.answer}` : styles.replyText} dir="auto">
+          {notFound ? turn.answer || CLOUD_COPY.notFound : turn.answer}
+        </p>
+        {turn.kind === 'gemini' ? (
+          <Meta tone={toneOf(turn.where)}>{turn.where === 'cloud' ? CLOUD_COPY.followMeta : CLOUD_COPY.followMetaDevice}</Meta>
+        ) : turn.title ? (
+          <Meta tone={toneOf(turn.where)}>{nanoMeta(turn.where, turn.title, turn.sample === true)}</Meta>
+        ) : null}
+      </div>
+      {turn.cloud ? <CloudAnswer cloud={turn.cloud} /> : null}
+    </>
+  );
+}
+
+/** A follow-up Gemini answered (or is answering) from the conversation so far. */
+function FollowUpView({ turn, onLookHere }: { turn: FollowUpTurn; onLookHere(): void }) {
+  return (
+    <>
+      <Bubble>{turn.question}</Bubble>
+      <div className={styles.reply} data-testid="follow-up">
+        {turn.status === 'asking' ? (
+          <p className={styles.searched} role="status">
+            <Spinner size={16} labelled={false} />
+            <span>{CLOUD_COPY.asking}</span>
+          </p>
+        ) : turn.status === 'error' ? (
+          <p className={styles.replyText}>{turn.error}</p>
+        ) : (
+          <>
+            <p className={styles.cloudText} dir="auto">
+              {turn.found ? turn.answer : turn.answer || CLOUD_COPY.notFound}
+            </p>
+            <Meta tone={toneOf(turn.where)}>{turn.where === 'cloud' ? CLOUD_COPY.followMeta : CLOUD_COPY.followMetaDevice}</Meta>
+            {turn.found === false ? (
+              <div className={styles.replyActions}>
+                <Button variant="ghost" size="sm" onClick={onLookHere}>
+                  {CLOUD_COPY.lookHere}
+                </Button>
+              </div>
+            ) : null}
+          </>
+        )}
+      </div>
+    </>
+  );
+}
+
+const savedDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+/** A saved chat, read only: asking a question from here starts a new chat. */
+function SavedChat({ chat }: { chat: StoredChat }) {
+  return (
+    <>
+      <p className={styles.searched} data-testid="saved-chat">
+        {fill(CHATS_COPY.saved, { date: savedDate.format(chat.updatedAt) })}
+      </p>
+      {chat.turns.map((t, i) => (
+        <PastTurn key={i} turn={t} />
+      ))}
+    </>
+  );
+}
+
 interface ChatReplyProps {
   /** The answer, a sentence, or the line while it is prepared. */
   children: ReactNode;
+  meta?: ReactNode;
   /** The answer, when there is one to copy. */
   copyText?: string;
+  openLabel: string;
   onOpenItem?(): void;
   /** The one or two buttons a decision needs (allow the cloud, try again), right under the reply. */
   decision?: ReactNode;
@@ -202,12 +266,13 @@ interface ChatReplyProps {
   onToggle(): void;
 }
 
-/** Chat: the reply, then the quiet actions under it: Copy, Open the item and Details. */
-function ChatReply({ children, copyText, onOpenItem, decision, open, onToggle }: ChatReplyProps) {
+/** The reply, its meta line, then the quiet actions under it: Copy, Open the item and Details. */
+function ChatReply({ children, meta, copyText, openLabel, onOpenItem, decision, open, onToggle }: ChatReplyProps) {
   const [copied, setCopied] = useState(false);
   return (
     <div className={styles.reply}>
       {children}
+      {meta}
       {decision ? <div className={styles.decision}>{decision}</div> : null}
       <div className={styles.replyActions}>
         {copyText !== undefined ? (
@@ -223,7 +288,7 @@ function ChatReply({ children, copyText, onOpenItem, decision, open, onToggle }:
         ) : null}
         {onOpenItem ? (
           <Button variant="ghost" size="sm" onClick={onOpenItem}>
-            {CONVERSATION_COPY.openItem}
+            {openLabel}
           </Button>
         ) : null}
         <Button variant="ghost" size="sm" aria-expanded={open} onClick={onToggle}>
@@ -234,8 +299,8 @@ function ChatReply({ children, copyText, onOpenItem, decision, open, onToggle }:
   );
 }
 
-/** The error card; without onRetry when the chat reply above it already offers Try again. */
-function ErrorCard({ message, onRetry }: { message: string; onRetry?: () => void }) {
+/** The error card shown under Details; the reply above it already offers Try again. */
+function ErrorCard({ message }: { message: string }) {
   const timeout = message === ASK_COPY.timeoutError;
   return (
     <section className={styles.errorCard} aria-labelledby="ask-error-title">
@@ -243,46 +308,12 @@ function ErrorCard({ message, onRetry }: { message: string; onRetry?: () => void
         {timeout ? ASK_COPY.timeoutTitle : ASK_COPY.errorTitle}
       </h2>
       <p className={styles.errorBody}>{message}</p>
-      {onRetry ? (
-        <div>
-          <Button variant="secondary" onClick={onRetry}>
-            {ASK_COPY.retry}
-          </Button>
-        </div>
-      ) : null}
     </section>
   );
 }
 
-/** Keeps the container's height across the switch from PreparingCard to ApprovalCard, then lets it settle. */
-function useSettle(phase: AskState['phase']) {
-  const ref = useRef<HTMLDivElement>(null);
-  const lastHeight = useRef(0);
-  const lastPhase = useRef(phase);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    let frame = 0;
-    if (lastPhase.current === 'preparing' && phase !== 'preparing' && lastHeight.current > 0) {
-      el.style.minHeight = `${lastHeight.current}px`;
-      frame = requestAnimationFrame(() => {
-        el.style.minHeight = '0px';
-      });
-    }
-    lastPhase.current = phase;
-    lastHeight.current = el.offsetHeight;
-    return () => cancelAnimationFrame(frame);
-  });
-  return ref;
-}
-
-/** The question as it was asked, for the bubble and Try again; the field below holds the next one. */
-function useAskedQuestion(useAsk: AskStore): string {
-  return useAsk((s) => s.proposal?.question ?? s.asked);
-}
-
 export function AskResult(props: AskResultProps) {
-  const { useAsk, variant, dbKind, compose: injectedCompose, online, onSeeReceipts, receiptsHref, onAskAgain, idle, headerSlot, sampleData = false, nanoSettingUp = false, chat = false, notices, setupPct } = props;
+  const { useAsk, variant, dbKind, compose: injectedCompose, online, onSeeReceipts, receiptsHref, idle, headerSlot, sampleData = false, nanoSettingUp = false, notices, setupPct, detailsOpen: openByDefault = false } = props;
   const s = useAsk(
     useShallow((st) => ({
       phase: st.phase,
@@ -292,24 +323,23 @@ export function AskResult(props: AskResultProps) {
       relatedSelected: st.relatedSelected,
       relatedOptions: st.relatedOptions,
       relatedLoading: st.relatedLoading,
-      relatedFailed: st.relatedFailed,
-      instruction: st.instruction,
-      extraTrace: st.extraTrace,
-      draft: st.draft,
-      outcome: st.outcome,
-      draftError: st.draftError,
+      cloud: st.cloud,
       error: st.error,
+      turns: st.turns,
+      followUps: st.followUps,
+      cloudFirst: st.cloudFirst,
+      opened: st.opened,
+      asked: st.proposal?.question ?? st.asked,
     })),
   );
   const meta = useRecords((r) => r.meta);
   const [viewing, setViewing] = useState<string | null>(null);
-  /** Chat: the request whose details are open; null while they are closed, and a new request starts closed. */
-  const [detailsFor, setDetailsFor] = useState<string | undefined | null>(null);
-  const containerRef = useSettle(s.phase);
-  const asked = useAskedQuestion(useAsk);
-  const indexCount = useIndexCount(dbKind, s.proposal !== undefined);
+  /** Details as the person last set them for a request; until then, open by default or after "Answer with: Gemini". */
+  const [toggled, setToggled] = useState<{ id?: string; open: boolean } | null>(null);
   const bubbleRef = useRef<HTMLParagraphElement>(null);
   const startedFor = useRef<string | undefined>(undefined);
+  const lastFollowUp = useRef<HTMLDivElement>(null);
+  const asked = s.asked;
 
   // The first question replaces the prompt card (F2 becomes F3), so the field or chip that had focus is gone. Focus
   // then starts the conversation at the question bubble, once per request; a follow-up keeps focus in its own field.
@@ -322,6 +352,12 @@ export function AskResult(props: AskResultProps) {
     if (active === null || active === document.body) bubbleRef.current?.focus();
   }, [s.phase, s.requestId]);
 
+  // A new follow-up comes into view at the bottom of the chat.
+  const followCount = s.followUps.length;
+  useEffect(() => {
+    if (followCount > 0) lastFollowUp.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [followCount]);
+
   // Titles of related items for the list (ids only; no content kept).
   const relatedIds = s.proposal?.related.map((c) => c.recordId).join('|') ?? '';
   useEffect(() => {
@@ -331,6 +367,15 @@ export function AskResult(props: AskResultProps) {
 
   const compose = useCompose(injectedCompose);
   const view = compose ? askCardView(s, { online, compose }) : null;
+
+  if (s.opened) {
+    return (
+      <div className={styles.container} data-phase="saved">
+        <SavedChat chat={s.opened} />
+      </div>
+    );
+  }
+
   // Try again asks the same question again, whatever the field below holds by now.
   const ask = () => {
     useAsk.getState().ask(asked).catch((error: unknown) => console.error(error));
@@ -338,87 +383,49 @@ export function AskResult(props: AskResultProps) {
   const allowCloud = (id: string) => {
     useAsk.getState().allowCloudFor(id).catch((error: unknown) => console.error(error));
   };
+  const lookHere = (q: string) => {
+    useAsk.getState().lookHere(q).catch((error: unknown) => console.error(error));
+  };
 
-  let content: ReactNode = idle ?? null;
+  const conversation = s.phase !== 'idle';
+  const p = s.proposal;
+  const ready = p?.outcome === 'ready' && p.item !== undefined;
+  const detailsOpen = toggled && toggled.id === s.requestId ? toggled.open : openByDefault || (s.cloudFirst && ready);
+
+  let content: ReactNode = null;
   if (s.phase === 'preparing') {
     content = <PreparingSlot key={s.requestId ?? 'preparing'} useAsk={useAsk} setupPct={setupPct} />;
   } else if (s.phase === 'error') {
-    content = <ErrorCard message={s.error ?? ASK_COPY.errorTitle} onRetry={chat ? undefined : ask} />;
-  } else if (s.proposal && view) {
-    const draftPanel = (
-      <DraftPanel
-        instruction={s.instruction}
-        onInstructionChange={(t) => useAsk.getState().setInstruction(t)}
-        phase={s.phase}
-        draft={s.draft}
-        draftError={s.draftError}
-        onRetry={() => {
-          useAsk.getState().retryDraft().catch((error: unknown) => console.error(error));
-        }}
-        outcome={s.outcome}
-        stepPhrase={view.stepPhrase}
-        onSeeReceipts={onSeeReceipts}
-        receiptsHref={receiptsHref}
-        onAskAgain={onAskAgain}
-      />
-    );
+    content = <ErrorCard message={s.error ?? ASK_COPY.errorTitle} />;
+  } else if (p && view) {
     content = (
-      <ApprovalCard
+      <Details
         key={s.requestId}
+        useAsk={useAsk}
         variant={variant}
-        proposal={s.proposal}
-        aiName={s.proposal.requester.aiName}
+        proposal={p}
+        view={view}
         meta={meta}
-        step={s.step}
-        onStepChange={(step) => useAsk.getState().setStep(step)}
-        composedOptions={view.composed}
-        relatedSelected={s.relatedSelected}
-        relatedLoading={s.relatedLoading}
-        relatedErrors={Object.fromEntries((s.relatedFailed ?? []).map((id) => [id, RELATED_COPY.error]))}
-        onToggleRelated={(id) => {
-          useAsk.getState().toggleRelated(id).catch((error: unknown) => console.error(error));
-        }}
-        phase={view.cardPhase}
-        canApprove={view.canApprove}
-        approveBlockedReason={view.approveBlockedReason}
-        onApprove={() => {
-          useAsk.getState().approveAndDraft().catch((error: unknown) => console.error(error));
-        }}
-        onDeny={() => {
-          if (s.proposal?.outcome === 'needs-cloud-consent') useAsk.getState().reset();
-          else useAsk.getState().keepLocal();
-        }}
-        onAllowCloud={allowCloud}
-        onOpenItem={setViewing}
-        instructionSlot={draftPanel}
-        resultSlot={view.cardPhase === 'decided' ? draftPanel : undefined}
-        extraTrace={s.extraTrace}
         sampleData={sampleData}
-        instruction={s.instruction}
-        onRetry={ask}
-        headerSlot={headerSlot}
         nanoSettingUp={nanoSettingUp}
+        receiptsHref={receiptsHref}
+        onSeeReceipts={onSeeReceipts}
+        onOpenItem={setViewing}
+        onAllowCloud={allowCloud}
+        onRetry={ask}
+        focusChoice={s.cloudFirst}
+        headerSlot={headerSlot}
       />
     );
   }
 
-  const conversation = s.phase !== 'idle';
-  // A ticked related item is prepared on this device too, so it counts as read (the number stays a true lower bound).
-  const matches = likelyMatches(s.proposal?.trace ?? []);
-  const readCount = matches === undefined ? undefined : matches + s.relatedSelected.length;
-  const picked = s.proposal?.outcome === 'ready' && s.proposal.item !== undefined;
-
-  // Chat: one reply for every state, and the card only while Details is open. A decision the person has to make
-  // (allow the cloud, try again) sits under the reply; approving and drafting stay inside the card.
-  const p = s.proposal;
-  const detailsOpen = detailsFor === s.requestId;
-  const shown = !chat || detailsOpen;
   let reply: ReactNode = null;
-  if (chat && conversation) {
-    const answer = p?.outcome === 'ready' ? chatAnswer(p, s.step) : undefined;
+  if (conversation) {
+    const answer = ready ? nanoAnswer(p) : undefined;
     const sentence = s.phase === 'error' ? (s.error ?? ASK_FLOW.somethingWrong) : p ? (answer ?? chatSentence(p)) : '';
     const consentItem = p?.outcome === 'needs-cloud-consent' ? p.item : undefined;
-    const openable = p?.item && p.rule !== 'never' ? p.item.recordId : undefined;
+    const openable = p?.item && p.rule !== 'never' ? p.item : undefined;
+    const select = p?.trace.find((t) => t.kind === 'select');
     let decision: ReactNode;
     if (s.phase === 'error' || p?.outcome === 'error') {
       decision = (
@@ -442,15 +449,17 @@ export function AskResult(props: AskResultProps) {
       <ChatReply
         key={s.requestId}
         copyText={answer}
-        onOpenItem={openable ? () => setViewing(openable) : undefined}
+        meta={ready && p.item ? <Meta tone={toneOf(select?.where)}>{nanoMeta(select?.where, p.item.title, sampleData)}</Meta> : undefined}
+        openLabel={openable ? fill(CONVERSATION_COPY.openKind, { noun: KIND_NOUNS[openable.kind] }) : CONVERSATION_COPY.openItem}
+        onOpenItem={openable ? () => setViewing(openable.recordId) : undefined}
         decision={decision}
         open={detailsOpen}
-        onToggle={() => setDetailsFor(detailsOpen ? null : s.requestId)}
+        onToggle={() => setToggled({ id: s.requestId, open: !detailsOpen })}
       >
         {s.phase === 'preparing' ? (
           <PreparingLine useAsk={useAsk} setupPct={setupPct} />
         ) : (
-          <p className={styles.replyText} dir="auto">
+          <p className={answer !== undefined ? `${styles.replyText} ${styles.answer}` : styles.replyText} dir="auto" data-testid={answer !== undefined ? 'answer-headline' : undefined}>
             {sentence}
           </p>
         )}
@@ -459,24 +468,25 @@ export function AskResult(props: AskResultProps) {
   }
 
   return (
-    <div ref={containerRef} className={styles.container} data-phase={s.phase}>
-      {conversation && asked ? (
-        <div className={styles.bubbleRow}>
-          <p ref={bubbleRef} className={styles.bubble} dir="auto" tabIndex={-1}>
-            <span className="visually-hidden">{CONVERSATION_COPY.you} </span>
-            {asked}
-          </p>
+    <div className={styles.container} data-phase={s.phase}>
+      {s.turns.map((t, i) => (
+        <PastTurn key={`turn-${i}`} turn={t} />
+      ))}
+      {conversation && asked ? <Bubble bubbleRef={bubbleRef}>{asked}</Bubble> : null}
+      {reply}
+      {conversation && s.cloud ? <CloudAnswer cloud={s.cloud} /> : null}
+      {conversation && detailsOpen ? (
+        <div className={styles.details}>
+          {notices}
+          <ErrorBoundary onReset={() => useAsk.getState().reset()}>{content}</ErrorBoundary>
         </div>
       ) : null}
-      {reply}
-      {picked && shown ? (
-        <p className={styles.searched}>
-          <Glyph name="sparkle" size={16} className={styles.sparkle} />
-          <span>{searchedLine(indexCount, readCount)}</span>
-        </p>
-      ) : null}
-      {shown ? notices : null}
-      <ErrorBoundary onReset={() => useAsk.getState().reset()}>{shown || !conversation ? content : null}</ErrorBoundary>
+      {!conversation && s.turns.length === 0 ? idle : null}
+      {s.followUps.map((f, i) => (
+        <div key={f.id} ref={i === s.followUps.length - 1 ? lastFollowUp : undefined} className={styles.turn}>
+          <FollowUpView turn={f} onLookHere={() => lookHere(f.question)} />
+        </div>
+      ))}
       <ItemViewer dbKind={dbKind} recordId={viewing} onClose={() => setViewing(null)} />
     </div>
   );

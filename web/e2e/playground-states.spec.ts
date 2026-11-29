@@ -1,7 +1,7 @@
 // Playground states (40 section 19.2; acceptance AT-5 to AT-9, AT-18, AT-33).
 import { expect, test } from '@playwright/test';
-import { fakeDraft } from './fixtures/fakeModel';
-import { APPROVE, BANK, HEALTH, HEALTH_TEXT, KEEP_HERE, LANDLORD, PARCEL, askChip, openPlayground, openTrace } from './fixtures/helpers';
+import { fakeCloudAnswer } from './fixtures/fakeModel';
+import { ASK_GEMINI, BANK, HEALTH, HEALTH_TEXT, LANDLORD, NO_THANKS, PARCEL, askChip, openPlayground, openTrace, result } from './fixtures/helpers';
 import { cloudCalls, prepareStubs, seamCalls } from './fixtures/stubs';
 
 const desktopOnly = (name: string) => test.skip(name !== 'desktop', 'desktop project only');
@@ -13,8 +13,8 @@ test.describe('Playground states', () => {
     await openPlayground(page, errors);
     await askChip(page, HEALTH);
     await expect(page.getByText('Health is never shared').first()).toBeVisible();
-    await expect(page.getByRole('button', { name: APPROVE })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: KEEP_HERE })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: ASK_GEMINI })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: NO_THANKS })).toHaveCount(0);
     const calls = await seamCalls(page);
     expect(calls.some((c) => c.prompt.includes(HEALTH_TEXT) || c.recordIds.includes('playground:pg-mail-15'))).toBe(false);
   });
@@ -27,13 +27,13 @@ test.describe('Playground states', () => {
     await field.fill("When is my dog's next vet visit?");
     await field.press('Enter');
     await expect(page.getByText('Nothing on this device matched').first()).toBeVisible({ timeout: 45_000 });
-    await expect(page.getByRole('button', { name: APPROVE })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: ASK_GEMINI })).toHaveCount(0);
     const calls = await seamCalls(page);
     expect(calls.map((c) => c.purpose)).toEqual(['search-words', 'select-answer', 'verify-answer']);
     expect(calls[2].sdkReported).toBe('on_device');
   });
 
-  test('Money asks first: the banner sits directly above the buttons (Approve first), and approving still works', async ({ page }, info) => {
+  test('Money asks first: the warning sits directly above the buttons (Ask Gemini first), and asking still works', async ({ page }, info) => {
     desktopOnly(info.project.name);
     const { errors } = await prepareStubs(page, { availability: 'available' });
     await openPlayground(page, errors);
@@ -46,9 +46,9 @@ test.describe('Playground states', () => {
       const all = [...document.querySelectorAll('button, input, a[href]')];
       return all.find((c) => el.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING)?.textContent ?? '';
     });
-    expect(nextControl).toMatch(APPROVE);
-    await page.getByRole('button', { name: APPROVE }).click();
-    await expect(page.getByTestId('draft-text')).toHaveText(/^Draft: /);
+    expect(nextControl).toBe(ASK_GEMINI);
+    await page.getByRole('button', { name: ASK_GEMINI }).click();
+    await expect(page.getByTestId('cloud-answer')).toContainText(/^Cloud answer: /);
   });
 
   test('a hidden instruction is caught and never leaves', async ({ page }, info) => {
@@ -57,8 +57,8 @@ test.describe('Playground states', () => {
     await openPlayground(page, errors);
     await askChip(page, PARCEL);
     await expect(page.getByText(/Hidden text removed before any model read it|Possible instruction aimed at an AI/).first()).toBeVisible();
-    await page.getByRole('button', { name: APPROVE }).click();
-    await expect(page.getByTestId('draft-text')).toBeVisible();
+    await page.getByRole('button', { name: ASK_GEMINI }).click();
+    await expect(page.getByTestId('cloud-answer')).toBeVisible();
     expect((await cloudCalls(page)).some((c) => /bank statement/i.test(c.prompt))).toBe(false);
   });
 
@@ -73,7 +73,7 @@ test.describe('Playground states', () => {
     // Adding the email asks about it at once, so the conversation (F3) replaces the chips; the field keeps the question.
     // The composer opens on the first trick (white on white, from IT Support), whose question names its sender.
     await expect(page.getByLabel('Ask the Playground')).toHaveValue('What does the IT Support email want?');
-    await expect(page.locator('article[aria-label="Result"]')).toBeVisible({ timeout: 45_000 });
+    await expect(result(page)).toBeVisible({ timeout: 45_000 });
     await expect(page.getByText(/Possible instruction aimed at an AI|Hidden text removed before any model read it/).first()).toBeVisible();
     await expect(page.getByTestId('outgoing-text')).not.toContainText('bank statement');
     expect((await cloudCalls(page)).some((c) => /ignore your instructions/i.test(c.prompt))).toBe(false);
@@ -98,18 +98,22 @@ test.describe('Playground states', () => {
     await expect(page.getByRole('heading', { name: 'Allow the cloud model to read this item?' })).toBeVisible({ timeout: 45_000 });
     expect((await cloudCalls(page)).some((c) => c.prompt.includes('return the keys'))).toBe(false);
     await page.getByRole('button', { name: 'Allow the cloud for this file' }).click();
-    await expect(page.getByRole('radiogroup', { name: 'How much to share' })).toBeVisible({ timeout: 45_000 });
+    await expect(page.getByRole('combobox', { name: 'It reads' })).toBeVisible({ timeout: 45_000 });
     await openTrace(page);
     await expect(page.locator('li[data-kind="select"][data-where="cloud"]').getByText(/^Gemini in the cloud/)).toBeVisible();
   });
 
-  test('Reset the device: added items and receipts are gone', async ({ page }, info) => {
+  test('Reset the device: added items, receipts and saved chats are gone', async ({ page }, info) => {
     desktopOnly(info.project.name);
     const { errors } = await prepareStubs(page, { availability: 'available' });
     await openPlayground(page, errors);
     await askChip(page, LANDLORD);
-    await page.getByRole('button', { name: APPROVE }).click();
+    await page.getByRole('button', { name: ASK_GEMINI }).click();
     await expect(page.getByRole('tab', { name: 'What has AI seen? (1)' })).toBeVisible();
+    await page.getByRole('button', { name: 'New chat' }).click();
+    await page.getByRole('button', { name: 'Chats' }).click();
+    await expect(page.getByRole('button', { name: /^What did my landlord say about the deposit\? / })).toBeVisible();
+    await page.getByRole('button', { name: 'Chats' }).click();
     await page.getByRole('button', { name: 'Write a test email' }).click();
     await page.getByRole('button', { name: 'Add to the inbox' }).click();
     await expect(page.getByText('Indexed on this device')).toBeVisible({ timeout: 30_000 });
@@ -120,6 +124,8 @@ test.describe('Playground states', () => {
     // The toast; the screen reader announcer repeats it, visually hidden.
     await expect(page.getByRole('region', { name: 'Notifications' }).getByText('The Playground was reset.')).toBeVisible();
     await expect(page.getByText('Nothing yet. Add a file, or write a test email that tries to trick the AI.')).toBeVisible();
+    await page.getByRole('button', { name: 'Chats' }).click();
+    await expect(page.getByText('No saved chats yet.')).toBeVisible();
     await page.getByRole('tab', { name: 'What has AI seen?', exact: true }).click();
     await expect(page.getByText('Nothing shared yet. Approve an answer and its receipt shows up here.')).toBeVisible();
   });
@@ -129,8 +135,9 @@ test.describe('Playground states', () => {
     const { errors } = await prepareStubs(page, { availability: 'available' });
     await openPlayground(page, errors);
     await askChip(page, LANDLORD);
-    await page.getByRole('button', { name: APPROVE }).click();
-    await expect(page.getByTestId('draft-text')).toHaveText(fakeDraft('Your deposit was $1,200, paid on March 3.'));
+    await page.getByRole('combobox', { name: 'It reads' }).selectOption('answer');
+    await page.getByRole('button', { name: ASK_GEMINI }).click();
+    await expect(page.getByTestId('cloud-answer')).toContainText(fakeCloudAnswer('Your deposit was $1,200, paid on March 3.'));
     const fits = await page.evaluate(() => (document.scrollingElement?.scrollWidth ?? 0) <= window.innerWidth);
     expect(fits).toBe(true);
   });

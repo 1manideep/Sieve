@@ -5,9 +5,14 @@
 
 export const DEPOSIT_ANSWER = 'Your deposit was $1,200, paid on March 3.';
 
-/** The seam's draft is "Draft: " plus the approved text. */
-export function fakeDraft(approved: string): string {
-  return `Draft: ${approved}`;
+/** The seam's cloud answer (Nov 29): "Cloud answer: " plus the first sentence of the allowed text. */
+export function fakeCloudAnswer(allowed: string): string {
+  return `Cloud answer: ${(allowed.match(/[^.!?]+[.!?]/)?.[0] ?? allowed).trim()}`;
+}
+
+/** The seam's answer to a follow-up names its new question. */
+export function fakeFollowUp(question: string): string {
+  return `Follow-up answer: ${question}`;
 }
 
 export interface SeamAnswer {

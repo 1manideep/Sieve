@@ -24,3 +24,37 @@ export interface LiveStep {
   startedAt: number;
   step?: TraceStep;             // set when done; its label replaces the running label
 }
+
+/**
+ * One turn of a chat as the chat history keeps it (Nov 29, 2026): what the screen showed, nothing more. 'nano' is a
+ * question answered on this computer (with the second answer from Gemini, when the person asked for one); 'gemini' is
+ * a follow-up Gemini answered from what was allowed before. The text that was allowed is never kept here.
+ */
+export interface ChatTurn {
+  kind: 'nano' | 'gemini';
+  question: string;
+  /** Nano's answer, or the one sentence of any other outcome; for 'gemini', Gemini's answer. */
+  answer: string;
+  /** 'nano': the item the answer came from. */
+  title?: string;
+  /** Where the answer was written, as the trace recorded it. */
+  where?: Where;
+  /** 'nano' in the cloud: sample data (the Playground) rather than the person's own, allowed item. */
+  sample?: boolean;
+  /** 'nano': the second answer, from Gemini, and the characters the person allowed for it. */
+  cloud?: { answer: string; found: boolean; where: Where; chars: number };
+  /** 'gemini': false when the text allowed before did not hold the answer. */
+  found?: boolean;
+}
+
+/** A saved chat (the `chats` store of the database of its kind). Only on this computer. */
+export interface StoredChat {
+  id: string;
+  /** The first question. */
+  title: string;
+  createdAt: number;
+  updatedAt: number;
+  /** Gemini in the cloud answered at least once in this chat. */
+  gemini: boolean;
+  turns: ChatTurn[];
+}

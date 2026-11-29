@@ -21,8 +21,8 @@ export const AUTO_RELOAD_KEY = 'sieve.autoReloadAt';
 
 /** Work a reload would cut off: a relay request being claimed, prepared, shown to the person or decided. */
 const BUSY_REQUEST: readonly EntryPhase[] = ['claiming', 'preparing', 'awaiting-person', 'deciding'];
-/** The same for an in-app question: running, waiting for the person, or drafting. */
-const BUSY_ASK: readonly AskPhase[] = ['preparing', 'ready', 'drafting'];
+/** The same for an in-app question: running, waiting for the person, or Gemini answering (a follow-up too). */
+const BUSY_ASK: readonly AskPhase[] = ['preparing', 'ready', 'asking'];
 /** Input types nobody types into. */
 const NOT_TYPED = new Set(['button', 'checkbox', 'color', 'file', 'hidden', 'image', 'radio', 'range', 'reset', 'submit']);
 
@@ -50,7 +50,9 @@ const busyEntries = (entries: Record<string, PendingEntry>) => Object.values(ent
  */
 export function safeToReload(): boolean {
   if (busyEntries(useHomeBase.getState().entries) || busyEntries(usePlaygroundRelay.getState().entries)) return false;
-  for (const ask of [useAskReal.getState(), useAskPlayground.getState()]) if (ask.approving || BUSY_ASK.includes(ask.phase)) return false;
+  for (const ask of [useAskReal.getState(), useAskPlayground.getState()]) {
+    if (ask.approving || BUSY_ASK.includes(ask.phase) || ask.followUps.some((f) => f.status === 'asking')) return false;
+  }
   return !typing();
 }
 

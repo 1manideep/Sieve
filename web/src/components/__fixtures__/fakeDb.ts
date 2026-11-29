@@ -18,6 +18,7 @@ export function makeFakeDb(kind: 'real' | 'playground' = 'playground'): Dexie {
     receipts: 'id, createdAt',
     consents: 'recordId',
   });
+  db.version(2).stores({ chats: 'id, updatedAt' });
   return db;
 }
 

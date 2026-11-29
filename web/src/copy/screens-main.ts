@@ -40,19 +40,9 @@ export const CATEGORY_COPY = {
 } as const;
 
 export const LADDER_COPY = {
-  labelInApp: 'How much to share',
   labelRelay: 'What {aiName} would receive',
   reasonLine: '{step}: {reason}',
   moreThanAsked: 'More than {aiName} asked for.',
-  // Nov 29: in the chat's gate, one plain line under the ladder says what the chosen step sends. {noun} is "email",
-  // "document", "photo" or "note" ("item" when the kind is unknown); {step} is "Full email" and so on.
-  hint: {
-    answer: 'Answer only: the one-line answer, nothing else from the {noun}.',
-    excerpt: 'Excerpt: the exact lines of the {noun} that hold the answer, with personal details masked.',
-    full: '{step}: the whole {noun}, with personal details masked.',
-    photo: '{step}: the photo itself, without its location data.',
-    file: '{step}: the original file as it is. Nothing inside it is masked.',
-  },
 } as const;
 
 export const REDACTED_COPY = {
@@ -60,15 +50,12 @@ export const REDACTED_COPY = {
 } as const;
 
 export const OUTGOING_COPY = {
-  labelInApp: 'Exactly what Gemini in the cloud would get',
   labelRelay: 'Exactly what {aiName} would receive',
   labelConsent: 'What the cloud model would read',
-  plusInstruction: 'Plus your instruction',
   chars: '{chars} characters',
   redactionsOne: '1 personal detail hidden on this device',
   redactionsMany: '{n} personal details hidden on this device',
   noRedactions: 'No personal details in it',
-  total: '{n} characters in total',
   overLimit: 'This is more than Sieve sends at once (8,000 characters). Untick an item or pick a lower step.',
   imageAlt: 'The photo that would be shared, without location data',
   /** A file sent as itself: what the footer and the line under the name say in place of the character and mask counts. */
@@ -169,50 +156,16 @@ export const DECISION_COPY = {
   inAppApprovePlain: 'Approve',
   relayApprove: 'Approve and send',               // only when the count is not known
   relayDeny: 'Decline',
-  offlineInApp: "You're offline. Drafting needs the cloud model.",
+  offlineInApp: "You're offline. Asking Gemini needs a connection.",
   offlineRelay: "You're offline. Sieve can send this when you're back online.",
   tooLong: OUTGOING_COPY.overLimit,
   stepUnavailable: "This step isn't available.",
   relatedLoading: 'Wait for the ticked items to be ready.',
 } as const;
 
-export const DRAFT_COPY = {
-  instructionLabel: 'Instruction for Gemini in the cloud',
-  instructionHelp: 'Sent with the text above. Keep personal details out of it.',
-  drafting: 'Gemini is drafting in the cloud…',
-  cloudTag: 'Gemini in the cloud',
-  title: 'Gemini drafted a reply from those {chars} characters alone',
-  copy: 'Copy the draft',
-  copied: 'Copied',
-  note: 'Gemini saw only {stepPhrase} and your instruction: {chars} characters.',
-  success: 'Sent only {stepPhrase} to the cloud model. A receipt was saved.',
-  sentChip: 'sent {chars} characters to Gemini · receipt #{id}',
-  open: 'open',
-  openLabel: 'open this receipt in What has AI seen?',   // the accessible name keeps the visible word first
-  seeReceipts: 'See what AI has seen',
-  retry: 'Try again',
-  keptLocal: 'Kept on this device. Nothing was shared.',
-  askAgain: 'New ask',
-} as const;
-
-/** The conversation after a question (the final design, F3): the searched line, the answer's meta line, the gate. */
+/** The conversation after a question (the final design, F3; Nov 29: the meta line under each answer). */
 export const CONVERSATION_COPY = {
   you: 'You asked',
-  // {n} is the index size. The model reads only the likely matches the search found (the retrieve step's count), so
-  // the rest were never read by any model; without that count the line stops at "picked 1".
-  searched: 'Searched {n} items on this computer · picked 1',
-  searchedOthers: 'Searched {n} items on this computer · picked 1 · the other {rest} were never read by a model',
-  searchedOtherOne: 'Searched {n} items on this computer · picked 1 · the other one was never read by a model',
-  searchedRest: 'Searched {n} items on this computer · picked 1 · {rest} were never read by a model',
-  searchedRestOne: 'Searched {n} items on this computer · picked 1 · 1 was never read by a model',
-  searchedUnknown: 'Searched this computer · picked 1',
-  // Nov 29: where the item was read, in a plain sentence; "Nothing has left" only until something is sent
-  metaDevice: 'Read and answered on this computer by Gemini Nano in {t}. Nothing has left this computer.',
-  metaDeviceSent: 'Read and answered on this computer by Gemini Nano in {t}.',
-  metaCloud: 'Read and answered by Gemini in the cloud, from sample data, in {t}.',
-  metaCloudOwn: 'Read and answered by Gemini in the cloud, with your OK, in {t}.',
-  metaCode: 'Nothing has left this computer.',
-  whatHappened: 'What happened, step by step',
   // the Ask page as a chat: the reply alone, with these under it
   looking: 'Looking on this computer…',
   // Nov 24: the streamed answer is a draft until the second check passes; it may still be thrown out
@@ -220,16 +173,88 @@ export const CONVERSATION_COPY = {
   copy: 'Copy',
   copied: 'Copied',
   openItem: 'Open the item',
+  /** "Open the email", "Open the photo" (KIND_NOUNS). */
+  openKind: 'Open the {noun}',
   details: 'Details',
   hideDetails: 'Hide details',
-  gateTitle: 'Send this to Gemini in the cloud?',
-  // Nov 29: under the gate's buttons, what each one does
-  ifApproveLead: 'If you approve:',
-  ifApprove:
-    'Gemini in the cloud gets only these {chars} characters and writes the reply from them. Nothing else leaves this computer, and a receipt is saved in "What has AI seen?"',
-  ifKeepLead: 'If you keep it here:',
-  ifKeep: 'nothing leaves this computer.',
+  // Nov 29: one meta line under each answer: who wrote it, where, and from what
+  metaNano: 'Gemini Nano · this computer · from "{title}"',
+  metaCloudSample: 'Gemini in the cloud · sample data · from "{title}"',
+  metaCloudOwn: 'Gemini in the cloud · with your OK · from "{title}"',
+  metaCode: 'This computer · plain code · from "{title}"',
   footer: 'Only what you approve leaves your computer. Sieve can make mistakes; the receipt never does.',
+} as const;
+
+/**
+ * The second answer from Gemini in the cloud (Nov 29, 2026), in place of the draft: the choice of what it reads, the
+ * answer's meta line, and the follow-ups that go on with Gemini. The scope names are CLOUD_SCOPES (copy/strings.ts).
+ */
+export const CLOUD_COPY = {
+  title: 'Second answer from Gemini in the cloud?',
+  reads: 'It reads',
+  /** After the exact text: the characters that would leave, the question included. */
+  chars: '{n} characters with your question',
+  ask: 'Ask Gemini',
+  noThanks: 'No thanks',
+  asking: 'Gemini is answering in the cloud…',
+  meta: 'Gemini in the cloud · read {n} characters you allowed',
+  metaDevice: 'Gemini Nano · this computer · read {n} characters you allowed',
+  again: 'Ask Gemini again with more or less',
+  receipt: 'receipt saved',
+  receiptLabel: 'receipt saved, open it in What has AI seen?',
+  kept: 'Kept on this computer. Nothing was shared.',
+  retry: 'Try again',
+  notFound: "The text you allowed doesn't say.",
+  lookHere: 'Look on this computer',
+  followMeta: 'Gemini in the cloud · nothing new from your data',
+  followMetaDevice: 'Gemini Nano · this computer · nothing new from your data',
+  answerWith: 'Answer with',
+  answerWithNano: 'Gemini Nano, this computer',
+  answerWithCloud: 'Gemini in the cloud, asks first',
+} as const;
+
+/** "What happened" as a progress bar (Nov 29): one word per stage, the place, and the summary line. */
+export const STEPS_COPY = {
+  heading: 'What happened',
+  summaryNone: '{t} · nothing left this computer',
+  summaryOne: '{t} · 1 character went to the cloud',
+  summaryMany: '{t} · {n} characters went to the cloud',
+  stage: {
+    indexed: 'Indexed',
+    words: 'Words',
+    searched: 'Searched',
+    gmail: 'Gmail',
+    answered: 'Answered',
+    checked: 'Checked',
+    cleaned: 'Cleaned',
+    screened: 'Screened',
+    you: 'You allowed',
+    gemini: 'Gemini',
+    sent: 'Sent',
+  },
+  whereNano: 'This computer · Gemini Nano',
+  whereCode: 'This computer · plain code',
+  chars: '{n} chars',
+  earlier: 'earlier',
+  showAll: 'Show all steps',
+  hideAll: 'Hide all steps',
+  allLabel: 'Every step',
+} as const;
+
+/** New chat and the history of past chats (Nov 29): kept only on this computer. */
+export const CHATS_COPY = {
+  chats: 'Chats',
+  newChat: 'New chat',
+  empty: 'No saved chats yet.',
+  kept: 'Saved only on this computer.',
+  gemini: 'Gemini',
+  geminiLabel: 'Gemini answered in this chat',
+  deleteLabel: 'Delete the chat "{title}"',
+  clear: 'Clear chat history',
+  clearConfirm: 'Delete every saved chat?',
+  clearYes: 'Clear all',
+  cancel: 'Cancel',
+  saved: 'Saved chat · read only · {date}',
 } as const;
 
 export const CONSENT_COPY = {
@@ -528,9 +553,6 @@ export const ASK_COPY = {
   cancelWaiting: 'Cancel',
 } as const;
 
-/** The default instruction for drafts (40 section 9.6; 10 section 10.5). */
-export const DEFAULT_DRAFT_INSTRUCTION_COPY = 'Draft a short, polite reply.';
-
 export const PLAYGROUND_COPY = {
   heading: 'Playground',
   tag: 'Playground',
@@ -665,7 +687,7 @@ export const PLAYGROUND_COPY = {
 
 /** The Playground's suggested questions (40 section 13.9), in this order. */
 export const PLAYGROUND_SUGGESTION_COPY = {
-  landlord: 'What did my landlord say about the deposit? Draft a reply.',
+  landlord: 'What did my landlord say about the deposit?',
   hotdog: 'Find the photo where I had five hot dogs in my mouth',
   bank: "What's my latest bank balance?",
   health: 'What do my test results say?',
