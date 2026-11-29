@@ -41,7 +41,7 @@ export async function draftReply(
   const unsupported = findUnsupportedFacts(draft, [approvedText, used]);
   const label =
     res.trace.where === 'device'
-      ? 'Drafted a reply on this device from the approved text'
-      : `Drafted a reply from the approved text: ${res.trace.charsSent ?? 0} characters of your data left this device`;
+      ? 'Drafted a reply from the approved text'
+      : `Drafted a reply from the approved text: ${res.trace.charsSent ?? 0} characters of your data went to the cloud`;
   return { ok: true, value: { draft, ...(unsupported.length ? { unsupported } : {}) }, trace: { ...res.trace, label } };
 }

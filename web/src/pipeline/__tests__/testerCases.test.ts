@@ -95,7 +95,7 @@ describe('the tester cases (Nov 20)', () => {
     for (const part of ["Question: When is Bella's next vet visit?", "Proposed answer: Bella's vet visit is on Jun 12.", 'From: Sunny Paws Daycare <hello@sunnypaws.example>', 'Pickup Jun 12 at 5 PM']) {
       expect(verify).toContain(part);
     }
-    expect(p.trace.find((s) => s.kind === 'answer')).toMatchObject({ label: 'The item does not answer the question', where: 'device', sdkReported: 'on_device' });
+    expect(p.trace.find((s) => s.kind === 'answer')).toMatchObject({ label: 'Checked the answer: the item does not answer the question', where: 'device', sdkReported: 'on_device' });
     expect(p.options.every((o) => !o.available && o.unavailableReason === UNAVAILABLE.noMatch)).toBe(true);
     expect(privacy.buildStepOption).not.toHaveBeenCalled();
   });
@@ -349,7 +349,7 @@ describe('the tester cases (Nov 20)', () => {
     // the second check and the answer both carry the plain "No."
     expect(promptText(hybrid.callsFor('verify-answer')[0].parts)).toContain('Proposed answer: No.');
     expect(p.options[0].text).toBe('No.');
-    expect(labels(p)).toContain('The answer was a sentence; read as "No."');
+    expect(labels(p)).toContain('The answer was a sentence, so Sieve read it as "No."');
 
     // already yes or no: no reading call
     model('P1', 'No.', true, 'yes');
@@ -561,7 +561,7 @@ describe('the tester cases (Nov 20)', () => {
     expect(p.item?.recordId).toBe(NESTRA.id);
     expect(hybrid.calls).toHaveLength(0);
     expect(p.options[0].unavailableReason).toBe('Verification codes and sign-in links are never shared.');
-    expect(labels(p)).toContain('1 item holds a verification code or a sign-in link, never shared, stopped before any model read it');
+    expect(labels(p)).toContain('1 item with a verification code or a sign-in link held back before any model read it, because those are never shared');
   });
 
   it('T10: next to an item that answers, the code item is left out before the model reads anything', async () => {
@@ -628,7 +628,7 @@ describe('the tester cases (Nov 20)', () => {
     const p = await prepareProposal(input({ question: 'When do I pick up Bella?' }));
     expect(p.outcome).toBe('ready');
     expect(p.warnings.map((w) => w.kind)).toContain('unverified-answer');
-    expect(p.trace.find((s) => s.kind === 'answer')?.label).toBe("Couldn't check the answer against the item on this device");
+    expect(p.trace.find((s) => s.kind === 'answer')?.label).toBe("Couldn't check the answer against the item");
   });
 
   it('the in-app parsed `from`, `source` and dates are not passed to search as filters (search finds the cues itself)', async () => {

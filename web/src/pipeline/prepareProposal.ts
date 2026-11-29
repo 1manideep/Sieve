@@ -572,12 +572,12 @@ async function prepare(run: Run): Promise<Proposal> {
     }
     // A lazy chunk that is gone after a deploy fails here: the line names it (the error's name and message, no content).
     console.error('Sieve: the search on this device failed.', errorLine(e));
-    run.end(retrieveId, codeTrace('retrieve', 'The search on this device failed. Nothing was shared.', ms));
+    run.end(retrieveId, codeTrace('retrieve', 'The search failed. Nothing was shared.', ms));
     run.errorCode = `search-${errorName(e)}`;
     return run.finish('error');
   }
   const retrieveMs = Math.round(performance.now() - t0);
-  run.end(retrieveId, codeTrace('retrieve', LABELS.retrieveFound(cands, retrieveMs), retrieveMs));
+  run.end(retrieveId, codeTrace('retrieve', LABELS.retrieveFound(cands), retrieveMs));
   if (filters?.source) run.code('retrieve', LABELS.sourceOnly(filters.source));
   // An outside assistant named the categories to look under: say so, or say that too little was there.
   if (categoryRelaxed) run.code('retrieve', LABELS.categoryRelaxed((categoryRelaxed as string[]).join(' and ')));

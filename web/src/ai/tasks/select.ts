@@ -591,7 +591,7 @@ export async function selectAndAnswer(
 
   const record = passage.record;
   let label = `Picked "${record.title}" and wrote the answer`;
-  if (cloudOwn) label += `: ${res.trace.charsSent ?? 0} characters of your data left this device`;
+  if (cloudOwn) label += `: ${res.trace.charsSent ?? 0} characters of your data went to the cloud`;
   const trace = { ...res.trace, label };
 
   if (record.kind === 'photo') {

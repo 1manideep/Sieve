@@ -2,7 +2,7 @@
 // findings; a stale record is scanned in memory first (without waiting for the browser model). The share-time Gemini
 // Nano check (shareCheck.ts, 10.7) reads the built text and hands its findings back as extraEntities and extraQuotes.
 import type { DataClass, IndexRecord, LadderStep, SharedImage, StepOption, TraceStep } from '@sieve/shared';
-import { LADDER_STEPS, MAX_PAYLOAD_CHARS } from '@sieve/shared';
+import { LADDER_LABELS, LADDER_STEPS, MAX_PAYLOAD_CHARS } from '@sieve/shared';
 import { ANSWER_MAX_CHARS, REMOVED_SENTENCE } from '../constants';
 import { locateQuote } from '../injection/check';
 import { matchInjectionPatterns, suspiciousSentences } from '../injection/patterns';
@@ -81,14 +81,18 @@ export function removeInjectedSentences(text: string, quote: string | undefined,
   return { text: out + text.slice(pos), count: merged.length };
 }
 
-function traceLabel(masked: number, links: number, removed: number): string {
+/**
+ * The trace line of one step's masking (Nov 29): one row per ladder step, so each names its step ("Answer only: no
+ * personal details to mask", "Full item: masked 5 personal details"). The row's tag says it ran on this computer.
+ */
+function traceLabel(step: LadderStep, masked: number, links: number, removed: number): string {
   const parts: string[] = [];
   if (masked > 0) parts.push(`masked ${plural(masked, 'personal detail', 'personal details')}`);
   if (links > 0) parts.push(`shortened ${plural(links, 'link', 'links')}`);
   if (removed > 0) parts.push(`removed ${plural(removed, 'sentence aimed at an AI', 'sentences aimed at an AI')}`);
-  if (parts.length === 0) return 'Plain code found no personal details to mask';
+  if (parts.length === 0) return `${LADDER_LABELS[step]}: no personal details to mask`;
   const list = parts.length === 1 ? parts[0]! : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
-  return `Plain code ${list} on this device`;
+  return `${LADDER_LABELS[step]}: ${list}`;
 }
 
 export async function buildStepOption(
@@ -214,7 +218,7 @@ export async function buildStepOption(
 
     // 10. the option
     const redactions = links.count + removed + red.redactions;
-    const trace: TraceStep = { kind: 'pii', label: traceLabel(red.redactions, links.count, removed), where: 'code', ms: Math.round(performance.now() - t0), at: Date.now() };
+    const trace: TraceStep = { kind: 'pii', label: traceLabel(step, red.redactions, links.count, removed), where: 'code', ms: Math.round(performance.now() - t0), at: Date.now() };
     const option: StepOption = { step, text, chars: text.length, redactions, available: true, trace: [trace] };
     if (image) option.image = image;
     return option;

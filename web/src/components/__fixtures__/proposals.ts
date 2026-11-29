@@ -14,7 +14,7 @@ export function unavailable(step: LadderStep, reason: string): StepOption {
 }
 
 export const traceSteps = {
-  retrieve: (n = 3): TraceStep => ({ kind: 'retrieve', label: `Found ${n} likely matches on this device in 12 ms (meaning search)`, where: 'code', ms: 12, at: AT }),
+  retrieve: (n = 3): TraceStep => ({ kind: 'retrieve', label: `Found ${n} likely matches by meaning`, where: 'code', ms: 12, at: AT }),
   selectDevice: (title: string): TraceStep => ({
     kind: 'select', label: `Picked "${title}" and wrote the answer`, where: 'device', modeRequested: 'PREFER_ON_DEVICE',
     sdkReported: 'on_device', model: 'gemini-nano', ms: 9400, charsSent: 0, at: AT,
@@ -27,16 +27,16 @@ export const traceSteps = {
   injection: (found: boolean): TraceStep => ({
     kind: 'injection',
     label: found
-      ? 'Checked for instructions aimed at an AI by plain code when it was indexed: one flagged'
-      : 'Checked for instructions aimed at an AI by plain code when it was indexed: none found',
+      ? 'Checked for instructions aimed at an AI when Sieve indexed it: one flagged'
+      : 'Checked for instructions aimed at an AI when Sieve indexed it: none found',
     where: 'code', ms: 0, at: AT,
   }),
-  clean: (): TraceStep => ({ kind: 'clean', label: 'Plain code removed hidden text from this item when it was indexed', where: 'code', ms: 0, at: AT }),
-  pii: (n: number): TraceStep => ({ kind: 'pii', label: n ? `Masked ${n} personal details on this device` : 'No personal details to mask', where: 'code', ms: 3, at: AT }),
-  ruleNever: (): TraceStep => ({ kind: 'rule', label: '1 Health item never shared, stopped before any model read it', where: 'code', ms: 0, at: AT }),
+  clean: (): TraceStep => ({ kind: 'clean', label: 'Removed hidden text from this item when Sieve indexed it', where: 'code', ms: 0, at: AT }),
+  pii: (n: number): TraceStep => ({ kind: 'pii', label: n ? `Masked ${n} personal details` : 'No personal details to mask', where: 'code', ms: 3, at: AT }),
+  ruleNever: (): TraceStep => ({ kind: 'rule', label: '1 Health item held back before any model read it, because Health is never shared', where: 'code', ms: 0, at: AT }),
   approve: (label = 'You approved: Answer only'): TraceStep => ({ kind: 'approve', label, where: 'device', ms: 0, at: AT + 1000 }),
   draft: (chars: number): TraceStep => ({
-    kind: 'draft', label: `Drafted a reply from the approved text: ${chars} characters of your data left this device`, where: 'cloud',
+    kind: 'draft', label: `Drafted a reply from the approved text: ${chars} characters of your data went to the cloud`, where: 'cloud',
     modeRequested: 'PREFER_IN_CLOUD', sdkReported: 'in_cloud', model: 'gemini-2.5-flash', ms: 1400, charsSent: chars, at: AT + 2000,
   }),
 };
@@ -141,7 +141,7 @@ export const noMatch: Proposal = {
   related: [],
   options: [unavailable('answer', 'Nothing to share at this step.'), unavailable('excerpt', 'Nothing to share at this step.'), unavailable('full', 'Nothing to share at this step.')],
   warnings: [],
-  trace: [{ kind: 'retrieve', label: 'Found nothing that matches on this device (9 ms)', where: 'code', ms: 9, at: AT }],
+  trace: [{ kind: 'retrieve', label: 'Found nothing that matches', where: 'code', ms: 9, at: AT }],
   outcome: 'no-match',
 };
 
@@ -166,7 +166,7 @@ export const modelUnavailable: Proposal = {
   ...noMatch,
   requestId: 'req-model',
   question: 'What did my landlord say about the deposit?',
-  trace: [{ kind: 'select', label: 'Stopped before any model ran: this Chrome has no on-device model, and cloud fallback for your own data is off.', where: 'code', ms: 0, at: AT }],
+  trace: [{ kind: 'select', label: 'Stopped before any model ran: this Chrome has no Gemini Nano, and cloud fallback for your own data is off.', where: 'code', ms: 0, at: AT }],
   outcome: 'model-unavailable',
 };
 

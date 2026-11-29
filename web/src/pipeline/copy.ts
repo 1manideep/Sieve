@@ -1,5 +1,8 @@
 // Every trace label, running label and warning message of the pipeline (10 sections 12.6 and 12.7, 70 R-MDL-07,
-// R-IN-18, 01 section 11.8). Plain English, short sentences, no em dashes.
+// R-IN-18, 01 section 11.8). Plain English, short sentences, no em dashes. Nov 29: the step sentences say what
+// happened in everyday words. The row's tag already says where a step ran ("On this computer · plain code", "Gemini in
+// the cloud") and its own column the time, so a sentence names neither unless it is a fact of its own (the sample
+// data, your OK for the cloud, what went to Google).
 import type { Category, Candidate, IndexRecord, ItemKind, LadderStep, Warning } from '@sieve/shared';
 import { countNoun } from '@/ai';
 
@@ -12,12 +15,16 @@ export function kindNoun(kind: ItemKind): string {
   return kind === 'email' ? 'email' : kind === 'photo' ? 'photo' : kind === 'document' ? 'file' : 'item';
 }
 
+/** How search found its matches, in the words of "Found 3 likely matches by meaning and by matching words". */
 const METHOD_NAMES: [Candidate['matchedBy'], string][] = [
-  ['vector', 'meaning search'],
-  ['keyword', 'keyword search'],
-  ['caption', 'photo captions'],
-  ['gmail-search', 'Gmail search'],
+  ['vector', 'by meaning'],
+  ['keyword', 'by matching words'],
+  ['caption', 'in photo descriptions'],
+  ['gmail-search', "with Gmail's own search"],
 ];
+
+/** "a", "a and b", "a, b and c". */
+const listOf = (items: string[]) => (items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`);
 
 export const RUNNING = {
   words: 'Thinking of other words for the search…',
@@ -26,37 +33,40 @@ export const RUNNING = {
   fresh: 'Checking the item is still there…',
   verify: 'Checking the answer against the item…',
   yesNo: 'Reading the answer as yes or no…',
-  pii: 'Masking personal details on this device…',
+  pii: 'Masking personal details on this computer…',
   // 11 section 10.7: Gemini Nano reads the text that would leave, once per text (cached on the item)
   injectionCheck: 'Checking for hidden instructions…',
   piiCheck: 'Checking for personal details…',
   draft: 'Drafting in the cloud from the approved text…',
-  selectDevice: (records: Pick<IndexRecord, 'kind'>[]) => `Reading ${countNoun(records)} with the on-device model…`,
+  selectDevice: (records: Pick<IndexRecord, 'kind'>[]) => `Reading ${countNoun(records)} with Gemini Nano on this computer…`,
   selectCloudSample: (records: Pick<IndexRecord, 'kind'>[]) => {
     const [n, ...rest] = countNoun(records).split(' ');
-    return `Reading ${n} sample ${rest.join(' ')} in the cloud…`;
+    return `Reading ${n} sample ${rest.join(' ')} with Gemini in the cloud…`;
   },
-  selectCloudOwn: (records: Pick<IndexRecord, 'kind'>[]) => `Reading ${countNoun(records)} in the cloud (you allowed it)…`,
+  selectCloudOwn: (records: Pick<IndexRecord, 'kind'>[]) => `Reading ${countNoun(records)} with Gemini in the cloud, as you allowed…`,
 };
 
 export const LABELS = {
-  retrieveFound(candidates: Candidate[], ms: number): string {
-    if (candidates.length === 0) return `Found nothing that matches on this device (${ms} ms)`;
+  // The time is the row's own column, so the sentence leaves it out.
+  retrieveFound(candidates: Candidate[]): string {
+    if (candidates.length === 0) return 'Found nothing that matches';
     const used = new Set(candidates.map((c) => c.matchedBy));
-    const methods = METHOD_NAMES.filter(([m]) => used.has(m)).map(([, name]) => name).join(' and ');
-    return `Found ${candidates.length} likely ${candidates.length === 1 ? 'match' : 'matches'} on this device in ${ms} ms (${methods})`;
+    const methods = listOf(METHOD_NAMES.filter(([m]) => used.has(m)).map(([, name]) => name));
+    return `Found ${candidates.length} likely ${candidates.length === 1 ? 'match' : 'matches'} ${methods}`;
   },
-  gmailSearch: "Gmail's own search was asked too (your search words went to Google, as with any Gmail search)",
-  spellingFixed: (corrected: string) => `Searched for "${corrected}" (spelling fixed on this device)`,
-  ambiguousDate: (text: string, as: string) => `Read "${text}" as ${as}. It could mean another date; check the result.`,
+  gmailSearch: "Also asked Gmail's own search, so your search words went to Google, as with any Gmail search",
+  spellingFixed: (corrected: string) => `Fixed the spelling and searched for "${corrected}"`,
+  ambiguousDate: (text: string, as: string) => `Read "${text}" as ${as}. It could mean another date, so check the result.`,
+  // The rule lines of one search share a row, joined with "; ", so each starts with its count.
   ruleNever: (category: Category, n: number) =>
-    `${plural(n, `${category} item`, `${category} items`)} never shared, stopped before any model read ${n === 1 ? 'it' : 'them'}`,
-  ruleGrant: (n: number, aiName: string) => `${plural(n, 'item', 'items')} outside what ${aiName} may ask about`,
-  ruleBlocked: (n: number, aiName: string) => `${plural(n, 'item', 'items')} you blocked for ${aiName}`,
-  ruleSource: (n: number, aiName: string) => `${plural(n, 'item', 'items')} from sources ${aiName} may not use`,
-  ruleStale: (n: number) => `${plural(n, 'stale search entry', 'stale search entries')} skipped`,
+    `${plural(n, `${category} item`, `${category} items`)} held back before any model read ${n === 1 ? 'it' : 'them'}, because ${category} is never shared`,
+  ruleGrant: (n: number, aiName: string) => `${plural(n, 'item', 'items')} left out, because ${aiName} may not ask about ${n === 1 ? 'it' : 'them'}`,
+  ruleBlocked: (n: number, aiName: string) => `${plural(n, 'item', 'items')} left out, because you blocked ${n === 1 ? 'it' : 'them'} for ${aiName}`,
+  ruleSource: (n: number, aiName: string) =>
+    n === 1 ? `1 item left out, because it comes from a source ${aiName} may not use` : `${n} items left out, because they come from sources ${aiName} may not use`,
+  ruleStale: (n: number) => (n === 1 ? '1 search entry skipped, because its item is gone' : `${n} search entries skipped, because their items are gone`),
   ruleSecret: (n: number) =>
-    `${plural(n, 'item holds', 'items hold')} a verification code or a sign-in link, never shared, stopped before any model read ${n === 1 ? 'it' : 'them'}`,
+    `${plural(n, 'item', 'items')} with a verification code or a sign-in link held back before any model read ${n === 1 ? 'it' : 'them'}, because those are never shared`,
   asksSecretCode: 'This asks for a verification or sign-in code. Sieve never shares one, so no model read anything',
   aboutOnly: (left: number) => `Left out ${left === 1 ? '1 email' : `${left} emails`} from that sender that ${left === 1 ? 'says' : 'say'} nothing about what the question names`,
   aboutNone: "None of that sender's emails says anything about what the question names, so nothing is shared",
@@ -69,13 +79,13 @@ export const LABELS = {
   freshLatestUnchecked: "Couldn't check Gmail for newer mail, so nothing was prepared. Use Continue on the Gmail notice, then ask again.",
   oneFactAnswer: 'The answer held more than one fact. Sieve shares one fact at a time at this level, so nothing was offered.',
   shapeRefused: "The model couldn't put the answer in one fact, so nothing was offered.",
-  instructionsLeftOut: (phrases: string[]) => `Left words that read as instructions to Sieve out of the search: ${phrases.map((p) => `"${cutQuote(p, 60)}"`).join(', ')}`,
+  instructionsLeftOut: (phrases: string[]) => `Left these words out of the search, because they read as instructions to Sieve: ${phrases.map((p) => `"${cutQuote(p, 60)}"`).join(', ')}`,
   nothingLeft: 'Nothing was left to search once those words were left out.',
   sourceOnly: (source: 'mail' | 'files' | 'photos') => `Searched only your ${source === 'mail' ? 'email' : source}, as the question asks`,
   categoryOnly: (names: string) => `Looked only under ${names}, as the assistant asked`,
-  categoryRelaxed: (names: string) => `Too little under ${names}, so Sieve searched everything it may share`,
+  categoryRelaxed: (names: string) => `Found too little under ${names}, so Sieve searched everything it may share`,
   dateRelaxed: (d: { after?: string; before?: string }) =>
-    `Too little ${d.after && d.before ? (d.after === d.before ? `on ${d.after}` : `from ${d.after} to ${d.before}`) : d.after ? `from ${d.after} on` : `up to ${d.before}`}, so Sieve searched all dates and preferred those days`,
+    `Found too little ${d.after && d.before ? (d.after === d.before ? `on ${d.after}` : `from ${d.after} to ${d.before}`) : d.after ? `from ${d.after} on` : `up to ${d.before}`}, so Sieve searched all dates and put those days first`,
   sensitive: 'This touches a sensitive topic, so Sieve asks you first',
   newestFirst: 'Put the matches newest first, because the question asks for the latest',
   identifierOnly: (n: number) => `Read only the ${n === 1 ? 'item' : `${n} items`} that ${n === 1 ? 'holds' : 'hold'} the exact number in the question`,
@@ -89,48 +99,53 @@ export const LABELS = {
   kindMissing: 'The answer held no date or amount, though the question asks for one, so nothing is shared',
   exampleRepeated: 'The answer held an amount from the instructions the model was given, not from the item, so nothing is shared',
   attachmentRead: (n: number) => (n === 1 ? 'Read the text of the PDF attached to 1 email, because the email itself holds no amount or date' : `Read the text of the PDFs attached to ${n} emails, because the emails themselves hold no amount or date`),
-  numberRepaired: 'A long number in the answer was a digit off the one in the item or the question; the real number is written',
-  verifyYes: 'The item answers the question',
+  numberRepaired: 'A long number in the answer was one digit off from the item or the question, so the real number was put back',
+  verifyYes: 'Checked the answer: the item answers the question',
   verifySkipped: (why: 'number' | 'newest') => (why === 'number' ? 'Not checked again: this is the only item that holds the number you gave' : 'Not checked again: this is the newest email from the sender you named'),
-  yesNoRead: (answer: 'yes' | 'no') => `The answer was a sentence; read as "${answer === 'yes' ? 'Yes.' : 'No.'}"`,
+  yesNoRead: (answer: 'yes' | 'no') => `The answer was a sentence, so Sieve read it as "${answer === 'yes' ? 'Yes.' : 'No.'}"`,
   yesNoUnclear: 'The answer was a sentence that does not say yes or no',
-  verifyNo: 'The item does not answer the question',
-  verifyFailed: "Couldn't check the answer against the item on this device",
+  verifyNo: 'Checked the answer: the item does not answer the question',
+  verifyFailed: "Couldn't check the answer against the item",
   freshChecked: (kind: ItemKind) => `Checked that the ${kindNoun(kind)} is still there`,
   freshGone: (kind: ItemKind) => `That ${kindNoun(kind)} was deleted, so it was skipped`,
-  freshChangedHolds: (kind: ItemKind) => `That ${kindNoun(kind)} changed since it was indexed. Sieve re-read it and the answer still holds`,
-  freshChangedReread: (kind: ItemKind) => `That ${kindNoun(kind)} changed since it was indexed, so Sieve read it again`,
+  freshChangedHolds: (kind: ItemKind) => `That ${kindNoun(kind)} changed since Sieve indexed it. Sieve read it again and the answer still holds`,
+  freshChangedReread: (kind: ItemKind) => `That ${kindNoun(kind)} changed since Sieve indexed it, so Sieve read it again`,
   freshKeptChanging: 'The items changed while Sieve was reading them. Ask again.',
   freshGmailFailed: "Couldn't check the email with Gmail, so nothing was prepared. Check your connection.",
   excerptChosen: 'Chose the exact lines from the item that hold the answer',
-  excerptNone: "Couldn't find lines in the item that hold this answer, so the excerpt step is off",
+  excerptNone: "Couldn't find the lines in the item that hold this answer, so there is no excerpt to share",
   excerptUnsupported: (facts: string[]) => `. Check the answer: ${facts.join(', ')} ${facts.length === 1 ? 'is' : 'are'} not in the item`,
-  clean: 'Plain code removed hidden text from this item when it was indexed',
+  clean: 'Removed hidden text from this item when Sieve indexed it',
   fileFound: (line: string) => `Found the original to send as a file: ${line}`,
   fileMissing: 'The original file could not be offered',
-  dayWritten: 'Wrote the date for "today" or "tomorrow", counted from the day the item is dated',
-  sortedAt: (category: Category, wherePhrase: string) => `Sorted as ${category} ${wherePhrase} when it was indexed`,
-  injectionChecked: (wherePhrase: string, flagged: boolean) =>
-    `Checked for instructions aimed at an AI ${wherePhrase} when it was indexed: ${flagged ? 'one flagged' : 'none found'}`,
-  injectionNotRun: "The AI-instruction check hasn't run on this item yet. Hidden text was still removed by plain code.",
-  masked: (r: number) => (r > 0 ? `Masked ${plural(r, 'personal detail', 'personal details')} on this device` : 'No personal details to mask'),
+  dayWritten: 'Wrote out the date for "today" or "tomorrow", counted from the date of the item',
+  // {whenPhrase} is WHERE_PHRASE: when Sieve indexed the item, or when the sample data was made.
+  sortedAt: (category: Category, whenPhrase: string) => `Sorted as ${category} ${whenPhrase}`,
+  injectionChecked: (whenPhrase: string, flagged: boolean) =>
+    `Checked for instructions aimed at an AI ${whenPhrase}: ${flagged ? 'one flagged' : 'none found'}`,
+  injectionNotRun: "Sieve hasn't checked this item for instructions aimed at an AI yet. Plain code still removed its hidden text.",
+  masked: (r: number) => (r > 0 ? `Masked ${plural(r, 'personal detail', 'personal details')}` : 'No personal details to mask'),
   approved: (step: LadderStep, itemCount: number) =>
     itemCount > 1 ? `You approved: ${STEP_LABEL[step]} from ${itemCount} items` : `You approved: ${STEP_LABEL[step]}`,
   declined: 'You declined: nothing was shared',
   invalid: 'The question is empty or longer than 500 characters.',
   overGrant: 'This asks for more than this AI may receive.',
   stopped: 'Stopped: the request was cancelled or expired.',
-  noModelOwnOff: 'Stopped before any model ran: this Chrome has no on-device model, and cloud fallback for your own data is off.',
-  notSetUpOwnOff: 'Stopped before any model ran: the on-device model is not set up yet, and cloud fallback for your own data is off.',
+  noModelOwnOff: 'Stopped before any model ran: this Chrome has no Gemini Nano, and cloud fallback for your own data is off.',
+  notSetUpOwnOff: 'Stopped before any model ran: Gemini Nano is not set up yet, and cloud fallback for your own data is off.',
   consentNothingSent: 'Nothing sent: your own files never go to the cloud without your OK',
   crashed: 'Something went wrong while preparing this. Nothing was shared.',
 };
 
+/**
+ * When an index-time step ran, for sortedAt and injectionChecked. The row's tag already says where (on this computer,
+ * or in the cloud), so the sentence says when: as Sieve indexed the item, or, for the sample data, before it shipped.
+ */
 export const WHERE_PHRASE = {
-  device: 'on this device',
-  cloud: 'in the cloud',
-  code: 'by plain code',
-  seed: 'before shipping (sample data)',
+  device: 'when Sieve indexed it',
+  cloud: 'when Sieve indexed it',
+  code: 'when Sieve indexed it',
+  seed: 'when the sample data was made',
 } as const;
 
 function cutQuote(s: string, max = 120): string {

@@ -30,6 +30,13 @@ test.describe('Playground golden path', () => {
     await openTrace(page);
     await expect(traceRow(page, 'select').getByText('On this computer · Gemini Nano')).toBeVisible();
     await expect(traceRow(page, 'draft').getByText('Gemini in the cloud', { exact: true })).toBeVisible();
+    // The step sentences are plain (Nov 29): the tag says where and the time has its own column, so a sentence says
+    // neither; the search says how it found its matches.
+    await expect(page.locator('li[data-kind="retrieve"] span[dir="auto"]').filter({ hasText: /^Found / })).toHaveText(/^Found \d+ likely match(es)? by meaning/);
+    await expect(traceRow(page, 'answer').locator('span[dir="auto"]')).toHaveText('Checked the answer: the item answers the question');
+    await expect(traceRow(page, 'draft').locator('span[dir="auto"]')).toHaveText(`Drafted a reply from the approved text: ${41 + INSTRUCTION.length} characters of your data went to the cloud`);
+    const sentences = await page.locator('article[aria-label="Result"] li[data-kind] span[dir="auto"]').allTextContents();
+    expect(sentences.filter((t) => /this device|\d+ ms\b/.test(t))).toEqual([]);
     await expect(page.getByTestId('trace-total').first()).toHaveText(`${41 + INSTRUCTION.length} characters went to the cloud`);
     // Each row's technical details (the mode asked for, what the SDK reported) stay folded until its info button.
     await expect(traceRow(page, 'select').getByText('Asked for: PREFER_ON_DEVICE')).toBeHidden();

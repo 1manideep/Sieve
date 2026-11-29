@@ -92,7 +92,7 @@ describe('draftReply (10 section 16.8)', () => {
     expect(call.meta?.data).toBe('approved');
     expect(promptText(call.parts)).toBe(`Instruction: Draft a reply.\n\nApproved text:\n<<<\n${APPROVED}\n>>>`);
     expect(res.trace).toMatchObject({ where: 'cloud', charsSent: 55 });
-    expect(res.trace.label).toBe('Drafted a reply from the approved text: 55 characters of your data left this device');
+    expect(res.trace.label).toBe('Drafted a reply from the approved text: 55 characters of your data went to the cloud');
   });
 
   it('DR-2 and DR-3: facts the draft adds are flagged; placeholders are fine', async () => {

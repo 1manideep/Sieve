@@ -77,9 +77,11 @@ describe('buildStepOption details', () => {
     expect(option.text.endsWith('.')).toBe(true);
   });
 
-  test('each option says what plain code did', async () => {
+  test('each option says what plain code did, naming its step', async () => {
     const option = await buildStepOption('full', {}, landlord(), 'own');
-    expect(option.trace?.[0]).toMatchObject({ kind: 'pii', where: 'code', label: 'Plain code masked 3 personal details on this device' });
+    expect(option.trace?.[0]).toMatchObject({ kind: 'pii', where: 'code', label: 'Full item: masked 3 personal details' });
+    const answer = await buildStepOption('answer', { answer: 'Your deposit was $1,200.' }, landlord(), 'own');
+    expect(answer.trace?.[0]).toMatchObject({ kind: 'pii', where: 'code', label: 'Answer only: no personal details to mask' });
   });
 
   test('warnings for the options', async () => {

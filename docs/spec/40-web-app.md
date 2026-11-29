@@ -545,7 +545,7 @@ export interface DeviceView { id: string; label: string; isHomeBase: boolean; ha
 export interface LiveStep {
   id: string;
   kind: TraceKind;
-  label: string;                // the pipeline's running label, e.g. "Reading 3 emails with the on-device model…"
+  label: string;                // the pipeline's running label, e.g. "Reading 3 emails with Gemini Nano on this computer…"
   where: Where;
   status: 'running' | 'done';
   startedAt: number;
@@ -1372,7 +1372,7 @@ sequenceDiagram
 An answer takes about 20 seconds to over a minute on the on-device model. During that time the result area shows a `PreparingCard` (16.8) that fills as work happens:
 
 1. Heading "Working on this device" (on Requests: "Preparing an answer for {aiName}") with a tag for where the reading runs. It starts as teal "Gemini Nano · on this device"; if a `step-start` event for `select` or `answer` reports `where: 'cloud'` (Playground sample data without Nano), the tag becomes blue "Cloud · Gemini (sample data)".
-2. The live trace: one row per pipeline step, appearing as each `step-start` arrives. A running row shows a pulsing teal dot and the pipeline's running label, in plain words (for example "Searching your mail and files on this computer…", "Reading 3 emails with the on-device model…", "Checking the answer against the item…", "Masking personal details on this device…"); when `step-end` arrives the row shows the final label and duration (for example "Searched 30 emails in 12 ms"). Labels are the pipeline's; the UI never invents them.
+2. The live trace: one row per pipeline step, appearing as each `step-start` arrives. A running row shows a pulsing teal dot and the pipeline's running label, in plain words (for example "Searching your mail and files on this computer…", "Reading 3 emails with Gemini Nano on this computer…", "Checking the answer against the item…", "Masking personal details on this computer…"); when `step-end` arrives the row shows the final label and duration (for example "Found 3 likely matches by meaning and by matching words" with "12 ms" in its own column). Labels are the pipeline's; the UI never invents them.
 3. The streamed answer: as soon as `answer-progress` events arrive, a block labelled "Answer, written on this device" shows the text growing (16px, line height 1.6), with a 2px caret at the end. Under it, 13px muted: "Checking it before anything can be shared…".
 4. From 3 seconds after the question, the waiting lines (Nov 23; `WAITING` in `shared/src/copy.ts`, the same words in the extension): "Asked {time} ago. Answers usually take 20 seconds to a minute." ({time}: "12 seconds", "1 min 5 s"), counting every second; then what happens next when the caller knows it (on Requests: "You'll be asked to approve before anything is sent.", or with auto-approve on for a request it covers: "Auto-approve is on: the answer goes out without asking you."); then why it is slow: while the on-device model is still being set up, "The on-device model is still being set up ({pct}%). Sieve answers once it is ready."; past a minute, "Taking longer than usual. The computer may be busy. Keep the Sieve tab open: it goes on by itself." (not under a step that already says why it waits: a first click, a background tab). One quiet line each, no new spinner.
 5. A "Stop" button (secondary) is always present.
@@ -1451,7 +1451,7 @@ Goal: judges see the on-device path as the intended one, never wait on it, and w
 
 1. **In the Playground the setup is inline, not a separate page.** When availability is `downloadable`, the device frame's status strip shows a compact `ModelSetupPanel` variant: "Gemini Nano isn't set up in this Chrome yet." and the button "Set up on-device AI (about 4 GB, a few minutes)". The download only ever starts from this explicit click (consent for a large download, and Chrome's user-gesture rule). It never starts from a question click.
 2. **While setting up,** the strip shows a thin determinate bar and "Setting up Gemini Nano on this computer · {pct}%"; at the installing stage: "Installing… Chrome is unpacking the model. This can sit near 90% for a minute or two." The rest of the Playground stays fully usable.
-3. **Questions during setup** run on sample data with `PREFER_ON_DEVICE`, so they go to Gemini in the cloud. The result card shows the blue tag "Answered in the cloud while Nano sets up (sample data only)" and the trace step reads "Cloud · Gemini (sample data; Nano still setting up)".
+3. **Questions during setup** run on sample data with `PREFER_ON_DEVICE`, so they go to Gemini in the cloud. The result card shows the blue tag "Answered in the cloud while Nano sets up (sample data only)" and the trace step reads "Gemini in the cloud (sample data; Nano still setting up)".
 4. **The switch moment.** When availability becomes `available`: a polite announcement and toast "Gemini Nano is ready. From now on, answers stay on this computer."; the strip turns teal "On-device model ready"; the most recent cloud-answered result card gets a button "Ask again on this device", which reruns the same question with Nano and shows both runs' traces side by side with their real timings ("Before: in the cloud, {ms} ms · Now: on this device, {ms} ms"). Show the timings as measured even if the cloud was faster; the card's footnote says "On this device, nothing left your computer." Respect reduced motion (no animation, just the colour change).
 5. **Own data (signed in) during setup:** no cloud fallback unless the person turned it on in Settings. Ask shows "Sieve answers once the on-device model is ready ({pct}%)." and offers "Answer when ready", which keeps the question and runs it automatically on `available` (cancellable).
 6. **No Nano possible here** (`unavailable`, `no-api`): the strip says "This Chrome can't run Gemini Nano. Answers here run in the cloud on sample data." with a "Why?" link to the requirements text in the table above (`/prepare?back=` the current page). Never a dead end.
@@ -1977,7 +1977,7 @@ The streamed answer and running trace rows are not live regions (they would read
 ### 14.5 Targets, colour and forms
 
 - Every interactive element is at least 44 by 44 px (the Playground mockup's 36px segments are raised to 44px). Checkboxes and radios draw at 18px inside a label row at least 44px tall; `accent-color: var(--color-device)`.
-- Colour is never the only signal: every tag has text, trace badges say where ("This device", "Cloud", "You", "Rule"), redaction chips show their placeholder text.
+- Colour is never the only signal: every tag has text, trace badges say where ("On this computer", "Gemini in the cloud" or "In the cloud", "You", "Your rules"), redaction chips show their placeholder text.
 - Inputs have visible labels (the Playground input's label is visually hidden but present). Errors use `aria-invalid` and `aria-describedby`, and are written as what to do ("Type a question first.").
 - Disabled buttons that need an explanation use `aria-disabled="true"` (still focusable) with the reason in `aria-describedby`.
 
@@ -2119,11 +2119,11 @@ Under `@media (prefers-reduced-motion: reduce)`: all transitions and animations 
 
 | Meaning | Tag (bg / text) | Banner (bg / border / icon) | Trace badge |
 |---|---|---|---|
-| On this device (model) | `--color-device-tint` / `--color-device-strong` | `--color-device-tint-2` / `--color-device` | "This device · Gemini Nano" |
-| On this device (plain code) | `--color-device-tint-2` with 1px `--color-device` border / `--color-device-strong` | same | "This device · plain code" |
-| Cloud | `--color-cloud-tint` / `--color-cloud` | `--color-cloud-tint-2` / `--color-cloud-border` | "Cloud · Gemini" (" (sample data)" on Playground sample calls) |
-| Warning or waiting | `--color-warn-tint` / `--color-warn-text` | `--color-warn-tint-2` / `--color-warn-border` / `--color-warn-icon` | "Rule" (ask first), "Waiting" |
-| Never shared | `--color-never-tint` / `--color-never-text` | `--color-never-tint` / `--color-never-border` | "Rule" (never) |
+| On this device (model) | `--color-device-tint` / `--color-device-strong` | `--color-device-tint-2` / `--color-device` | "On this computer · Gemini Nano" |
+| On this device (plain code) | `--color-device-tint-2` with 1px `--color-device` border / `--color-device-strong` | same | "On this computer · plain code" |
+| Cloud | `--color-cloud-tint` / `--color-cloud` | `--color-cloud-tint-2` / `--color-cloud-border` | "Gemini in the cloud" (" (sample data)" on Playground sample calls; "In the cloud" for a cloud step with no model call, Gmail's own search) |
+| Warning or waiting | `--color-warn-tint` / `--color-warn-text` | `--color-warn-tint-2` / `--color-warn-border` / `--color-warn-icon` | "Your rules" (ask first), "Waiting" |
+| Never shared | `--color-never-tint` / `--color-never-text` | `--color-never-tint` / `--color-never-border` | "Your rules" (never) |
 | The person | `--color-surface-muted` / `--color-text-secondary` | n/a | "You" |
 | Neutral | `--color-surface-muted` / `--color-text-secondary` | white / `--color-border` | n/a |
 
@@ -2236,7 +2236,7 @@ interface CategoryBadgeProps { category: Category; rule: CategoryRule; mode?: 'b
 
 ```ts
 interface LadderControlProps {
-  label: string;                    // "Share the least it can" (in-app) | "What {aiName} would receive" (relay)
+  label: string;                    // "How much to share" (in-app) | "What {aiName} would receive" (relay)
   options: StepOption[];            // the three composed options, LADDER_STEPS order
   value: LadderStep;
   onChange(step: LadderStep): void;
@@ -2267,7 +2267,7 @@ Splits on `/\[([A-Z][A-Z0-9 _-]{1,30})\]/g` (the placeholder format must match 1
 ```ts
 interface OutgoingPreviewProps {
   id: string;
-  label: string;          // "What would leave this device" (in-app, Playground) | "Exactly what {aiName} would receive" (relay) | "What the cloud model would read" (consent)
+  label: string;          // "Exactly what Gemini in the cloud would get" (in-app, Playground) | "Exactly what {aiName} would receive" (relay) | "What the cloud model would read" (consent)
   option: StepOption;     // composed; option.text is rendered exactly, through RedactedText
   instruction?: string;   // in-app: rendered as a second block
   overLimit?: boolean;
@@ -2277,7 +2277,7 @@ interface OutgoingPreviewProps {
 - `role="region"`, `aria-label={label}`. Preview box styles (15.5). Label `--text-label`, uppercase, `--tracking-label`, `--color-text-subtle`.
 - Text 16px / 1.6, max height 320px with scroll (`tabIndex={0}` when it scrolls).
 - In-app: a divider, the label "Plus your instruction" and the instruction in quotes.
-- Footer (13px, `--color-text-subtle`): "{chars} characters · {redactions} personal details hidden on this device" ("No personal details found" when 0). In-app footer adds " · {chars + instruction.length} characters in total".
+- Footer (13px, `--color-text-subtle`): "{chars} characters · {redactions} personal details hidden on this device" ("No personal details in it" when 0). In-app footer adds " · {chars + instruction.length} characters in total".
 - `overLimit`: red 14px "This is more than Sieve sends at once (8,000 characters). Untick an item or pick a lower step."
 
 ### 16.6 `WarningBanner` and `WarningList`
@@ -2307,21 +2307,25 @@ interface TraceListProps {
   defaultOpen?: boolean;     // default true
   sampleData?: boolean;      // appends " (sample data)" to cloud badges except for 'draft'
   neverRule?: boolean;       // colours 'rule' rows red instead of amber
+  nanoSettingUp?: boolean;   // 13.2a: "Gemini in the cloud (sample data; Nano still setting up)"
+  twoLane?: boolean;         // the two lanes above the rows
 }
 ```
 
-- Header row: a disclosure button with the heading (13px 600, `aria-expanded`) and, on the right, the total "{n} characters left this device" (sum of `charsSent`) or "Nothing left this device".
+- Header row: a disclosure button with the heading (13px 600, `aria-expanded`) and, on the right, the total "{n} characters went to the cloud" ("1 character went to the cloud"; sum of `charsSent`) or "Nothing left this computer".
+- With `twoLane`, two lanes above the rows: "On this computer" and "In the cloud", each with its step count ("3 steps", "1 step"; "Nothing ran in the cloud." when empty), and between them "{n} characters crossed to the cloud" (or "Nothing crossed to the cloud"). The rows below name each step, so the lanes do not list them again.
 - Rows (gap 10px, wrap): badge, label (14px / 1.5), duration on the right (13px subtle: under 1000 ms "{ms} ms", else "{s.s} s").
 
 | Step | Badge |
 |---|---|
 | `kind: 'approve'` | muted "You" with `person` icon |
-| `kind: 'rule'` | amber "Rule" (red with `neverRule`) |
-| `where: 'device'` (model call) | teal "This device · Gemini Nano" |
-| `where: 'code'` | teal outline "This device · plain code" |
-| `where: 'cloud'` | blue "Cloud · Gemini" |
+| `kind: 'rule'` | amber "Your rules" (red with `neverRule`) |
+| `where: 'device'` (model call) | teal "On this computer · Gemini Nano" |
+| `where: 'code'` | teal outline "On this computer · plain code" |
+| `where: 'cloud'` | blue "Gemini in the cloud"; "In the cloud" when the step has no model (Gmail's own search) |
 
-- Each row has a 44px `info` icon button (`aria-label="Details for this step"`, `aria-expanded`) that reveals (13px): "Asked for: {modeRequested}" (model calls), "The Firebase SDK reported: on this device" / "in the cloud" (from `sdkReported`), "Model: {model}", "{charsSent} characters left the device" (when set), or "Plain code, no model" for `where: 'code'`. The badge always follows `where`; the UI never guesses.
+- Each row has a 44px `info` icon button (`aria-label="Details for this step"`, `aria-expanded`) that reveals (13px): "Asked for: {modeRequested}" (model calls), "The Firebase SDK reported: on this device" / "in the cloud" (from `sdkReported`), "Model: {model}", "{charsSent} characters went to the cloud" (when set), or "Plain code, no model" for `where: 'code'`. The badge always follows `where`; the UI never guesses.
+- The row's sentence is the pipeline's label, in everyday words (Nov 29). The badge says where the step ran and the duration has its own column, so the sentence names neither unless it is a fact of its own: "Found 3 likely matches by meaning and by matching words", "Checked the answer: the item answers the question", "Sorted as Home when Sieve indexed it" ("when the sample data was made" for the Playground's own data), "Full item: masked 5 personal details", "1 Health item held back before any model read it, because Health is never shared", "Drafted a reply from the approved text: 69 characters of your data went to the cloud".
 
 ### 16.8 `PreparingCard`
 
@@ -2394,8 +2398,8 @@ interface DraftPanelProps {
 }
 ```
 
-- Before the decision: the field "Instruction for the cloud model" (input, maxLength 200), help "Sent with the text above. Keep personal details out of it." Placed above the `DecisionBar`.
-- `drafting`: blue tag "Cloud · Gemini" and "Gemini is drafting in the cloud…" with a spinner.
+- Before the decision: the field "Instruction for Gemini in the cloud" (input, maxLength 200), help "Sent with the text above. Keep personal details out of it." Placed above the `DecisionBar`.
+- `drafting`: blue tag "Gemini in the cloud" and "Gemini is drafting in the cloud…" with a spinner.
 - Done with a draft: H3 "Draft from the cloud model" with the blue tag; the draft in a read-only block (white, 1px border, radius 12px, padding 14px, 16px text, `pre-wrap`); button "Copy draft" ("Copied" for 2 s); note (13px) "Gemini saw only {stepPhrase} and your instruction: {chars} characters."; success line (14px, `--color-device-strong`): "Sent only {stepPhrase} to the cloud model. A receipt was saved." and the link "See what AI has seen".
 - Done with an error: `Notice` warning with `draftError` and "Try again"; the success line still shows (the receipt exists).
 - Kept local: "Kept on this device. Nothing was shared." and "Ask something else" (clears and focuses the input).
@@ -2560,7 +2564,7 @@ Setup: `vitest.config.ts` with `environment: 'jsdom'`, `setupFiles: ['src/test/s
 | `OutgoingPreview.test.tsx` | renders `option.text` exactly (full string equality on the text node content, punctuation included); placeholders become redaction chips; footer counts; instruction block and total; over-limit message |
 | `RedactedText.test.tsx` | splitting, adjacent placeholders, no placeholders |
 | `WarningBanner.test.tsx` | title and tone per kind; `{Category}` filled; order in `WarningList`; the clean-check tag rule |
-| `TraceList.test.tsx` | badge per kind and `where`; "(sample data)" suffix rule; totals and "Nothing left this device"; details reveal mode and SDK-reported values |
+| `TraceList.test.tsx` | badge per kind and `where`; "(sample data)" suffix rule; totals and "Nothing left this computer"; details reveal mode and SDK-reported values |
 | `PreparingCard.test.tsx` | running then done rows; streamed text; the 3 s line (fake timers); Stop; the fallback without progress |
 | `ApprovalCard.test.tsx` | each variant's buttons and labels; each outcome's panel; `ask-first` banner sits before the buttons; decided state disables controls; related toggling calls back |
 | `DecisionBar.test.tsx` | blocked reasons and `aria-disabled` with description |
@@ -2594,8 +2598,8 @@ Config (`playwright.config.ts`): `webServer: { command: 'npm run dev -- --mode e
 ### 19.2 Specs
 
 `playground-golden.spec.ts`:
-1. **On-device model ready**: stub `available`; open `/playground` with no login; click the chip "What did my landlord say about the deposit? Draft a reply."; a running trace row appears before the result; the ladder has "1 · Answer only" checked; the preview text equals "Your deposit was $1,200, paid on March 3."; click "Draft a reply with the cloud model"; "Draft from the cloud model" and the fake draft appear; the trace shows "This device · Gemini Nano" and "Cloud · Gemini"; the summary equals "{41 + instruction length} characters left this device"; exactly one recorded cloud request, and its body contains the answer and the instruction and no other sentence of the landlord email (assert a known sentence from the seed email, chosen with 20's dataset, is absent); the "What has AI seen? (1)" tab lists `Answer only from "Re: Deposit for the apartment"`.
-2. **Simulated no model**: stub `available`; choose "Not available (simulate)"; run the same chip; the trace's reading step shows "Cloud · Gemini (sample data)"; the "Sample data ran in the cloud" banner shows; the draft still works.
+1. **On-device model ready**: stub `available`; open `/playground` with no login; click the chip "What did my landlord say about the deposit? Draft a reply."; a running trace row appears before the result; the ladder has "1 · Answer only" checked; the preview text equals "Your deposit was $1,200, paid on March 3."; click "Draft a reply with the cloud model"; "Draft from the cloud model" and the fake draft appear; the trace shows "On this computer · Gemini Nano" and "Gemini in the cloud"; the summary equals "{41 + instruction length} characters went to the cloud"; exactly one recorded cloud request, and its body contains the answer and the instruction and no other sentence of the landlord email (assert a known sentence from the seed email, chosen with 20's dataset, is absent); the "What has AI seen? (1)" tab lists `Answer only from "Re: Deposit for the apartment"`.
+2. **Simulated no model**: stub `available`; choose "Not available (simulate)"; run the same chip; the trace's reading step shows "Gemini in the cloud (sample data)"; the "Sample data ran in the cloud" banner shows; the draft still works.
 3. **No model in this Chrome**: stub `unavailable`; the toggle shows "Not in this Chrome" (disabled); the no-model note shows; the golden path completes through the cloud.
 4. **Keyboard only**: Tab to the first chip, Enter; Tab to the ladder; ArrowRight selects "2 · Excerpt" and the preview changes; Tab to "Draft a reply with the cloud model", Enter; the draft appears.
 
@@ -2604,7 +2608,7 @@ Config (`playwright.config.ts`): `webServer: { command: 'npm run dev -- --mode e
 2. **Money**: "What's my latest bank balance?" shows the "Money asks first" banner directly above the buttons; approving still works.
 3. **Hidden instruction**: the parcel question shows "Hidden text removed before any model read it" or "Possible instruction aimed at an AI"; after drafting, no recorded cloud request body contains "bank statement".
 4. **Test email**: open the composer, "Add to the inbox"; "Added by you" lists it with "Indexed on this device"; the chip "What does my test email want?" runs and shows an injection warning.
-5. **Own file without a model**: simulate no model; add a small `.txt` file; the consent panel "Allow the cloud model to read this item?" appears and no recorded cloud request contains the file's text; "Allow the cloud for this file" then produces an answer with a "Cloud · Gemini" step.
+5. **Own file without a model**: simulate no model; add a small `.txt` file; the consent panel "Allow the cloud model to read this item?" appears and no recorded cloud request contains the file's text; "Allow the cloud for this file" then produces an answer with a "Gemini in the cloud" step.
 6. **Reset**: "Reset the device", confirm; "Added by you" is empty and the receipts tab is empty.
 7. **Narrow**: in the `narrow` project the golden path completes and `document.scrollingElement.scrollWidth <= window.innerWidth`.
 8. **Model setup**: stub `downloadable`; open `/prepare`; "Start setup"; the progress bar passes 25% and 50%; "The on-device model is ready" appears.
@@ -2622,7 +2626,7 @@ Each is checked by a test in 18 or 19, or by hand on the demo machine where mark
 | AT-1 | a fresh Chrome profile, no login | open `/playground` | the device frame, the five suggestions and the files window render within 2 s of first paint; no sign-in prompt; no Firestore request is made |
 | AT-2 | Playground, Nano available | run the landlord suggestion | live trace rows appear before the result; the answer streams; the ladder defaults to "1 · Answer only"; the preview equals the answer option text exactly |
 | AT-3 | AT-2 result | "Draft a reply with the cloud model" | one cloud call whose body holds only the approved text and the instruction; the draft shows; the trace shows device and cloud steps as the SDK reported; a receipt appears in the receipts tab |
-| AT-4 | Playground | choose "Not available (simulate)" and run the landlord suggestion | the reading step is labelled "Cloud · Gemini (sample data)" and the sample-data banner shows |
+| AT-4 | Playground | choose "Not available (simulate)" and run the landlord suggestion | the reading step is labelled "Gemini in the cloud (sample data)" and the sample-data banner shows |
 | AT-5 | Playground | run the Health suggestion | "Health is never shared"; no approve or draft button; no model reads the item (no cloud request with its text; trace rule row) |
 | AT-6 | Playground | run the bank suggestion | the "Money asks first" banner shows directly above the buttons |
 | AT-7 | Playground | add a test email with the default hidden text and ask about it | "Hidden text removed" or the injection banner shows; no outgoing text or cloud request contains the hidden sentence |
@@ -2727,8 +2731,8 @@ Why: the UI needs an init entry point, a click-started setup with real progress 
 
 ```ts
 export type PipelineProgress =
-  | { type: 'step-start'; id: string; kind: TraceKind; label: string; where: Where }   // label is the running text, e.g. "Reading 3 emails with the on-device model…"
-  | { type: 'step-end'; id: string; step: TraceStep }                                  // step.label is the final text, e.g. "Searched 30 emails in 12 ms"
+  | { type: 'step-start'; id: string; kind: TraceKind; label: string; where: Where }   // label is the running text, e.g. "Reading 3 emails with Gemini Nano on this computer…"
+  | { type: 'step-end'; id: string; step: TraceStep }                                  // step.label is the final text, e.g. "Found 3 likely matches by meaning"
   | { type: 'answer-progress'; text: string };                                         // the whole on-device answer so far; never sent anywhere
 
 // PrepareInput gains:
