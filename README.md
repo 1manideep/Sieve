@@ -10,7 +10,7 @@ Built for #BuildHybridAI 2026 with Firebase AI Logic: Gemini Nano on the device,
 
 **[Try it free in your browser](https://sieve.manideep.info/playground)** · [Real computer](https://sieve.manideep.info/try) · [Extension](docs/DETAILS.md#the-extension) · [How it works](https://sieve.manideep.info/how) · [Tests](https://sieve.manideep.info/how#tests) · [Demo video](#demo-video)
 
-**Works with** <img src="docs/media/logos/claude.svg" height="18" align="middle" alt=""> Claude · <img src="docs/media/logos/openai.svg" height="18" align="middle" alt=""> ChatGPT · <img src="docs/media/logos/cursor.svg" height="18" align="middle" alt=""> Cursor · <img src="docs/media/logos/gemini.svg" height="18" align="middle" alt=""> Gemini CLI · <img src="docs/media/logos/copilot.svg" height="18" align="middle" alt=""> GitHub Copilot · <img src="docs/media/logos/windsurf.svg" height="18" align="middle" alt=""> Windsurf · any MCP client
+<img src="docs/media/works-with.svg" alt="Works with Claude, ChatGPT, Cursor, Gemini CLI, GitHub Copilot, Windsurf and any MCP client" width="760">
 
 [![GitHub stars](https://img.shields.io/github/stars/1manideep/Sieve?style=flat&logo=github&label=stars&color=e3b341)](https://github.com/1manideep/Sieve/stargazers)
 [![BuildHybridAI 2026 entry](https://img.shields.io/badge/%23BuildHybridAI-2026_entry-ff7139)](https://sieve.manideep.info)
