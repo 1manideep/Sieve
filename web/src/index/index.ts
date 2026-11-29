@@ -47,6 +47,8 @@ export type { IngestQueue, QueueProgress, PrivacyScanQueue, ScanQueueStatus, Que
 
 // 20 section 22.3: photos for sharing and captions
 export { getPhotoBlob, getThumbnailUrl } from '../sources/photos/image';
+// Nov 29, 2026: the folder's permission, asked for in an Ask press (useAsk loads this barrel already)
+export { askFolderOnce } from '../sources/folder/connect';
 
 export { PLAYGROUND_NOW, SEARCH_FINGERPRINT, DB_VERSION } from './config';
 

@@ -893,7 +893,8 @@ async function prepare(run: Run): Promise<Proposal> {
     }
     if (fresh.status === 'ok' || fresh.status === 'unknown') {
       run.end(freshId, codeTrace('retrieve', LABELS.freshChecked(kind), freshMs), false);
-      if (fresh.status === 'unknown') run.warn(WARNINGS.sourceUnchecked());
+      // a folder file Chrome would not let Sieve read again: the copy here answers, and the line says what is needed
+      if (fresh.status === 'unknown') run.warn(pick.rec.source === 'folder' ? WARNINGS.folderUnread() : WARNINGS.sourceUnchecked());
       // the email as it is now, still with its attachment's text when that was read for this answer (6b1)
       const attached = withAttachment.get(fresh.record.id);
       chosen = attached ? { ...fresh.record, text: attached.text } : fresh.record;

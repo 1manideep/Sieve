@@ -8,6 +8,7 @@ import { RouterProvider, createMemoryRouter } from 'react-router-dom';
 import type { Category, ItemKind, SourceKind } from '@sieve/shared';
 import { CODE_LABEL_VERSION } from '@/ai/tasks/codeLabel';
 import { SETTINGS, SOURCES, fillText } from '@/copy/screens-controls';
+import { SOURCE_COPY } from '@/sources/types';
 import { useIndexing } from '@/state/indexing';
 import { useReceipts } from '@/state/receipts';
 import { useSettings } from '@/state/settings';
@@ -333,9 +334,63 @@ describe('Sources', () => {
     fake.rows = [row('folder', { needsAuth: true, folderName: 'Taxes' })];
     renderSources('/sources?source=folder');
     const folder = await screen.findByRole('article', { name: 'Local folder' });
-    expect(within(folder).getByText((_, el) => el?.textContent === 'Chrome needs your OK to read "Taxes" again.')).toBeInTheDocument();
+    expect(within(folder).getByText((_, el) => el?.tagName === 'P' && el.textContent === 'Chrome needs your OK to read "Taxes" again.')).toBeInTheDocument();
     await user.click(within(folder).getByRole('button', { name: SOURCES.allowAgain }));
     expect(actions.reauthorize).toHaveBeenCalledWith('folder');
+    // without the File System Access API's permission check, no "Allow on every visit" line
+    expect(within(folder).queryByText(SOURCE_COPY.folderEveryVisit)).not.toBeInTheDocument();
+  });
+
+  describe('the folder ask (Nov 29)', () => {
+    /** A folder row that asks for permission, with the handle Chrome answers for. */
+    const folderRow = (perm: 'granted' | 'prompt' | 'denied', over: Partial<SourceRowView> = {}) =>
+      row('folder', {
+        needsAuth: true, errorCode: 'permission-needed', folderName: 'Taxes', error: 'Allow access to Taxes again to keep it up to date',
+        folderHandle: { queryPermission: async () => perm }, ...over,
+      } as Partial<SourceRowView>);
+
+    it('Chrome would ask: one ask, with how not to be asked again, and no second "Try again" for the same thing', async () => {
+      const user = userEvent.setup();
+      fake.rows = [folderRow('prompt')];
+      renderSources('/sources?source=folder');
+      const folder = await screen.findByRole('article', { name: 'Local folder' });
+      expect(await within(folder).findByText('Choose "Allow on every visit" so Sieve doesn\'t ask again.')).toBeInTheDocument();
+      expect(within(folder).getByText((_, el) => el?.tagName === 'P' && el.textContent === 'Chrome needs your OK to read "Taxes" again.')).toBeInTheDocument();
+      expect(within(folder).queryByText('Allow access to Taxes again to keep it up to date')).not.toBeInTheDocument();
+      expect(within(folder).queryByRole('button', { name: SOURCES.tryAgain })).not.toBeInTheDocument();
+      await user.click(within(folder).getByRole('button', { name: SOURCES.allowAgain }));
+      expect(actions.reauthorize).toHaveBeenCalledWith('folder');
+    });
+
+    it('Chrome refuses outright: no "every visit" line, and picking the folder again stays', async () => {
+      fake.rows = [folderRow('denied', { error: 'Sieve lost access to the folder. Pick it again.' })];
+      renderSources('/sources?source=folder');
+      const folder = await screen.findByRole('article', { name: 'Local folder' });
+      expect(await within(folder).findByText('Sieve lost access to the folder. Pick it again.')).toBeInTheDocument();
+      expect(within(folder).getByRole('button', { name: SOURCES.tryAgain })).toBeInTheDocument();
+      expect(within(folder).queryByText(SOURCE_COPY.folderEveryVisit)).not.toBeInTheDocument();
+    });
+
+    it('allowed again ("Allow on every visit"): nothing about permission shows, before the scan clears the row', async () => {
+      fake.rows = [folderRow('granted')];
+      renderSources('/sources?source=folder');
+      const folder = await screen.findByRole('article', { name: 'Local folder' });
+      await waitFor(() => expect(within(folder).queryByRole('button', { name: SOURCES.allowAgain })).not.toBeInTheDocument());
+      expect(within(folder).queryByText(/needs your OK/)).not.toBeInTheDocument();
+      expect(within(folder).queryByText('Allow access to Taxes again to keep it up to date')).not.toBeInTheDocument();
+      expect(within(folder).queryByText(SOURCE_COPY.folderEveryVisit)).not.toBeInTheDocument();
+    });
+
+    it('declined on this page: one quiet line, no ask, and the mark is not amber', async () => {
+      fake.rows = [folderRow('denied', { needsAuth: false, error: undefined })];
+      renderSources('/sources?source=folder');
+      const folder = await screen.findByRole('article', { name: 'Local folder' });
+      expect(await within(folder).findByText((_, el) => el?.tagName === 'P' && el.textContent === 'Sieve isn\'t reading "Taxes" for now. Search still works.')).toBeInTheDocument();
+      expect(within(folder).queryByRole('button', { name: SOURCES.allowAgain })).not.toBeInTheDocument();
+      expect(within(folder).queryByRole('button', { name: SOURCES.tryAgain })).not.toBeInTheDocument();
+      expect(within(folder).queryByText(SOURCE_COPY.folderEveryVisit)).not.toBeInTheDocument();
+      expect(dot('Local folder')).toHaveAttribute('data-tone', 'ok');
+    });
   });
 
   it('confirms before disconnecting, with the item count and the Google account note', async () => {

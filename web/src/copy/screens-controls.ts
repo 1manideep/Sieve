@@ -228,6 +228,8 @@ export const SOURCES = {
   /** The one Gmail warning: Google still refused read-only access after Continue. */
   needsAuthGmailRefused: "Google didn't allow read-only Gmail access. Try Continue again.",
   needsAuthFolder: 'Chrome needs your OK to read "{folderName}" again.',
+  /** Nov 29: the person said no (or closed Chrome's prompt) on this page. One quiet line, no ask. */
+  folderDeclined: 'Sieve isn\'t reading "{folderName}" for now. Search still works.',
   continue: 'Continue',
   allowAgain: 'Allow again',
   tryAgain: 'Try again',

@@ -36,7 +36,14 @@ const finalizeDecision = vi.fn(async (p: Proposal, d: Decision) => {
 });
 const buildRelatedOptions = vi.fn(async () => [option('answer', '', { available: false }), option('excerpt', 'rel e'), option('full', 'rel f')]);
 vi.mock('@/pipeline', () => ({ prepareProposal, finalizeDecision, buildRelatedOptions, composeOutgoingText: compose }));
-vi.mock('@/index', () => ({ openDb: () => fakeDb, getRecord: async (_db: unknown, id: string) => records[id] }));
+/** A database with a connected folder, for the folder ask (Nov 29); fakeDb has no sources table. */
+let folderDb: object | null = null;
+vi.mock('@/index', async () => ({
+  openDb: () => folderDb ?? fakeDb,
+  getRecord: async (_db: unknown, id: string) => records[id],
+  // the real folder ask, against the fake database's sources table
+  askFolderOnce: (await import('@/sources/folder/connect')).askFolderOnce,
+}));
 
 const answerFromText = vi.fn(async (question: string, text: string) => {
   calls.push(`answerFromText:${question}|${text}`);
@@ -71,6 +78,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.useRealTimers();
+  folderDb = null;
 });
 
 describe('useAsk: ask', () => {
@@ -126,6 +134,89 @@ describe('useAsk: ask', () => {
     await vi.advanceTimersByTimeAsync(120_000);
     await run2;
     expect(store.getState()).toMatchObject({ phase: 'error', error: ASK_FLOW.tooSlow });
+  });
+});
+
+describe('useAsk: a folder whose permission lapsed (Nov 29)', () => {
+  const HINT = 'Choose "Allow on every visit" so Sieve doesn\'t ask again.';
+
+  /** A connected folder that Chrome would ask about; `request` is the person's answer to Chrome's prompt. */
+  function lapsedFolder(request: () => Promise<string>) {
+    const handle = { queryPermission: vi.fn(async () => 'prompt'), requestPermission: vi.fn(request) };
+    const update = vi.fn(async () => 1);
+    const row = { kind: 'folder', connected: true, paused: false, needsAuth: true, errorCode: 'permission-needed', folderName: 'Taxes', folderHandle: handle };
+    folderDb = { ...fakeDb, sources: { get: async () => row, update } };
+    return { handle, update };
+  }
+
+  it('asks inside the press, before the question, then answers; declined, it is never asked again on this page', async () => {
+    const { handle, update } = lapsedFolder(async () => {
+      calls.push('requestPermission');
+      return 'denied';
+    });
+    prepareProposal.mockImplementationOnce(async (input: PrepareInput) => {
+      calls.push('prepareProposal');
+      return proposal({ requestId: input.requestId, requester: input.requester, maxStep: 'full', question: input.question });
+    });
+    const store = createAskStore('real');
+    await store.getState().ask('What was my 2025 interest?');
+    expect(calls).toEqual(['requestPermission', 'prepareProposal']);
+    expect(store.getState().phase).toBe('ready');
+    expect(update).toHaveBeenCalledWith('folder', { needsAuth: false, errorCode: 'permission-needed', error: undefined });
+    await createAskStore('real').getState().ask('And 2024?');
+    expect(handle.requestPermission).toHaveBeenCalledTimes(1);
+    expect(prepareProposal).toHaveBeenCalledTimes(2);
+  });
+
+  it('still answers when the permission call throws', async () => {
+    const { handle } = lapsedFolder(async () => {
+      throw new DOMException('User activation is required to request permissions.', 'SecurityError');
+    });
+    const store = createAskStore('real');
+    await store.getState().ask('What was my 2025 interest?');
+    expect(handle.requestPermission).toHaveBeenCalledTimes(1);
+    expect(prepareProposal).toHaveBeenCalledTimes(1);
+    expect(store.getState().phase).toBe('ready');
+    expect(store.getState().proposal?.outcome).toBe('ready');
+  });
+
+  it('still answers when the permission call hangs: the hint shows meanwhile, and the answer goes on after 10 seconds', async () => {
+    const { FOLDER_ASK_WAIT_MS } = await import('@/sources/folder/connect');
+    lapsedFolder(() => new Promise<string>(() => undefined));
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const store = createAskStore('real');
+    const run = store.getState().ask('What was my 2025 interest?');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(store.getState().phase).toBe('preparing');
+    expect(store.getState().liveSteps).toEqual([expect.objectContaining({ id: 'folder', label: HINT, status: 'running' })]);
+    expect(prepareProposal).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(FOLDER_ASK_WAIT_MS);
+    await run;
+    expect(prepareProposal).toHaveBeenCalledTimes(1);
+    expect(store.getState().phase).toBe('ready');
+    expect(store.getState().liveSteps.some((s) => s.id === 'folder')).toBe(false);
+  });
+
+  it('Stop while Chrome asks goes back at once', async () => {
+    lapsedFolder(() => new Promise<string>(() => undefined));
+    prepareProposal.mockImplementationOnce(async (i: PrepareInput) => {
+      if (i.signal?.aborted) throw new DOMException('stopped', 'AbortError');
+      return proposal();
+    });
+    const store = createAskStore('real');
+    const run = store.getState().ask('What was my 2025 interest?');
+    await vi.waitFor(() => expect(store.getState().liveSteps[0]?.id).toBe('folder'));
+    store.getState().stop();
+    await run;
+    expect(store.getState().phase).toBe('idle');
+  });
+
+  it('the Playground never asks for a folder', async () => {
+    const { handle } = lapsedFolder(async () => 'granted');
+    await createAskStore('playground').getState().ask('q');
+    expect(handle.queryPermission).not.toHaveBeenCalled();
+    expect(handle.requestPermission).not.toHaveBeenCalled();
+    expect(prepareProposal).toHaveBeenCalledTimes(1);
   });
 });
 

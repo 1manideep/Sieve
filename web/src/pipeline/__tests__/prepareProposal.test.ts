@@ -9,6 +9,7 @@ import { resetAiForTests } from '@/ai/testing/reset';
 import { fakeDb } from '@/ai/__tests__/fakeDb';
 import { BODIES, RECORDS, record } from '@/ai/__tests__/fixtures';
 import { clearCloudConsentRequestsForTests, getCloudConsentRequest, grantCloudConsent } from '../consent';
+import { FILE_UNAVAILABLE } from '../copy';
 import { finalizeDecision } from '../finalizeDecision';
 import { LATEST_RELEVANT, latestOrder, newestIsMeant, prepareProposal } from '../prepareProposal';
 import type { PipelineProgress, PrepareInput } from '../types';
@@ -503,6 +504,19 @@ describe('prepareProposal (10 section 16.10)', () => {
     const q = await run({ dataClass: 'own' });
     expect(q.outcome).toBe('ready');
     expect(q.warnings.map((w) => w.kind)).toContain('source-unchecked');
+  });
+
+  it('Nov 29: a folder file Chrome will not let Sieve read again is answered from the copy here, in one plain line', async () => {
+    const file = own(RECORDS.deposit, 'folder');
+    idx.records.set(file.id, file);
+    idx.search.mockResolvedValue([idx.cand(file.id)]);
+    idx.verifyFresh.mockResolvedValueOnce('unknown');
+    const p = await run({ dataClass: 'own' });
+    expect(p.outcome).toBe('ready');
+    expect(p.options[0]).toMatchObject({ step: 'answer', available: true });
+    expect(p.warnings).toContainEqual({ kind: 'source-unchecked', message: 'Sieve needs your OK to read this folder again.' });
+    expect(p.warnings.some((w) => w.message.includes('email'))).toBe(false);
+    expect(FILE_UNAVAILABLE.permission).toBe('Sieve needs your OK to read this folder again.');
   });
 
   it('the Playground clock dates the question; createdAt stays real time', async () => {

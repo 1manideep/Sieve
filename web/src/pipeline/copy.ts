@@ -159,6 +159,9 @@ function cutQuote(s: string, max = 120): string {
 /** 11 section 11.5: the line of the sensitive-topic warning (kind 'ask-first', so the extension shows it too). */
 export const SENSITIVE_LINE = 'This touches a sensitive topic. Sieve asks you first.';
 
+/** Where a folder file must be read and Chrome's permission for the folder lapsed (Nov 29, 2026). */
+const FOLDER_OK = 'Sieve needs your OK to read this folder again.';
+
 export const WARNINGS = {
   askFirst: (category: Category): Warning => ({ kind: 'ask-first', message: `${category} asks first. Check the exact text before you share it.` }),
   notSorted: (): Warning => ({ kind: 'ask-first', message: "Sieve hasn't finished sorting this item yet, so it asks first." }),
@@ -184,6 +187,8 @@ export const WARNINGS = {
     kind: 'source-unchecked',
     message: "Sieve couldn't check that this email still exists; it used the copy on this computer.",
   }),
+  /** A folder file Chrome would not let Sieve read again (Nov 29): answered from the copy here, in one plain line. */
+  folderUnread: (): Warning => ({ kind: 'source-unchecked', message: FOLDER_OK }),
   sensitiveTopic: (): Warning => ({ kind: 'ask-first', message: SENSITIVE_LINE }),
   fileUnmasked: (): Warning => ({ kind: 'pii-check-limited', message: 'The file itself is sent as it is: personal details inside it are not masked, and the link works for 10 minutes.' }),
   questionInstruction: (phrase: string): Warning => ({
@@ -225,7 +230,7 @@ export const FILE_UNAVAILABLE = {
   several: 'This email has more than one attachment. Ask again with the name of the file.',
   kind: 'This kind of file cannot be sent.',
   'too-large': 'This file is larger than 20 MB, so it cannot be sent.',
-  permission: 'Chrome needs your OK to read the folder again before this file can be sent.',
+  permission: FOLDER_OK,
   gone: 'The original file is no longer where it was.',
   gmail: "Couldn't get the attachment from Gmail.",
   reconnect: 'Gmail needs reconnecting before this attachment can be sent. Open Sources, press Gmail and reconnect, then ask again.',

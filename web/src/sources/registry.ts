@@ -13,7 +13,7 @@ import { peekQueue, startIngestQueue, stopIngestQueue, type IngestQueue, type Pr
 import { getRuntime } from '../index/runtime';
 import { requestPersistence } from '../index/storage';
 import { asDir } from './folder/fsTypes';
-import { permissionOf, pickFolder } from './folder/connect';
+import { markFolderAsked, permissionOf, pickFolder } from './folder/connect';
 import { scanFolder, setFolderPaused, startFolderTimers, stopFolderTimers } from './folder/scan';
 import { GmailAuthError, getProfile } from './gmail/api';
 import {
@@ -418,6 +418,7 @@ export async function reauthorize(db: SieveDb, kind: 'gmail' | 'folder'): Promis
   const row = await db.sources.get(kind);
   if (!row?.folderHandle) return connectFolder(db);
   const handle = asDir(row.folderHandle);
+  markFolderAsked(db);   // asked here: the next Ask press does not ask again on this page
   let perm: string;
   try {
     perm = (await handle.requestPermission?.({ mode: 'read' })) ?? 'granted';

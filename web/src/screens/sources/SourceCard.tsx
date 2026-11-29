@@ -2,7 +2,7 @@
 // this computer, progress while indexing, notices and the real connect, disconnect and change actions. Setup step
 // 1 (13.3) reuses it with `compact`. Connect and reauthorize run straight from the click (the Google popup and the
 // directory picker need the user gesture).
-import { useId, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { Button } from '@/components/Button/Button';
 import { Notice } from '@/components/Notice/Notice';
 import { unfinishedPercent } from '@/components/percent';
@@ -10,6 +10,8 @@ import { ProgressBar } from '@/components/ProgressBar/ProgressBar';
 import { useIndexing } from '@/state/indexing';
 import { SOURCES, fillText } from '@/copy/screens-controls';
 import { formatCount } from '@/copy/format';
+import type { DirHandle, FsPermission } from '@/sources/folder/fsTypes';
+import { SOURCE_COPY } from '@/sources/types';
 import { useSources, type SourceRowView } from '@/state/sources';
 import { Confirm } from '../settings/kit/Confirm';
 import { Fill, Iso } from '../settings/kit/Fill';
@@ -38,6 +40,23 @@ export function checkUploads(files: File[]): { ok: File[]; problems: string[] } 
 
 function canPickFolders(): boolean {
   return typeof window !== 'undefined' && 'showDirectoryPicker' in window;
+}
+
+/**
+ * Nov 29, 2026: what Chrome says now about the folder, while its row asks for permission: 'granted' needs no ask,
+ * 'prompt' gets the line about "Allow on every visit". Undefined without the File System Access API.
+ */
+function useFolderPermission(row: SourceRowView | undefined): FsPermission | undefined {
+  const handle = row?.kind === 'folder' && row.errorCode === 'permission-needed' ? (row as { folderHandle?: DirHandle }).folderHandle : undefined;
+  const [perm, setPerm] = useState<FsPermission>();
+  useEffect(() => {
+    let live = true;
+    handle?.queryPermission?.({ mode: 'read' }).then((p) => live && setPerm(p), () => undefined);
+    return () => {
+      live = false;
+    };
+  }, [handle]);
+  return handle?.queryPermission ? perm : undefined;
 }
 
 export interface SourceCardProps {
@@ -121,6 +140,12 @@ export function SourceCard({ kind, row, itemCount = 0, compact = false, panel = 
   // Gmail asks with a plain note while syncing waits for Continue; the warning is only for Google refusing read-only
   // access after a Continue, and that notice carries the row's error, so it is not shown twice.
   const gmailRefused = kind === 'gmail' && Boolean(row?.needsAuth) && row?.errorCode === 'auth-needed';
+  // The folder asks once, in its notice: allowed again, nothing shows; declined on this page, one quiet line. Its
+  // row error repeats the ask, so it shows only when Chrome refuses outright and the folder must be picked again.
+  const folderPerm = useFolderPermission(row);
+  const folderAsk = kind === 'folder' && row?.errorCode === 'permission-needed';
+  const asks = Boolean(row?.needsAuth) && kind !== 'upload' && !(kind === 'folder' && folderPerm === 'granted');
+  const folderQuiet = folderAsk && !row?.needsAuth && folderPerm !== 'granted';
   const disconnectBody = `${fillText(SOURCES.disconnectBody, { n: formatCount(itemCount), name })}${
     kind === 'gmail' ? ` ${SOURCES.disconnectGmailExtra}` : ''
   }`;
@@ -183,7 +208,7 @@ export function SourceCard({ kind, row, itemCount = 0, compact = false, panel = 
     >
       {panel ? null : head}
 
-      {row?.needsAuth && kind !== 'upload' ? (
+      {asks ? (
         <Notice
           tone={kind === 'gmail' && !gmailRefused ? 'info' : 'warning'}
           actions={
@@ -195,12 +220,23 @@ export function SourceCard({ kind, row, itemCount = 0, compact = false, panel = 
           {kind === 'gmail' ? (
             gmailRefused ? SOURCES.needsAuthGmailRefused : SOURCES.needsAuthGmail
           ) : (
-            <Fill template={SOURCES.needsAuthFolder} values={{ folderName: <Iso>{row.folderName ?? name}</Iso> }} />
+            <>
+              <p>
+                <Fill template={SOURCES.needsAuthFolder} values={{ folderName: <Iso>{row?.folderName ?? name}</Iso> }} />
+              </p>
+              {folderPerm === 'prompt' ? <p className={styles.text}>{SOURCE_COPY.folderEveryVisit}</p> : null}
+            </>
           )}
         </Notice>
       ) : null}
 
-      {row?.error && !gmailRefused ? (
+      {folderQuiet ? (
+        <p className={styles.text}>
+          <Fill template={SOURCES.folderDeclined} values={{ folderName: <Iso>{row?.folderName ?? name}</Iso> }} />
+        </p>
+      ) : null}
+
+      {row?.error && !gmailRefused && (!folderAsk || folderPerm === 'denied') ? (
         <div className={styles.errorRow}>
           <p className={styles.error}>{row.error}</p>
           {kind !== 'upload' ? (

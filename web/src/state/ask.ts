@@ -246,6 +246,21 @@ export function createAskStore(kind: DbKind) {
   const openDb = async () => (await import('@/index')).openDb(kind);
 
   return create<AskState>()((set, get) => {
+    /**
+     * Nov 29, 2026: a connected folder whose permission lapsed is asked for in this press, once a page, while the
+     * preparing line says how not to be asked again (sources/folder/connect.ts). Stop, an error or the wait goes on.
+     */
+    async function askFolder(mine: number, signal: AbortSignal): Promise<void> {
+      try {
+        const index = await import('@/index');
+        const hint = (label: string) => mine === runId && set({ liveSteps: [{ id: 'folder', kind: 'retrieve', label, where: 'device', status: 'running', startedAt: Date.now() }] });
+        await Promise.race([index.askFolderOnce(index.openDb(kind), hint), new Promise((resolve) => signal.addEventListener('abort', resolve))]);
+      } catch {
+        // the answer never waits on the folder
+      }
+      if (mine === runId) set((s) => ({ liveSteps: s.liveSteps.filter((x) => x.id !== 'folder') }));
+    }
+
     function onProgress(mine: number, e: PipelineProgress): void {
       if (mine !== runId) return;
       if (e.type === 'step-start') {
@@ -664,6 +679,7 @@ export function createAskStore(kind: DbKind) {
         let proposal: Proposal | undefined;
         let thrown = false;
         try {
+          if (kind === 'real') await askFolder(mine, c.signal);
           const [pipeline, db] = await Promise.all([loadPipeline(), openDb()]);
           if (mine !== runId) return;
           proposal = await pipeline.prepareProposal({

@@ -92,11 +92,16 @@ export function scanFolder(db: SieveDb, opts?: { signal?: AbortSignal }): Promis
 
 async function doScan(db: SieveDb, signal?: AbortSignal): Promise<void> {
   const row = await db.sources.get('folder');
-  if (!row?.connected || !row.folderHandle || row.paused) return;
+  if (!row?.connected || !row.folderHandle) return;
   const root: DirHandle = asDir(row.folderHandle);
   const name = row.folderName ?? root.name;
   const perm = await permissionOf(root);
+  // Nov 29: allowed again ("Allow on every visit", or a click): the old ask goes now, not when this scan ends.
+  if (perm === 'granted' && row.errorCode === 'permission-needed') await db.sources.update('folder', { needsAuth: false, errorCode: undefined, error: undefined });
+  if (row.paused) return;
   if (perm !== 'granted') {
+    // Declined on this page (connect.ts askFolderOnce): the quiet line stays, with no ask.
+    if (row.errorCode === 'permission-needed' && !row.needsAuth) return;
     await db.sources.update('folder', { errorCode: 'permission-needed', error: perm === 'denied' ? SOURCE_COPY.folderPickAgain : SOURCE_COPY.folderPermission(name), needsAuth: true, phase: 'idle' });
     return;
   }

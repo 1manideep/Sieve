@@ -33,6 +33,8 @@ export const SOURCE_COPY = {
   noFolderApi: "This browser can't open folders. Use Chrome on a computer.",
   folderPermission: (name: string) => `Allow access to ${name} again to keep it up to date`,
   folderPickAgain: 'Sieve lost access to the folder. Pick it again.',
+  /** Next to every ask for the folder (Nov 29, 2026): with this choice Chrome keeps the permission on later visits. */
+  folderEveryVisit: 'Choose "Allow on every visit" so Sieve doesn\'t ask again.',
   folderMissing: 'Folder not found. Pick it again.',
   folderTooBig: "Sieve can't watch every file in a folder this big. Pick a smaller folder for the best results.",
   folderLimit: 'Sieve indexes the first 5,000 files in a folder.',
