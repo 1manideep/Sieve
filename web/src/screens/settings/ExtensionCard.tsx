@@ -77,7 +77,7 @@ export function ExtensionCard() {
             ) : null}
           </li>
           <li className={ground.row}>
-            <ExtensionInstall status={status} />
+            <ExtensionInstall status={status} emphasis="quiet" />
           </li>
           {port !== 'off' ? (
             <li className={ground.row}>

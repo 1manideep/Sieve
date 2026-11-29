@@ -408,6 +408,9 @@ describe('Settings', () => {
     expect(within(card).getByRole('button', { name: TEST_REQUEST.button })).toBeDisabled();
     // Not installed: the zip and the steps, open.
     expect(within(card).getByRole('link', { name: zipLabel })).toHaveAttribute('download');
+    // A quiet text link here, like How to install, not the white main button of the Playground (Nov 29).
+    expect(within(card).getByRole('link', { name: zipLabel }).className).toMatch(/ghost/);
+    expect(within(card).getByRole('link', { name: zipLabel }).className).not.toMatch(/primary/);
     expect(within(card).getByRole('button', { name: EXTENSION_INSTALL.howTo })).toHaveAttribute('aria-expanded', 'true');
     expect(within(card).getByText(EXTENSION_INSTALL.step1)).toBeVisible();
     await expectNoAxeViolations();

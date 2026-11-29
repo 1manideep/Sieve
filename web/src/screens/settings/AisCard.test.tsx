@@ -354,7 +354,45 @@ describe('Assistants: connecting in place (40 section 13.8.2)', () => {
     expect(await within(cursor).findByRole('status')).not.toBeEmptyDOMElement();
     expect(within(cursor).getByText(SETTINGS.step1of2)).toBeInTheDocument();
   });
+
+  it('shows the link of a first connection even when the new connection arrives before the link (Nov 29)', async () => {
+    const user = userEvent.setup();
+    const settle = createLater();
+    renderCard();
+    await user.click(mark(/^Gemini CLI/));
+    const name = fillText(SETTINGS.connectHeading, { name: 'Gemini CLI' });
+    await user.click(within(panel(name)).getByRole('button', { name: SETTINGS.create }));
+
+    // The grants listener delivers the new connection while the call is still on its way.
+    act(() => useGrants.setState({ grants: [grant({ id: 'new', aiName: 'Gemini CLI', createdAt: NOW }), ...useGrants.getState().grants] }));
+    await act(async () => settle());
+
+    const linked = panel(name);
+    expect(within(linked).getByText(SETTINGS.step2of2)).toBeInTheDocument();
+    expect(within(linked).getByRole('textbox', { name: SETTINGS.linkLabel })).toHaveValue(LINK);
+    expect(within(linked).getByRole('button', { name: SETTINGS.copyLink })).toBeInTheDocument();
+
+    // Still a link not copied: Done asks first, then the live connection shows.
+    await user.click(within(linked).getByRole('button', { name: SETTINGS.done }));
+    const dialog = await screen.findByRole('dialog', { name: SETTINGS.closeTitle });
+    await user.click(within(dialog).getByRole('button', { name: SETTINGS.closeConfirm }));
+    expect(screen.queryByRole('textbox', { name: SETTINGS.linkLabel })).not.toBeInTheDocument();
+    expect(panel('Gemini CLI')).toBeInTheDocument();
+  });
 });
+
+/** The next create() waits until the returned function is called, so a test can deliver grants in between. */
+function createLater(): () => void {
+  let settle: () => void = () => undefined;
+  create.mockImplementationOnce(
+    (input) =>
+      new Promise((resolve) => {
+        settle = () =>
+          resolve({ grantId: 'new', link: LINK, linkHint: 'cret', maxStep: input.maxStep, allowedCategories: input.allowedCategories, allowedSources: input.allowedSources, expiresAt: NOW + 30 * DAY });
+      }),
+  );
+  return () => settle();
+}
 
 describe('Assistants: a new connection for a live assistant', () => {
   const claudePanels = () => screen.getAllByRole('article', { name: 'Claude' });
@@ -438,6 +476,43 @@ describe('Assistants: a new connection for a live assistant', () => {
     expect(autoApproveOn('u1', 'new')).toBe(false);
     expect(revoke).not.toHaveBeenCalled();
     await expectNoAxeViolations();
+  });
+
+  it('shows the link of a new connection even when the connection arrives before the link (Nov 29)', async () => {
+    const user = userEvent.setup();
+    const settle = createLater();
+    renderCard();
+    await user.click(claudeMark());
+    await user.click(within(panel('Claude')).getByRole('button', { name: SETTINGS.newConnection }));
+    await user.click(within(panel(connectClaude)).getByRole('button', { name: SETTINGS.create }));
+
+    act(() => useGrants.setState({ grants: [grant({ id: 'new', linkHint: 'cret', createdAt: NOW }), ...useGrants.getState().grants] }));
+    await act(async () => settle());
+
+    expect(within(panel(connectClaude)).getByText(SETTINGS.step2of2)).toBeInTheDocument();
+    expect(within(panel(connectClaude)).getByRole('textbox', { name: SETTINGS.linkLabel })).toHaveValue(LINK);
+    expect(within(panel(connectClaude)).getByRole('button', { name: SETTINGS.copyLink })).toBeInTheDocument();
+
+    // The leave guard still holds for a link not copied: pressing another mark asks.
+    await user.click(mark(/^ChatGPT/));
+    const dialog = await screen.findByRole('dialog', { name: SETTINGS.closeTitle });
+    await user.click(within(dialog).getByRole('button', { name: SETTINGS.closeCancel }));
+    expect(within(panel(connectClaude)).getByRole('textbox', { name: SETTINGS.linkLabel })).toHaveValue(LINK);
+  });
+
+  it('keeps the new connection steps open, with the reason, when the link could not be made', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    create.mockRejectedValueOnce(Object.assign(new Error('nope'), { code: 'functions/unavailable' }));
+    renderCard();
+    await user.click(claudeMark());
+    await user.click(within(panel('Claude')).getByRole('button', { name: SETTINGS.newConnection }));
+    await user.click(within(panel(connectClaude)).getByRole('button', { name: SETTINGS.create }));
+    expect(await within(panel(connectClaude)).findByRole('status')).not.toBeEmptyDOMElement();
+    expect(within(panel(connectClaude)).getByText(SETTINGS.step1of2)).toBeInTheDocument();
+    // Cancel still goes back to the connections.
+    await user.click(within(panel(connectClaude)).getByRole('button', { name: SETTINGS.cancel }));
+    expect(panel('Claude')).toBeInTheDocument();
   });
 
   it('Revoke on one of two connections leaves the other, with its Auto-approve', async () => {

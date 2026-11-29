@@ -142,6 +142,22 @@ describe('ExtensionInstall', () => {
     expect(howTo()).toHaveAttribute('aria-expanded', 'true');
   });
 
+  it('quiet (Settings): the zip is a text link in the accent colour with its icon, still a download, any state', async () => {
+    for (const status of ['not-installed', 'connected'] as const) {
+      const view = render(<main><ExtensionInstall status={status} emphasis="quiet" /></main>);
+      const link = screen.getByRole('link', { name: zipLabel });
+      expect(link.className).toMatch(/ghost/);
+      expect(link.className).not.toMatch(/primary|secondary/);
+      expect(link).toHaveAttribute('href', EXTENSION_ZIP_URL);
+      expect(link).toHaveAttribute('download');
+      expect(link.querySelector('svg')).not.toBeNull();
+      await expectNoAxeViolations();
+      view.unmount();
+    }
+    show('not-installed');   // the default is still the main button (Playground)
+    expect(screen.getByRole('link', { name: zipLabel }).className).toMatch(/primary/);
+  });
+
   it('renders nothing while the extension is off in this build', () => {
     const { container } = show('off');
     expect(container.querySelector('main')).toBeEmptyDOMElement();

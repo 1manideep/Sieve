@@ -29,8 +29,9 @@ export interface ExtensionInstallProps {
   status: ExtensionStatus;
   /** The Chrome Web Store page; when set it is the main link. Defaults to VITE_EXTENSION_STORE_URL. */
   storeUrl?: string;
-  /** 'secondary' where the screen already has its one primary button (Setup's Finish). Default 'primary'. */
-  emphasis?: 'primary' | 'secondary';
+  /** 'secondary' where the screen already has its one primary button (Setup's Finish). 'quiet': text links in the
+   *  accent colour, like How to install (Settings). Default 'primary'. */
+  emphasis?: 'primary' | 'secondary' | 'quiet';
 }
 
 /** The address, with a Copy button that confirms in place and to screen readers. */
@@ -79,7 +80,8 @@ export function ExtensionInstall({ status, storeUrl = env.extensionStoreUrl, emp
   if (status === 'off') return null;
 
   const connected = status === 'connected';
-  const main = connected || emphasis === 'secondary' ? 'secondary' : 'primary';
+  const quiet = emphasis === 'quiet';
+  const main = quiet ? 'ghost' : connected || emphasis === 'secondary' ? 'secondary' : 'primary';
   const open = choice ?? (!storeUrl && (status === 'not-installed' || status === 'idle'));
   const zipLabel = zipLinkLabel(storeUrl);
 
@@ -94,7 +96,7 @@ export function ExtensionInstall({ status, storeUrl = env.extensionStoreUrl, emp
         <LinkButton
           to={EXTENSION_ZIP_URL}
           download
-          variant={storeUrl ? 'secondary' : main}
+          variant={storeUrl && !quiet ? 'secondary' : main}
           size="sm"
           icon="download"
           className={styles.wrap}

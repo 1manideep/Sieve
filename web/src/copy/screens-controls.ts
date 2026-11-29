@@ -734,7 +734,7 @@ export const EXTENSION_INSTALL = {
   store: 'Add it from the Chrome Web Store',
   orUnpacked: 'Or load it unpacked (version {version}, .zip)',
   howTo: 'How to install',
-  step1: 'Download the zip with the button above.',
+  step1: 'Download the zip above.',
   step2: 'Unzip it. On a Mac, double-click it. On Windows, right-click it and choose Extract All.',
   step2Note: 'Keep the folder somewhere permanent. Chrome loads Sieve from that folder, so deleting it removes the extension.',
   step3: 'Open a new tab and go to this address:',

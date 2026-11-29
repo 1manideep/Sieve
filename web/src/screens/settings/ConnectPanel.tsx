@@ -43,11 +43,13 @@ export interface ConnectPanelProps {
   connected: RealSource[];
   /** The link is on screen (and whether it was copied), so the row of marks can ask before leaving it. */
   onLinkChange(state: LinkState): void;
+  /** The link is being made: the row of marks keeps this panel, even when the new connection arrives before the link. */
+  onBusyChange(busy: boolean): void;
   /** Back to the assistant's live connections; when given, step 1 shows Cancel. */
   onCancel?(): void;
 }
 
-export function ConnectPanel({ kind, connected, onLinkChange, onCancel }: ConnectPanelProps) {
+export function ConnectPanel({ kind, connected, onLinkChange, onBusyChange, onCancel }: ConnectPanelProps) {
   const rules = useSettings((s) => s.settings.categoryRules);
   const online = useNetwork((s) => s.online);
   const spec = ASSISTANTS[kind];
@@ -94,6 +96,7 @@ export function ConnectPanel({ kind, connected, onLinkChange, onCancel }: Connec
     setName(trimmed);
     setCreating(true);
     setError(undefined);
+    onBusyChange(true);
     try {
       const result = await useGrants.getState().create({
         aiName: trimmed,
@@ -107,7 +110,10 @@ export function ConnectPanel({ kind, connected, onLinkChange, onCancel }: Connec
     } catch (e) {
       setError(callableMessage(e, online));
     } finally {
+      // After the link is set and in the same tick, so the row of marks never renders with no link and none on its way.
+      // A failure clears only this, not onLinkChange('none'), which would close New connection and its error.
       setCreating(false);
+      onBusyChange(false);
     }
   };
 

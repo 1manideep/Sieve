@@ -201,6 +201,9 @@ export function AisCard({ connected }: { connected: RealSource[] }) {
   const [selected, setSelected] = useState<AssistantKind | null>(null);
   // While a connector link is on screen its panel stays, even though the new connection is already live.
   const [link, setLink] = useState<{ kind: AssistantKind; state: LinkState } | null>(null);
+  // While a link is being made its panel stays too: the grants listener can deliver the new connection before the
+  // call returns the link, and swapping the panel then would lose the link, which is shown only once.
+  const [busy, setBusy] = useState<AssistantKind | null>(null);
   // Where a press would go while a link is not copied yet: another assistant, or none (the open one pressed again).
   const [leaving, setLeaving] = useState<{ to: AssistantKind | null } | null>(null);
   // New connection was pressed: the open live assistant shows the connect steps until Cancel, Done or another press.
@@ -260,7 +263,7 @@ export function AisCard({ connected }: { connected: RealSource[] }) {
     );
   } else if (status === 'error') {
     panel = <p className={`${ground.panel} ${kit.text}`}>{SETTINGS.aisError}</p>;
-  } else if (!live.includes(selected) || link?.kind === selected || adding) {
+  } else if (!live.includes(selected) || link?.kind === selected || adding || busy === selected) {
     panel = (
       <ConnectPanel
         key={selected}
@@ -271,6 +274,7 @@ export function AisCard({ connected }: { connected: RealSource[] }) {
           setLink(state === 'none' ? null : { kind: selected, state });
           if (state === 'none') setAdding(false);
         }}
+        onBusyChange={(on) => setBusy((was) => (on ? selected : was === selected ? null : was))}
       />
     );
   } else {
