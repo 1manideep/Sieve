@@ -2,6 +2,19 @@
 
 Thanks for helping. Sieve is small and moves fast, so short pull requests with a clear reason work best.
 
+## When pull requests get reviewed
+
+Sieve is an entry in Google's #BuildHybridAI 2026 hackathon, and judging runs until December 16, 2026. Pull requests are welcome any time; ones opened before then are reviewed and merged after judging ends.
+
+## Your first pull request
+
+1. Pick an issue labelled `good first issue` and comment that you're taking it, so two people don't do the same work.
+2. Fork the repository, clone your fork, and make a branch from `dev`.
+3. Set up as below, make the change, and run `npm run check`.
+4. Open the pull request against `dev`, say which issue it closes (`Closes #12`), and add a screenshot if anything visible changed.
+
+Stuck? Ask in the issue. Small questions are welcome.
+
 ## Before you start
 
 - Look at the open issues, especially the ones labelled `good first issue`.
