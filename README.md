@@ -39,6 +39,23 @@ flowchart LR
 - **Or let your assistant ask.** Any assistant that speaks MCP can call Sieve. The request shows up in Sieve or its Chrome side panel, and you approve one sentence, an excerpt or the whole item.
 - **Rules you set.** Health is never shared, Money asks first, one-time codes are never read, and hidden instructions in email are stripped before any model reads them. Every share leaves a receipt.
 
+### Why not just connect ChatGPT or Gemini to Gmail?
+
+A direct connector searches your mailbox and hands whole emails to the model: the one it needs and the ones it read along the way, including mail from strangers that can hide instructions for an AI. Sieve does the searching and reading on your computer with Gemini Nano, removes hidden text first, and sends back one line you have read and approved. The assistant gets the answer, never the inbox.
+
+### What runs where
+
+| Step | Where it runs |
+|---|---|
+| Search your mail, files and photos | This computer, in the browser |
+| Read the likely items, pick one and write the answer | This computer, Gemini Nano |
+| Check the answer against the item | This computer, Gemini Nano |
+| Remove hidden text and flag instructions aimed at an AI | This computer |
+| Hide personal details in an excerpt or a full item | This computer |
+| Decide what leaves | You, with the exact text in front of you |
+| Draft a reply from the approved line | Gemini in the cloud |
+| Answer about Playground sample data when the browser has no Nano | Gemini in the cloud, labelled |
+
 ## Try it
 
 - **[Playground](https://sieve.manideep.info/playground):** a pretend computer with sample mail, files and photos. No sign-in. Works in any desktop Chrome; without Gemini Nano, sample data runs in the cloud and is labelled.
