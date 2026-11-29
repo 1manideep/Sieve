@@ -12,7 +12,7 @@ Paste these into the Developer Dashboard (docs/spec/50-extension.md section 13).
 | Category | Productivity, or the closest current equivalent in the dashboard list |
 | Language | English |
 | Icon | `extension/public/icons/icon-128.png` |
-| Screenshots (1280x800, PNG) | 1. The popup with the landlord deposit request over a plain page, Answer only selected. 2. Excerpt selected, showing the exact excerpt and a warning tag. 3. The Shared state. Playground sample data only; no third-party logos or sites in the frame. Taken by hand on the demo Mac. |
+| Screenshots (1280x800, PNG) | `~/Downloads/Sieve-store/store-1-answer.png`, `store-2-excerpt.png`, `store-3-sent.png`: the side panel beside the Playground, with the Playground's invented deposit email. Made by `make-screenshots.mjs` in the same folder (Playwright's Chromium, no model run). |
 | Small promo tile | Not provided (optional) |
 | Homepage URL | https://sieve.manideep.info |
 | Support URL | The GitHub repository's issues page |
@@ -86,11 +86,13 @@ https://sieve.manideep.info/privacy
 ## Distribution and timing
 
 - Visibility: Unlisted (anyone with the link can install; it is not offered in search). Free. All regions.
-- Submit by Mon Nov 24. Review can take up to a few weeks, so the submission never depends on approval: the Devpost
-  entry links the GitHub release zip, and adds the store link only if it is live by Nov 29.
+- Review can take days, so the hackathon entry never depends on approval: judges install the zip from the site
+  (Settings, Setup and the Playground). When the item is approved, set `VITE_EXTENSION_STORE_URL` and the site's
+  install box leads with the store link.
 - Leave automatic publishing on.
-- Account tasks in the dashboard: developer registration, contact email, any trader declaration the dashboard asks
-  for, and the privacy tab above.
-- Before uploading: replace the temporary local `key` in `extension/manifest.json` with the dashboard's public key
-  (Package tab, "View public key", one line), run `npm run id -w extension`, and update `EXTENSION_ID`
-  (50 section 5.2). Run `npm audit --omit=dev` before each release zip.
+- Account tasks in the dashboard: developer registration and fee, contact email, the trader declaration (non-trader),
+  and the privacy tab above.
+- After the first upload (a draft is enough): copy the dashboard's public key (Package tab, "View public key", one
+  line) into `extension/manifest.json` "key", run `npm run id -w extension` to print the store id, set
+  `VITE_EXTENSION_ID` to it, then rebuild and deploy the site so its zip has the store's id. The store zip itself has
+  no key and does not change. Run `npm audit --omit=dev` before each release zip.
