@@ -116,14 +116,15 @@ Your own data reaches the cloud only when you turn on cloud fallback in Settings
 The code:
 
 - [`web/src/ai/init.ts`](../web/src/ai/init.ts): `import { getAI, GoogleAIBackend } from 'firebase/ai'`; App Check with reCAPTCHA Enterprise (`initializeAppCheck`), then `getAI(app, { backend: new GoogleAIBackend() })`.
-- [`web/src/ai/hybrid.ts`](../web/src/ai/hybrid.ts): the only other runtime importer of `firebase/ai`. `buildModel()` creates `new GenerativeModel(ai, inCloudParams, undefined, adapter)` with `mode: InferenceMode[spec.mode]` for the hybrid modes, and `new GenerativeModel(ai, inCloudParams)` for `ONLY_IN_CLOUD`. `generate()` and `stream()` call `generateContent` and `generateContentStream` and read `response.inferenceSource`. `getGenerativeModel()` is not used, because it would attach the SDK's built-in adapter.
+- [`web/src/ai/hybrid.ts`](../web/src/ai/hybrid.ts): one of the four files allowed to import `firebase/ai` at runtime, with `init.ts`, `device/adapter.ts` and `cloudAssistant.ts`. `buildModel()` creates `new GenerativeModel(ai, inCloudParams, undefined, adapter)` with `mode: InferenceMode[spec.mode]` for the hybrid modes, and `new GenerativeModel(ai, inCloudParams)` for `ONLY_IN_CLOUD`. `generate()` and `stream()` call `generateContent` and `generateContentStream` and read `response.inferenceSource`. `getGenerativeModel()` is not used, because it would attach the SDK's built-in adapter.
 - [`web/src/ai/device/adapter.ts`](../web/src/ai/device/adapter.ts): `SieveDeviceAdapter`, which implements the SDK's `ChromeAdapter` interface on Chrome's Prompt API (warm sessions in [`web/src/ai/device/sessions.ts`](../web/src/ai/device/sessions.ts)).
+- [`web/src/ai/cloudAssistant.ts`](../web/src/ai/cloudAssistant.ts): the built-in demo assistant: Gemini in the cloud (`ONLY_IN_CLOUD`, a `GenerativeModel` with no device adapter) with function calling that calls Sieve's real MCP endpoint.
 - [`web/src/ai/policy.ts`](../web/src/ai/policy.ts): `resolveRoute()` picks the mode for each call, as in the table above.
 - [`web/src/ai/runModel.ts`](../web/src/ai/runModel.ts): `runModel()`, through which every model call goes. It fails an `ONLY_ON_DEVICE` call if the SDK ever reports `in_cloud`.
 - [`web/src/ai/trace.ts`](../web/src/ai/trace.ts): `modelTrace()` records the source the SDK reported, for the trace.
 - [`web/src/ai/tasks/`](../web/src/ai/tasks/): the prompts and schemas (select and answer, verify, yes or no, search words, labels, captions, and the cloud answer for Ask Gemini).
 
-[`eslint.config.js`](../eslint.config.js) forbids runtime imports of `firebase/ai` outside `web/src/ai/init.ts`, `web/src/ai/hybrid.ts` and `web/src/ai/device/adapter.ts`, and forbids `startChat`. To see every import:
+[`eslint.config.js`](../eslint.config.js) forbids runtime imports of `firebase/ai` outside `web/src/ai/init.ts`, `web/src/ai/hybrid.ts`, `web/src/ai/device/adapter.ts` and `web/src/ai/cloudAssistant.ts`, and forbids `startChat`. To see every import:
 
 ```sh
 grep -rn "firebase/ai" web/src

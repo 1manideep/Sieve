@@ -8,7 +8,7 @@ import tseslint from 'typescript-eslint';
 
 const APP_SRC = ['web/src/**/*.{ts,tsx}', 'extension/src/**/*.{ts,tsx}'];
 
-/** Only web/src/ai/hybrid.ts, init.ts and device/adapter.ts may import firebase/ai at runtime (10 section 3). */
+/** Only web/src/ai/hybrid.ts, init.ts, device/adapter.ts and cloudAssistant.ts may import firebase/ai at runtime (10 section 3). */
 const FIREBASE_AI = {
   name: 'firebase/ai',
   message: 'Model calls go through web/src/ai (runModel and the task functions), so the trace is always recorded.',

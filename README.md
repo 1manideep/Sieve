@@ -75,7 +75,7 @@ Why our own adapter: the SDK's built-in one opens a new Prompt API session for e
 
 When you connect an AI assistant to your inbox, it searches and reads widely to find one answer, including mail written by strangers. Sieve turns that around.
 
-<img src="docs/media/sieve-flow.svg" alt="Animation: emails from your inbox stream into Gemini Nano on your computer and stop there; one line comes out, you approve it, and your AI gets 41 characters and nothing else." width="900">
+<img src="docs/media/sieve-flow.svg" alt="Animation: emails from your inbox stream into Gemini Nano on your computer and stop there; one line comes out, you approve it, and your AI gets that line and nothing else. The example line, &quot;Your deposit was $1,200, paid on March 3.&quot;, is 41 characters long." width="900">
 
 - **Use it from any AI agent.** Claude, ChatGPT, Gemini CLI, Cursor, GitHub Copilot, or anything that can add an MCP server by URL can ask Sieve. The request waits on your computer, Nano finds the answer there, and you see the exact line that would leave. Approve it in the Sieve tab or the Chrome extension's side panel, and the agent gets that one line. Nothing more.
 - **Ask it yourself.** Gemini Nano searches your Gmail, folders and photos and answers right on your computer. A step bar shows every step that ran, and that nothing left the machine.
