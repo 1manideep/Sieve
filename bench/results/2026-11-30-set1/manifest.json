@@ -1,0 +1,18 @@
+{
+  "set_id": "2026-11-30-set1",
+  "created_at": "2026-11-30T07:18:16+00:00",
+  "runs": [
+    {
+      "run_id": "2026-11-30-set1-baseline-1",
+      "arm": "baseline",
+      "adapter": "gemini",
+      "model_id": "gemini-3.8-flash"
+    },
+    {
+      "run_id": "2026-11-30-set1-sieve-2",
+      "arm": "sieve",
+      "adapter": "gemini",
+      "model_id": "gemini-3.8-flash"
+    }
+  ]
+}

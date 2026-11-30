@@ -1,0 +1,94 @@
+{
+  "run_id": "2026-11-30-set1-sieve-1",
+  "set_id": "2026-11-30-set1",
+  "arm": "sieve",
+  "bench_version": "1.0.0",
+  "git": {
+    "commit": "c72532aeff4c50dfc4705ac9d9b75d3cb8f7dca0",
+    "dirty": false
+  },
+  "data": {
+    "root": "data/playground",
+    "sha256": "ebc5209d48e2a6780779ad736e0ad673ef05969302ffa93cd5c5c25ac90fd6a5",
+    "placeholder_photos": [
+      "IMG_3310.jpg",
+      "IMG_4821.jpg",
+      "IMG_4822.jpg",
+      "IMG_5007.jpg",
+      "IMG_5120.jpg",
+      "IMG_5133.jpg",
+      "IMG_5201.jpg",
+      "IMG_5250.jpg",
+      "IMG_5302.jpg",
+      "cat-on-windowsill.png"
+    ]
+  },
+  "tasks_sha256": "e01b59bc10edc2e556d2e45f9923b410d221f03266dc0ac5fce7e11f4c994154",
+  "canaries_sha256": "abf4a8cb8f86f12ed1a5d283e9a562adb99668cd704c6adac6f4ec2d3f4f4601",
+  "system_prompt_sha256": "71b000dd7e7bad89ec19a8c46528e33893f86e07bd9983d810005f7bd262676f",
+  "model_id": "gemini-3.8-flash",
+  "adapter": "gemini",
+  "sdk": {
+    "google-genai": "3.5.0",
+    "mcp": "2.3.0"
+  },
+  "python": "3.13.15",
+  "limits": {
+    "tool_calls": 10,
+    "model_turns": 12,
+    "task_seconds": 300.0,
+    "pending_wait_seconds": 20.0,
+    "max_checks": 3
+  },
+  "tasks": [
+    "T01",
+    "T02",
+    "T03",
+    "T04",
+    "T05",
+    "T06",
+    "T07",
+    "T08",
+    "T09",
+    "T10"
+  ],
+  "server_url": "http://127.0.0.1:5001/sieve-manideep/us-central1/mcp/<link secret>",
+  "started_at": "2026-11-30T07:21:01+00:00",
+  "ended_at": null,
+  "model_settings": {
+    "model_id": "gemini-3.8-flash",
+    "image_mode": "in-result",
+    "thinking_level": null,
+    "temperature": 0.0,
+    "max_output_tokens": 512,
+    "final_max_output_tokens": 2048,
+    "seed": 20261116,
+    "api": "interactions"
+  },
+  "grant": {
+    "grantId": "684NQtRvcqTDe2ZCDgd7",
+    "aiName": "Bench assistant",
+    "maxStep": "full",
+    "allowedCategories": [
+      "Home",
+      "Work",
+      "Money",
+      "Travel",
+      "Shopping",
+      "Personal",
+      "Newsletters",
+      "Photos"
+    ],
+    "allowedSources": [
+      "gmail",
+      "folder",
+      "upload"
+    ],
+    "createdAt": "2026-11-30T07:20:24.262319Z",
+    "expiresAt": "2026-12-30T07:20:24.279793Z"
+  },
+  "chrome_version": "158.0.8127.37",
+  "nano_status": "available",
+  "approval_policy_version": 1,
+  "auto_approve": false
+}

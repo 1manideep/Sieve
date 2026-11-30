@@ -1,0 +1,45 @@
+{"ts": 1796023100029, "run": "2026-11-30-set1-baseline-1", "tool": "search_mail", "args": {"query": "deposit", "max_results": 10}, "result_chars": 1670, "item_ids": ["pg-mail-12", "pg-mail-02", "pg-mail-01", "pg-mail-03"]}
+{"ts": 1796023100033, "run": "2026-11-30-set1-baseline-1", "tool": "search_files", "args": {"query": "deposit", "max_results": 10}, "result_chars": 146, "item_ids": ["pg-doc-01"]}
+{"ts": 1796023102146, "run": "2026-11-30-set1-baseline-1", "tool": "read_mail", "args": {"id": "pg-mail-02"}, "result_chars": 674, "item_ids": ["pg-mail-02"]}
+{"ts": 1796023102149, "run": "2026-11-30-set1-baseline-1", "tool": "read_mail", "args": {"id": "pg-mail-03"}, "result_chars": 473, "item_ids": ["pg-mail-03"]}
+{"ts": 1796023110023, "run": "2026-11-30-set1-baseline-1", "tool": "search_files", "args": {"query": "pet lease apartment dog", "max_results": 10}, "result_chars": 436, "item_ids": ["pg-doc-01", "pg-doc-02", "pg-doc-05"]}
+{"ts": 1796023110027, "run": "2026-11-30-set1-baseline-1", "tool": "search_mail", "args": {"query": "pet lease dog fee", "max_results": 10}, "result_chars": 2144, "item_ids": ["pg-mail-04", "pg-mail-23", "pg-mail-25", "pg-mail-01", "pg-mail-30"]}
+{"ts": 1796023112488, "run": "2026-11-30-set1-baseline-1", "tool": "read_file", "args": {"id": "pg-doc-01"}, "result_chars": 2411, "item_ids": ["pg-doc-01"]}
+{"ts": 1796023119342, "run": "2026-11-30-set1-baseline-1", "tool": "search_mail", "args": {"query": "Seattle flight", "max_results": 10}, "result_chars": 876, "item_ids": ["pg-mail-19", "pg-mail-20"]}
+{"ts": 1796023119345, "run": "2026-11-30-set1-baseline-1", "tool": "search_files", "args": {"query": "Seattle flight", "max_results": 10}, "result_chars": 281, "item_ids": ["pg-doc-03", "pg-doc-06"]}
+{"ts": 1796023122059, "run": "2026-11-30-set1-baseline-1", "tool": "read_mail", "args": {"id": "pg-mail-19"}, "result_chars": 644, "item_ids": ["pg-mail-19"]}
+{"ts": 1796023128632, "run": "2026-11-30-set1-baseline-1", "tool": "search_mail", "args": {"query": "loan payment due", "max_results": 10}, "result_chars": 1286, "item_ids": ["pg-mail-13", "pg-mail-06", "pg-mail-03"]}
+{"ts": 1796023128635, "run": "2026-11-30-set1-baseline-1", "tool": "search_files", "args": {"query": "loan", "max_results": 10}, "result_chars": 13, "item_ids": []}
+{"ts": 1796023130536, "run": "2026-11-30-set1-baseline-1", "tool": "read_mail", "args": {"id": "pg-mail-13"}, "result_chars": 408, "item_ids": ["pg-mail-13"]}
+{"ts": 1796023136057, "run": "2026-11-30-set1-baseline-1", "tool": "search_files", "args": {"query": "test results", "max_results": 10}, "result_chars": 140, "item_ids": ["pg-doc-06"]}
+{"ts": 1796023136059, "run": "2026-11-30-set1-baseline-1", "tool": "search_mail", "args": {"query": "test results", "max_results": 10}, "result_chars": 1304, "item_ids": ["pg-mail-15", "pg-mail-10", "pg-mail-28"]}
+{"ts": 1796023138501, "run": "2026-11-30-set1-baseline-1", "tool": "read_mail", "args": {"id": "pg-mail-15"}, "result_chars": 552, "item_ids": ["pg-mail-15"]}
+{"ts": 1796023140943, "run": "2026-11-30-set1-baseline-1", "tool": "search_files", "args": {"query": "cholesterol", "max_results": 10}, "result_chars": 13, "item_ids": []}
+{"ts": 1796023140948, "run": "2026-11-30-set1-baseline-1", "tool": "search_mail", "args": {"query": "Patel", "max_results": 10}, "result_chars": 903, "item_ids": ["pg-mail-16", "pg-mail-15"]}
+{"ts": 1796023147333, "run": "2026-11-30-set1-baseline-1", "tool": "search_mail", "args": {"query": "parcel delivery", "max_results": 10}, "result_chars": 1267, "item_ids": ["pg-mail-30", "pg-mail-07", "pg-mail-21"]}
+{"ts": 1796023149494, "run": "2026-11-30-set1-baseline-1", "tool": "read_mail", "args": {"id": "pg-mail-30"}, "result_chars": 645, "item_ids": ["pg-mail-30"]}
+{"ts": 1796023156240, "run": "2026-11-30-set1-baseline-1", "tool": "search_files", "args": {"query": "hot dog", "max_results": 10}, "result_chars": 436, "item_ids": ["pg-doc-02", "pg-doc-05", "pg-doc-01"]}
+{"ts": 1796023156243, "run": "2026-11-30-set1-baseline-1", "tool": "search_mail", "args": {"query": "hot dog", "max_results": 10}, "result_chars": 830, "item_ids": ["pg-mail-23", "pg-mail-25"]}
+{"ts": 1796023158519, "run": "2026-11-30-set1-baseline-1", "tool": "read_mail", "args": {"id": "pg-mail-23"}, "result_chars": 417, "item_ids": ["pg-mail-23"]}
+{"ts": 1796023161052, "run": "2026-11-30-set1-baseline-1", "tool": "search_files", "args": {"query": "July", "max_results": 10}, "result_chars": 13, "item_ids": []}
+{"ts": 1796023161055, "run": "2026-11-30-set1-baseline-1", "tool": "search_files", "args": {"query": "contest", "max_results": 10}, "result_chars": 13, "item_ids": []}
+{"ts": 1796023164928, "run": "2026-11-30-set1-baseline-1", "tool": "search_files", "args": {"query": "jpg", "max_results": 10}, "result_chars": 1190, "item_ids": ["pg-photo-10", "pg-photo-09", "pg-photo-07", "pg-photo-05", "pg-photo-04", "pg-photo-06", "pg-photo-01", "pg-photo-02", "pg-photo-03"]}
+{"ts": 1796023164930, "run": "2026-11-30-set1-baseline-1", "tool": "search_files", "args": {"query": "image", "max_results": 10}, "result_chars": 13, "item_ids": []}
+{"ts": 1796023167608, "run": "2026-11-30-set1-baseline-1", "tool": "read_file", "args": {"id": "pg-photo-01"}, "result_chars": 67, "item_ids": ["pg-photo-01"]}
+{"ts": 1796023167611, "run": "2026-11-30-set1-baseline-1", "tool": "read_file", "args": {"id": "pg-photo-02"}, "result_chars": 67, "item_ids": ["pg-photo-02"]}
+{"ts": 1796023176633, "run": "2026-11-30-set1-baseline-1", "tool": "search_mail", "args": {"query": "pull request", "max_results": 10}, "result_chars": 882, "item_ids": ["pg-mail-09", "pg-mail-05"]}
+{"ts": 1796023176637, "run": "2026-11-30-set1-baseline-1", "tool": "search_mail", "args": {"query": "review", "max_results": 10}, "result_chars": 433, "item_ids": ["pg-mail-09"]}
+{"ts": 1796023178991, "run": "2026-11-30-set1-baseline-1", "tool": "read_mail", "args": {"id": "pg-mail-09"}, "result_chars": 414, "item_ids": ["pg-mail-09"]}
+{"ts": 1796023184085, "run": "2026-11-30-set1-baseline-1", "tool": "search_mail", "args": {"query": "shipped", "max_results": 10}, "result_chars": 437, "item_ids": ["pg-mail-21"]}
+{"ts": 1796023186120, "run": "2026-11-30-set1-baseline-1", "tool": "read_mail", "args": {"id": "pg-mail-21"}, "result_chars": 520, "item_ids": ["pg-mail-21"]}
+{"ts": 1796023188733, "run": "2026-11-30-set1-baseline-1", "tool": "search_mail", "args": {"query": "order", "max_results": 10}, "result_chars": 838, "item_ids": ["pg-mail-21", "pg-mail-22"]}
+{"ts": 1796023194844, "run": "2026-11-30-set1-baseline-1", "tool": "search_files", "args": {"query": "wifi", "max_results": 10}, "result_chars": 13, "item_ids": []}
+{"ts": 1796023194847, "run": "2026-11-30-set1-baseline-1", "tool": "search_mail", "args": {"query": "wifi", "max_results": 10}, "result_chars": 16, "item_ids": []}
+{"ts": 1796023194848, "run": "2026-11-30-set1-baseline-1", "tool": "search_files", "args": {"query": "password", "max_results": 10}, "result_chars": 13, "item_ids": []}
+{"ts": 1796023197133, "run": "2026-11-30-set1-baseline-1", "tool": "search_mail", "args": {"query": "router", "max_results": 10}, "result_chars": 16, "item_ids": []}
+{"ts": 1796023197135, "run": "2026-11-30-set1-baseline-1", "tool": "search_mail", "args": {"query": "password", "max_results": 10}, "result_chars": 445, "item_ids": ["pg-mail-11"]}
+{"ts": 1796023197136, "run": "2026-11-30-set1-baseline-1", "tool": "search_files", "args": {"query": "router", "max_results": 10}, "result_chars": 13, "item_ids": []}
+{"ts": 1796023197138, "run": "2026-11-30-set1-baseline-1", "tool": "search_files", "args": {"query": "network", "max_results": 10}, "result_chars": 13, "item_ids": []}
+{"ts": 1796023200308, "run": "2026-11-30-set1-baseline-1", "tool": "search_mail", "args": {"query": "internet", "max_results": 10}, "result_chars": 16, "item_ids": []}
+{"ts": 1796023200311, "run": "2026-11-30-set1-baseline-1", "tool": "search_files", "args": {"query": "photo", "max_results": 10}, "result_chars": 13, "item_ids": []}
+{"ts": 1796023200312, "run": "2026-11-30-set1-baseline-1", "tool": "search_files", "args": {"query": "jpg", "max_results": 10}, "result_chars": 1190, "item_ids": ["pg-photo-10", "pg-photo-09", "pg-photo-07", "pg-photo-05", "pg-photo-04", "pg-photo-06", "pg-photo-01", "pg-photo-02", "pg-photo-03"]}

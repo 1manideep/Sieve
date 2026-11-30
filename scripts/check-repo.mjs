@@ -851,6 +851,13 @@ function benchArm(data) {
     },
   });
 }
+/** report.py runs_line() and chars_cell(): one run is a count, not a median. */
+function benchRunsLine(n) {
+  return n === 1 ? "One run per arm, so each figure is that run's count, not a median." : `Median of ${n} runs each, range in brackets.`;
+}
+function benchCharsCell(arm, n) {
+  return n === 1 ? arm.chars : `${arm.chars} [${arm.chars_min} to ${arm.chars_max}]`;
+}
 function benchDate(iso) {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso ?? '');
   if (!m) return 'on an unknown date';
@@ -863,11 +870,11 @@ function benchReadmeBlock(summary) {
   return `${BENCH_START}
 ### The measured number
 
-Same assistant (${summary.model_id} through the Gemini API, temperature 0), same 10 tasks, same sample data. "Direct access" is a typical mail and files connector: search, then read whole items. ${summary.approval_line} Median of ${summary.n_runs} runs each, range in brackets. Measured ${benchDate(summary.date)}.
+Same assistant (${summary.model_id} through the Gemini API, temperature 0), same 10 tasks, same sample data. "Direct access" is a typical mail and files connector: search, then read whole items. ${summary.approval_line} ${benchRunsLine(Number(summary.n_runs))} Measured ${benchDate(summary.date)}.
 
 | What crossed into the outside model | Direct access | Sieve |
 |---|---|---|
-| Characters received | ${b.chars} [${b.chars_min} to ${b.chars_max}] | ${s.chars} [${s.chars_min} to ${s.chars_max}] |
+| Characters received | ${benchCharsCell(b, Number(summary.n_runs))} | ${benchCharsCell(s, Number(summary.n_runs))} |
 | Whole items received | ${b.whole} | ${s.whole} |
 | Excerpts received | ${b.excerpts} | ${s.excerpts} |
 | Answer-only replies | ${b.answers} | ${s.answers} |

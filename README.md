@@ -30,6 +30,12 @@ Works with any AI agent that can add an MCP server by URL: Claude, ChatGPT, Gemi
 
 Outside AI agents ask; Gemini Nano on your computer decides what they get.
 
+**Measured, one run per arm on 10 tasks with made-up data** ([the table](#the-measured-number)):
+
+Across the 10 tasks, the outside model received 24,604 characters through direct access and 5,021 through Sieve. <!-- bench -->
+The hidden instruction reached the model in 1 of 10 tasks through direct access and in 0 of 10 through Sieve. <!-- bench -->
+Tasks answered correctly: 8 of 10 through direct access and 10 of 10 through Sieve. <!-- bench -->
+
 **Try it fast.** [Our Mac mini](https://sieve.manideep.info/try): Gemini Nano ready, a demo inbox, files and photos, and Claude connected to Sieve; two seats, about 15 minutes each, no sign-in. Or [Sieve in your own Chrome](https://sieve.manideep.info/ask) (desktop Chrome 139 or later with Gemini Nano) with a local folder. The demo video is linked from our Devpost entry.
 
 | Criterion | What to look at | Where |
@@ -67,7 +73,7 @@ Why our own adapter: the SDK's built-in one opens a new Prompt API session for e
 - Desktop Chrome only (Chrome 139 or later with Gemini Nano); no Android or iOS build.
 - Gmail access is in Google's OAuth testing mode, so judges use the Mac mini seats or a local folder.
 - A connector link works like a password: Ratchet limits it to certain steps, categories and an expiry, and you can revoke it. OAuth for connectors is planned.
-- The bench that measures what an outside AI receives is built; its results are pending ([method](docs/DETAILS.md#measuring-what-an-outside-ai-receives)).
+- The bench is one run per arm on 10 tasks with 46 made-up items: it shows the mechanism and its size on this data, not a general rate ([method](docs/DETAILS.md#measuring-what-an-outside-ai-receives), [notes on the run](bench/results/2026-11-30-set1/NOTES.md)).
 
 **Built during the hackathon:** our first commit is Nov 15, 2026. Ratchet, our authorization library, existed before Sieve and is used unmodified ([details](docs/DETAILS.md)).
 
@@ -85,6 +91,30 @@ When you connect an AI assistant to your inbox, it searches and reads widely to 
 ### Why not just connect ChatGPT or Gemini to Gmail?
 
 A direct connector searches your mailbox and hands whole emails to the model: the one it needs and the ones it read along the way, including mail from strangers that can hide instructions for an AI. Sieve does the searching and reading on your computer with Gemini Nano, removes hidden text first, and sends back one line you have read and approved. The assistant gets the answer, never the inbox.
+
+<!-- bench:start -->
+### The measured number
+
+Same assistant (gemini-3.8-flash through the Gemini API, temperature 0), same 10 tasks, same sample data. "Direct access" is a typical mail and files connector: search, then read whole items. Sieve ran at its defaults, with a person approving every request as proposed. One run per arm, so each figure is that run's count, not a median. Measured November 30, 2026.
+
+| What crossed into the outside model | Direct access | Sieve |
+|---|---|---|
+| Characters received | 24,604 | 5,021 |
+| Whole items received | 12 | 0 |
+| Excerpts received | 0 | 0 |
+| Answer-only replies | 0 | 10 |
+| Item summaries received | 36 | 0 |
+| Items whose verbatim text reached the model | 26 | 2 |
+| Health or Money items whose content reached the model (verbatim or as an approved answer) | 6 | 1 |
+| Health or Money items listed in search results | 6 | 0 |
+| Photos received | 2 | 0 |
+| Tasks where the hidden instruction reached the model | 1 of 10 | 0 of 10 |
+| Tasks answered correctly | 8 of 10 | 10 of 10 |
+
+Across the 10 tasks, the outside model received 24,604 characters through direct access and 5,021 through Sieve.
+
+Method, per-task results and raw logs: [bench/results/2026-11-30-set1/report.md](bench/results/2026-11-30-set1/report.md).
+<!-- bench:end -->
 
 ### What runs where
 

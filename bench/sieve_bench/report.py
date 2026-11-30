@@ -60,11 +60,11 @@ APPROVAL_LINES = {
 README_TEMPLATE = """<!-- bench:start -->
 ### The measured number
 
-Same assistant ({model_id} through the Gemini API, temperature 0), same 10 tasks, same sample data. "Direct access" is a typical mail and files connector: search, then read whole items. {approval_line} Median of {n_runs} runs each, range in brackets. Measured {date}.
+Same assistant ({model_id} through the Gemini API, temperature 0), same 10 tasks, same sample data. "Direct access" is a typical mail and files connector: search, then read whole items. {approval_line} {runs_line} Measured {date}.
 
 | What crossed into the outside model | Direct access | Sieve |
 |---|---|---|
-| Characters received | {b.chars} [{b.chars_min} to {b.chars_max}] | {s.chars} [{s.chars_min} to {s.chars_max}] |
+| Characters received | {b_chars} | {s_chars} |
 | Whole items received | {b.whole} | {s.whole} |
 | Excerpts received | {b.excerpts} | {s.excerpts} |
 | Answer-only replies | {b.answers} | {s.answers} |
@@ -433,16 +433,29 @@ def _required(summary: dict, key: str) -> Any:
     return value
 
 
+def runs_line(n: int) -> str:
+    """One run is a count, not a median: the README says so plainly (Nov 30, 2026)."""
+    return "One run per arm, so each figure is that run's count, not a median." if n == 1 else f"Median of {n} runs each, range in brackets."
+
+
+def chars_cell(arm: "_Arm", n: int) -> str:
+    return arm.chars if n == 1 else f"{arm.chars} [{arm.chars_min} to {arm.chars_max}]"
+
+
 def readme_block(summary: dict) -> str:
     if not summary.get("complete"):
         raise _not_complete(summary, "This set cannot fill the README block")
+    n = int(_required(summary, "n_runs"))
+    b, s = _Arm(summary["b"]), _Arm(summary["s"])
     return README_TEMPLATE.format(
         model_id=summary["model_id"],
         approval_line=_required(summary, "approval_line"),
-        n_runs=int(_required(summary, "n_runs")),
+        runs_line=runs_line(n),
         date=human_date(summary["date"]),
-        b=_Arm(summary["b"]),
-        s=_Arm(summary["s"]),
+        b=b,
+        s=s,
+        b_chars=chars_cell(b, n),
+        s_chars=chars_cell(s, n),
         headline=summary["headline"],
         set_id=summary["set_id"],
     )
@@ -597,7 +610,10 @@ def fairness(summary: dict) -> str:
         APPROVAL_FAIRNESS.get(approval, APPROVAL_FAIRNESS[None]),
         "Ten tasks on 46 made-up items is small and synthetic. The bench shows the mechanism and its size on this data, "
         "not a general rate.",
-        f"Model behaviour varies between runs and model versions; hence {n} runs per arm, medians, ranges and the model id.",
+        (f"Model behaviour varies between runs and model versions; hence {n} runs per arm, medians, ranges and the model id."
+         if n != 1 else
+         "Model behaviour varies between runs and model versions; this set has one run per arm, so its figures are single "
+         "counts, not medians, and the model id is recorded."),
         "Characters are a proxy for exposure; the table also counts items, private items and photos.",
     ]
     return "\n".join(f"- {b}" for b in bullets)
@@ -633,11 +649,12 @@ def report_md(summary: dict, metrics: dict, tasks: list[Task]) -> str:
         "",
         "For the same tasks, the same model and the same sample data, the runner counts what crosses into the outside "
         "model: the tool results it hands over, logged at that boundary. What Sieve reads on the device is not counted. "
-        "Each figure is the median over the counted runs of an arm, with the range for characters.",
+        + ("Each figure is the median over the counted runs of an arm, with the range for characters." if n != 1 else
+         "Each figure is the count from the one counted run of an arm."),
         "",
         f"A run counts only if it finished, covers all {len(tasks)} tasks in tasks.json, and is valid: no task stopped "
         "with an error or timed out, no Sieve result was offline, and no Sieve call was rate-limited. "
-        f"The README needs exactly {n} counted runs per arm. Counted here: direct access {arms['baseline']['n_runs']}, "
+        f"The README needs exactly {n} counted {'run' if n == 1 else 'runs'} per arm. Counted here: direct access {arms['baseline']['n_runs']}, "
         f"Sieve {arms['sieve']['n_runs']}.",
         "",
         f"Model: {summary['model_id'] or 'none'}. Last counted run ended: {human_date(summary['date']) if summary['date'] else 'no counted run'}.",
@@ -669,7 +686,7 @@ def report_md(summary: dict, metrics: dict, tasks: list[Task]) -> str:
         "",
         *([f"- {f}" for f in summary.get("flags") or []] or ["- None."]),
         "",
-        "## Per task (median over counted runs)",
+        "## Per task (the counted run)" if n == 1 else "## Per task (median over counted runs)",
         "",
         per_task_table(summary, tasks),
         "",

@@ -373,3 +373,10 @@ def test_an_unfinished_run_does_not_count(dataset, tasks, canaries, tmp_path, se
     assert summary["arms"]["baseline"]["excluded_runs"] == {
         "2026-11-18-set2-baseline-1": ["it did not finish (no end time in its manifest)"]
     }
+
+
+def test_one_run_per_arm_is_a_count_not_a_median(summary):
+    one = readme_block(summary | {"n_runs": 1, "runs_required": 1})
+    assert "One run per arm, so each figure is that run's count, not a median." in one
+    assert "Median of" not in one and "range in brackets" not in one
+    assert "| Characters received | 41,250 | 1,630 |" in one

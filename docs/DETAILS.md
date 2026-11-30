@@ -187,7 +187,7 @@ Search is local: embeddings (`all-MiniLM-L6-v2` in a Web Worker) and a keyword i
 
 ## Measuring what an outside AI receives
 
-Results pending: the bench below is built, and its results will go in the [README](../README.md) once it has run. Until then, the measured results are the ten live rounds on a real mailbox and the search benchmark ([How Sieve is tested](https://sieve.manideep.info/how#tests)).
+Results: one run per arm on Nov 30, 2026, in the [README](../README.md#the-measured-number), with the full report in [`bench/results/2026-11-30-set1/report.md`](../bench/results/2026-11-30-set1/report.md) and the run notes in [`NOTES.md`](../bench/results/2026-11-30-set1/NOTES.md). The method below asks for three runs per arm; this first set has one, so its figures are single counts, not medians.
 
 ### Method
 

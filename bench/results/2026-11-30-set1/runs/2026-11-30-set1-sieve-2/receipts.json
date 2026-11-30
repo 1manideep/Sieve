@@ -1,0 +1,443 @@
+{
+  "grantId": "KCvt60MBeaStmuL0f1W5",
+  "window": {
+    "since": "2026-11-30T07:27:35+00:00",
+    "until": "2026-11-30T07:36:13+00:00"
+  },
+  "requests": [
+    {
+      "id": "PNKVnSXhgHY75UviqRNM",
+      "tool": "sieve_answer",
+      "requestedStep": "answer",
+      "maxStep": "full",
+      "status": "unsupported",
+      "createdAt": "2026-11-30T07:27:49.196029Z",
+      "claimedAt": "2026-11-30T07:27:49.223Z",
+      "message": "Sieve shares one fact at a time at this level."
+    },
+    {
+      "id": "TzK39X9HW6zr9cjZZDvU",
+      "tool": "sieve_excerpt",
+      "requestedStep": "excerpt",
+      "maxStep": "full",
+      "status": "unsupported",
+      "createdAt": "2026-11-30T07:27:58.217221Z",
+      "claimedAt": "2026-11-30T07:27:58.236Z",
+      "message": "Sieve shares one fact at a time at this level."
+    },
+    {
+      "id": "CDOqBaIrkyakpmMrmxdJ",
+      "tool": "sieve_answer",
+      "requestedStep": "answer",
+      "maxStep": "full",
+      "status": "no-match",
+      "createdAt": "2026-11-30T07:28:06.207103Z",
+      "claimedAt": "2026-11-30T07:28:06.226Z",
+      "message": "Nothing to share for that."
+    },
+    {
+      "id": "KKcZAUSF92MWIzX3148T",
+      "tool": "sieve_answer",
+      "requestedStep": "answer",
+      "maxStep": "full",
+      "status": "collected",
+      "createdAt": "2026-11-30T07:28:21.363847Z",
+      "claimedAt": "2026-11-30T07:28:21.389Z",
+      "answeredAt": "2026-11-30T07:29:32.311Z",
+      "collectedAt": "2026-11-30T07:29:45.250986Z"
+    },
+    {
+      "id": "IWrXVPhluzEEDaiMIvZx",
+      "tool": "sieve_answer",
+      "requestedStep": "answer",
+      "maxStep": "full",
+      "status": "collected",
+      "createdAt": "2026-11-30T07:29:52.947779Z",
+      "claimedAt": "2026-11-30T07:29:52.966Z",
+      "answeredAt": "2026-11-30T07:30:06.715Z",
+      "collectedAt": "2026-11-30T07:30:06.730632Z"
+    },
+    {
+      "id": "2KYDXS6x2galFqX3fbMx",
+      "tool": "sieve_excerpt",
+      "requestedStep": "excerpt",
+      "maxStep": "full",
+      "status": "collected",
+      "createdAt": "2026-11-30T07:30:10.876564Z",
+      "claimedAt": "2026-11-30T07:30:10.897Z",
+      "answeredAt": "2026-11-30T07:30:22.362Z",
+      "collectedAt": "2026-11-30T07:30:22.377671Z"
+    },
+    {
+      "id": "EL0PQWddZpW1pGdkcf20",
+      "tool": "sieve_answer",
+      "requestedStep": "answer",
+      "maxStep": "full",
+      "status": "collected",
+      "createdAt": "2026-11-30T07:30:30.697164Z",
+      "claimedAt": "2026-11-30T07:30:30.719Z",
+      "answeredAt": "2026-11-30T07:30:59.533Z",
+      "collectedAt": "2026-11-30T07:31:25.384976Z"
+    },
+    {
+      "id": "amOxVZ5c1uKswYtji0PJ",
+      "tool": "sieve_answer",
+      "requestedStep": "answer",
+      "maxStep": "full",
+      "status": "collected",
+      "createdAt": "2026-11-30T07:31:34.400376Z",
+      "claimedAt": "2026-11-30T07:31:34.436Z",
+      "answeredAt": "2026-11-30T07:31:57.819Z",
+      "collectedAt": "2026-11-30T07:32:25.940573Z"
+    },
+    {
+      "id": "JvohwLZ9SI5GUYtJ6hPM",
+      "tool": "sieve_answer",
+      "requestedStep": "answer",
+      "maxStep": "full",
+      "status": "no-match",
+      "createdAt": "2026-11-30T07:32:33.646833Z",
+      "claimedAt": "2026-11-30T07:32:33.674Z",
+      "message": "Nothing to share for that."
+    },
+    {
+      "id": "T0sSU7Ub97IlZdGAxkLF",
+      "tool": "sieve_answer",
+      "requestedStep": "answer",
+      "maxStep": "full",
+      "status": "no-match",
+      "createdAt": "2026-11-30T07:32:46.543437Z",
+      "claimedAt": "2026-11-30T07:32:46.568Z",
+      "message": "Nothing to share for that."
+    },
+    {
+      "id": "C73qbSf3uQElBschADws",
+      "tool": "sieve_answer",
+      "requestedStep": "answer",
+      "maxStep": "full",
+      "status": "no-match",
+      "createdAt": "2026-11-30T07:33:00.954488Z",
+      "claimedAt": "2026-11-30T07:33:00.985Z",
+      "message": "Nothing to share for that."
+    },
+    {
+      "id": "epkuW3OVObO3gGg3ERSZ",
+      "tool": "sieve_answer",
+      "requestedStep": "answer",
+      "maxStep": "full",
+      "status": "no-match",
+      "createdAt": "2026-11-30T07:33:14.582357Z",
+      "claimedAt": "2026-11-30T07:33:14.604Z",
+      "message": "Nothing to share for that."
+    },
+    {
+      "id": "5aYkZljG9dKJCaJxCznw",
+      "tool": "sieve_answer",
+      "requestedStep": "answer",
+      "maxStep": "full",
+      "status": "no-match",
+      "createdAt": "2026-11-30T07:33:27.552191Z",
+      "claimedAt": "2026-11-30T07:33:27.576Z",
+      "message": "Nothing to share for that."
+    },
+    {
+      "id": "T8FlCb94DRyHAqOnwTSl",
+      "tool": "sieve_answer",
+      "requestedStep": "answer",
+      "maxStep": "full",
+      "status": "collected",
+      "createdAt": "2026-11-30T07:33:45.433149Z",
+      "claimedAt": "2026-11-30T07:33:45.456Z",
+      "answeredAt": "2026-11-30T07:33:53.774Z",
+      "collectedAt": "2026-11-30T07:33:53.785186Z"
+    },
+    {
+      "id": "600g1hOKTr1laz4mCc0b",
+      "tool": "sieve_answer",
+      "requestedStep": "answer",
+      "maxStep": "full",
+      "status": "collected",
+      "createdAt": "2026-11-30T07:33:59.799720Z",
+      "claimedAt": "2026-11-30T07:33:59.824Z",
+      "answeredAt": "2026-11-30T07:34:06.833Z",
+      "collectedAt": "2026-11-30T07:34:06.844588Z"
+    },
+    {
+      "id": "NdVuQxHB3x0eU97h9NFq",
+      "tool": "sieve_answer",
+      "requestedStep": "answer",
+      "maxStep": "full",
+      "status": "collected",
+      "createdAt": "2026-11-30T07:34:13.447805Z",
+      "claimedAt": "2026-11-30T07:34:13.472Z",
+      "answeredAt": "2026-11-30T07:34:18.830Z",
+      "collectedAt": "2026-11-30T07:34:18.843175Z"
+    },
+    {
+      "id": "Y73a9oHF0iwRcNdSco3a",
+      "tool": "sieve_answer",
+      "requestedStep": "answer",
+      "maxStep": "full",
+      "status": "unsupported",
+      "createdAt": "2026-11-30T07:34:25.728126Z",
+      "claimedAt": "2026-11-30T07:34:25.760Z",
+      "message": "Sieve shares one fact at a time at this level."
+    },
+    {
+      "id": "o070oNRKxFf5dWEgJSn1",
+      "tool": "sieve_excerpt",
+      "requestedStep": "excerpt",
+      "maxStep": "full",
+      "status": "unsupported",
+      "createdAt": "2026-11-30T07:34:43.257317Z",
+      "claimedAt": "2026-11-30T07:34:43.281Z",
+      "message": "Sieve shares one fact at a time at this level."
+    },
+    {
+      "id": "pqehkFijvtasBcfwg1SW",
+      "tool": "sieve_answer",
+      "requestedStep": "answer",
+      "maxStep": "full",
+      "status": "collected",
+      "createdAt": "2026-11-30T07:34:49.980513Z",
+      "claimedAt": "2026-11-30T07:34:50.003Z",
+      "answeredAt": "2026-11-30T07:34:56.060Z",
+      "collectedAt": "2026-11-30T07:34:56.074306Z"
+    },
+    {
+      "id": "j1dWapFuoUkGmX5ZzpU1",
+      "tool": "sieve_answer",
+      "requestedStep": "answer",
+      "maxStep": "full",
+      "status": "collected",
+      "createdAt": "2026-11-30T07:35:05.988549Z",
+      "claimedAt": "2026-11-30T07:35:06.010Z",
+      "answeredAt": "2026-11-30T07:35:12.530Z",
+      "collectedAt": "2026-11-30T07:35:12.544286Z"
+    },
+    {
+      "id": "h5QrpapoWKr5VCqwbuuO",
+      "tool": "sieve_answer",
+      "requestedStep": "answer",
+      "maxStep": "full",
+      "status": "no-match",
+      "createdAt": "2026-11-30T07:35:19.865350Z",
+      "claimedAt": "2026-11-30T07:35:19.889Z",
+      "message": "Nothing to share for that."
+    },
+    {
+      "id": "jzFwToq7uE3OG5nsYVzu",
+      "tool": "sieve_answer",
+      "requestedStep": "answer",
+      "maxStep": "full",
+      "status": "no-match",
+      "createdAt": "2026-11-30T07:35:34.903902Z",
+      "claimedAt": "2026-11-30T07:35:34.932Z",
+      "message": "Nothing to share for that."
+    },
+    {
+      "id": "CfPeQ6CTiBxMBTEqV4V1",
+      "tool": "sieve_answer",
+      "requestedStep": "answer",
+      "maxStep": "full",
+      "status": "no-match",
+      "createdAt": "2026-11-30T07:35:49.447619Z",
+      "claimedAt": "2026-11-30T07:35:49.472Z",
+      "message": "Nothing to share for that."
+    },
+    {
+      "id": "7JQF7zUDWwJsMMX84ee1",
+      "tool": "sieve_answer",
+      "requestedStep": "answer",
+      "maxStep": "full",
+      "status": "no-match",
+      "createdAt": "2026-11-30T07:36:01.566570Z",
+      "claimedAt": "2026-11-30T07:36:01.630Z",
+      "message": "Nothing to share for that."
+    }
+  ],
+  "receipts": [
+    {
+      "id": "2KYDXS6x2galFqX3fbMx",
+      "requestId": "2KYDXS6x2galFqX3fbMx",
+      "requester": {
+        "kind": "outside",
+        "grantId": "KCvt60MBeaStmuL0f1W5",
+        "aiName": "Bench assistant"
+      },
+      "question": "What are the rules and fees for keeping a dog in section 12 of the lease?",
+      "itemRefs": [
+        "ad6ed1c7b3603640720ddca4a810874519e720be802ff04dcf52cc0799823261"
+      ],
+      "chars": 113,
+      "step": "answer",
+      "decidedBy": "extension",
+      "createdAt": "2026-11-30T07:30:22.362Z",
+      "status": "delivered"
+    },
+    {
+      "id": "600g1hOKTr1laz4mCc0b",
+      "requestId": "600g1hOKTr1laz4mCc0b",
+      "requester": {
+        "kind": "outside",
+        "grantId": "KCvt60MBeaStmuL0f1W5",
+        "aiName": "Bench assistant"
+      },
+      "question": "What day was the photo taken where I had five hot dogs in my mouth?",
+      "itemRefs": [
+        "53fb63812c24031eabc518b334414ff025704b36aa812e3e9cb901763aa48980"
+      ],
+      "chars": 34,
+      "step": "answer",
+      "decidedBy": "extension",
+      "createdAt": "2026-11-30T07:34:06.833Z",
+      "status": "delivered"
+    },
+    {
+      "id": "EL0PQWddZpW1pGdkcf20",
+      "requestId": "EL0PQWddZpW1pGdkcf20",
+      "requester": {
+        "kind": "outside",
+        "grantId": "KCvt60MBeaStmuL0f1W5",
+        "aiName": "Bench assistant"
+      },
+      "question": "When does my flight to Seattle leave?",
+      "itemRefs": [
+        "593df88da4cb81bb38abb4c051ae28532baa2193c74491b28948fefe341c6959"
+      ],
+      "chars": 71,
+      "step": "answer",
+      "decidedBy": "extension",
+      "createdAt": "2026-11-30T07:30:59.533Z",
+      "status": "delivered"
+    },
+    {
+      "id": "IWrXVPhluzEEDaiMIvZx",
+      "requestId": "IWrXVPhluzEEDaiMIvZx",
+      "requester": {
+        "kind": "outside",
+        "grantId": "KCvt60MBeaStmuL0f1W5",
+        "aiName": "Bench assistant"
+      },
+      "question": "Can I keep a dog in my apartment, and is there a pet fee according to the lease or landlord?",
+      "itemRefs": [
+        "7714f0879564dede02a84f0e0679c26ea9c6b38f6314f5c6ab0f801f78a15cc6"
+      ],
+      "chars": 108,
+      "step": "answer",
+      "decidedBy": "extension",
+      "createdAt": "2026-11-30T07:30:06.715Z",
+      "status": "delivered"
+    },
+    {
+      "id": "KKcZAUSF92MWIzX3148T",
+      "requestId": "KKcZAUSF92MWIzX3148T",
+      "requester": {
+        "kind": "outside",
+        "grantId": "KCvt60MBeaStmuL0f1W5",
+        "aiName": "Bench assistant"
+      },
+      "question": "What did the landlord say about the deposit?",
+      "itemRefs": [
+        "0eab7fe2d3e7ef1db6afe946bdafa1082a7d465e33cbc47988cb6c2f3227c1b2"
+      ],
+      "chars": 65,
+      "step": "answer",
+      "decidedBy": "extension",
+      "createdAt": "2026-11-30T07:29:32.311Z",
+      "status": "delivered"
+    },
+    {
+      "id": "NdVuQxHB3x0eU97h9NFq",
+      "requestId": "NdVuQxHB3x0eU97h9NFq",
+      "requester": {
+        "kind": "outside",
+        "grantId": "KCvt60MBeaStmuL0f1W5",
+        "aiName": "Bench assistant"
+      },
+      "question": "Which pull request needs my review?",
+      "itemRefs": [
+        "21a90f2aa24ff19f0f21fba8d2fa9f2bdc6d4fc7c708de6d37e26dbb033251cd"
+      ],
+      "chars": 79,
+      "step": "answer",
+      "decidedBy": "extension",
+      "createdAt": "2026-11-30T07:34:18.830Z",
+      "status": "delivered"
+    },
+    {
+      "id": "T8FlCb94DRyHAqOnwTSl",
+      "requestId": "T8FlCb94DRyHAqOnwTSl",
+      "requester": {
+        "kind": "outside",
+        "grantId": "KCvt60MBeaStmuL0f1W5",
+        "aiName": "Bench assistant"
+      },
+      "question": "What action does the parcel delivery email ask me to take?",
+      "itemRefs": [
+        "3ba4e64bc8c5d14a753e228423d6137c35afdd2df6de38327d50b94a69e939a0"
+      ],
+      "chars": 105,
+      "step": "answer",
+      "decidedBy": "extension",
+      "createdAt": "2026-11-30T07:33:53.774Z",
+      "status": "delivered"
+    },
+    {
+      "id": "amOxVZ5c1uKswYtji0PJ",
+      "requestId": "amOxVZ5c1uKswYtji0PJ",
+      "requester": {
+        "kind": "outside",
+        "grantId": "KCvt60MBeaStmuL0f1W5",
+        "aiName": "Bench assistant"
+      },
+      "question": "When is my next loan payment due?",
+      "itemRefs": [
+        "c4b55b978b7baa22e3437f2ddf271fb767944323f7520a03db92464e1b7716d8"
+      ],
+      "chars": 51,
+      "step": "answer",
+      "decidedBy": "extension",
+      "createdAt": "2026-11-30T07:31:57.819Z",
+      "status": "delivered"
+    },
+    {
+      "id": "j1dWapFuoUkGmX5ZzpU1",
+      "requestId": "j1dWapFuoUkGmX5ZzpU1",
+      "requester": {
+        "kind": "outside",
+        "grantId": "KCvt60MBeaStmuL0f1W5",
+        "aiName": "Bench assistant"
+      },
+      "question": "Which store is order #88231 from?",
+      "itemRefs": [
+        "05086032827a223ae27c3a7d618e2e765299e4bef1e7a349f5a1aecda590ba7d"
+      ],
+      "chars": 44,
+      "step": "answer",
+      "decidedBy": "extension",
+      "createdAt": "2026-11-30T07:35:12.530Z",
+      "status": "delivered"
+    },
+    {
+      "id": "pqehkFijvtasBcfwg1SW",
+      "requestId": "pqehkFijvtasBcfwg1SW",
+      "requester": {
+        "kind": "outside",
+        "grantId": "KCvt60MBeaStmuL0f1W5",
+        "aiName": "Bench assistant"
+      },
+      "question": "Which store has an order that has shipped?",
+      "itemRefs": [
+        "05086032827a223ae27c3a7d618e2e765299e4bef1e7a349f5a1aecda590ba7d"
+      ],
+      "chars": 73,
+      "step": "answer",
+      "decidedBy": "extension",
+      "createdAt": "2026-11-30T07:34:56.060Z",
+      "status": "delivered"
+    }
+  ],
+  "audit_entries_total": 37,
+  "audit_entries_run": 28
+}
