@@ -4,7 +4,7 @@ The full write-up of how Sieve works, what it uses Firebase AI Logic for, and ho
 
 ## What you will see with Nano, and without it
 
-**With Gemini Nano** (Chrome 139 or later on a desktop, on-device model ready), the Playground's status strip says "On-device model ready". When you ask, Gemini Nano finds the item and writes the answer inside Chrome. The trace under the answer marks those steps "This device · Gemini Nano", as the Firebase SDK reported them, and says "Nothing left this device" until you approve. If you press Ask Gemini, Gemini in the cloud gives a second answer from only the lines you approved, and the answer shows how many characters crossed to the cloud. The on-device steps need no network: the demo video asks a question with Wi-Fi off.
+**With Gemini Nano** (Chrome 139 or later on a desktop, on-device model ready), the Playground's status strip says "On-device model ready". When you ask, Gemini Nano finds the item and writes the answer inside Chrome. The trace under the answer marks those steps "This device · Gemini Nano", as the Firebase SDK reported them, and says "Nothing left this device" until you approve. If you press Ask Gemini, Gemini in the cloud gives a second answer from only the lines you approved, and the answer shows how many characters crossed to the cloud. The on-device steps need no network.
 
 **Without Gemini Nano** (another browser, or a Chrome where the model is not set up), the Playground still works. Its sample data runs in the cloud through the same Firebase AI Logic calls, and each of those steps is labelled "(sample data)" in the trace. Files you add wait until you allow the cloud for each one. Your own Gmail and folders are not processed unless you turn on cloud fallback in Settings, and then each request asks first and shows the exact text. To see both paths on one machine, set the Playground's "On-device model" control to "Not available (simulate)". To use the real on-device path from any browser, see [Try it on a real computer](#try-it-on-a-real-computer).
 
@@ -42,7 +42,7 @@ Tested in Chrome only. Folder access uses Chrome's File System Access API.
 
 ## Video
 
-The demo video (at most 3 minutes, English captions) will be linked here once it is public on YouTube.
+The demo video is on YouTube: [watch it here](https://www.youtube.com/watch?v=McFi3c3fc-8). A 20-second version plays on the [How it works page](https://sieve.manideep.info/how).
 
 ## How it works
 

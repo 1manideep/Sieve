@@ -1,4 +1,4 @@
-// /how: the paper's headings, figures and tables, the "On this page" links, the video placeholder, the section on
+// /how: the paper's headings, figures and tables, the "On this page" links, the demo video, the section on
 // tests with its button, and the two links under "What's next".
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
@@ -8,7 +8,7 @@ import { BARS_MET, BLIND_BARS_MET, PRIVACY, TESTS, barsMet } from '@/copy/how-te
 import { HOW_COPY } from '@/copy/screens-how';
 import { SCREENS } from '@/copy/strings';
 import { expectNoAxeViolations } from '@/test/axe';
-import { HOW_VIDEO_URL, HowScreen, VideoCard } from './index';
+import { HOW_VIDEO, HowScreen } from './index';
 
 const SECTIONS = [
   ['introduction', 'Introduction'],
@@ -64,7 +64,7 @@ describe('/how', () => {
 
   it('draws the four figures with their captions; the three diagrams are labelled images with their own arrowheads', () => {
     const { container } = renderHow();
-    const figures = screen.getAllByRole('figure');
+    const figures = within(screen.getByRole('article')).getAllByRole('figure');
     expect(figures).toHaveLength(4);
     figures.forEach((figure, i) => {
       expect(figure.querySelector('figcaption b')).toHaveTextContent(`Figure ${i + 1}`);
@@ -277,24 +277,37 @@ describe('/how', () => {
     expect(within(rail()).getAllByRole('link').filter((a) => a.hasAttribute('aria-current'))).toHaveLength(1);
   });
 
-  it('shows the video as a still placeholder: no link, no button, "coming soon" below the title', () => {
-    expect(HOW_VIDEO_URL).toBeNull();
+  it('shows the demo video in a figure after the intro, before the paper: controls, no autoplay, the poster and the caption', () => {
     renderHow();
-    const video = screen.getByRole('img', { name: HOW_COPY.video.label });
-    expect(video.tagName.toLowerCase()).toBe('div');
-    expect(video.closest('a, button')).toBeNull();
-    expect(video.querySelector('a, button')).toBeNull();
-    expect(video).toHaveTextContent(HOW_COPY.video.title);
-    expect(video).toHaveTextContent(HOW_COPY.video.soon);
-  });
+    expect(HOW_VIDEO).toEqual({ src: '/media/sieve-demo.mp4', poster: '/media/sieve-demo-poster.jpg' });
+    const video = document.querySelector('video') as HTMLVideoElement;
+    expect(document.querySelectorAll('video')).toHaveLength(1);
+    expect(video).toHaveAttribute('src', '/media/sieve-demo.mp4');
+    expect(video).toHaveAttribute('poster', '/media/sieve-demo-poster.jpg');
+    expect(video).toHaveAttribute('controls');
+    expect(video).toHaveAttribute('playsinline');
+    expect(video).toHaveAttribute('preload', 'metadata');
+    expect(video).toHaveAttribute('width', '1920');
+    expect(video).toHaveAttribute('height', '1080');
+    expect(video).not.toHaveAttribute('autoplay');
+    expect(video.autoplay).toBe(false);
+    expect(video).toHaveAccessibleName(HOW_COPY.video.label);
 
-  it('opens the video in a new tab once it has a URL, without "coming soon"', () => {
-    render(<VideoCard url="https://video.example/how" />);
-    const link = screen.getByRole('link', { name: HOW_COPY.video.title });
-    expect(link).toHaveAttribute('href', 'https://video.example/how');
-    expect(link).toHaveAttribute('target', '_blank');
-    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-    expect(screen.queryByText(HOW_COPY.video.soon)).toBeNull();
+    const figure = video.closest('figure') as HTMLElement;
+    expect(figure).not.toBeNull();
+    const caption = within(figure).getByText(HOW_COPY.video.caption);
+    expect(caption.tagName.toLowerCase()).toBe('figcaption');
+    expect(HOW_COPY.video.caption).toBe(
+      'Sieve in 20 seconds: Gemini Nano finds the answer on your computer, and you approve the one line that leaves.',
+    );
+    expect(video).toHaveAttribute('aria-describedby', caption.id);
+    expect(video).toHaveAccessibleDescription(HOW_COPY.video.caption);
+
+    // Right after the intro and before the first section of the paper.
+    const lead = screen.getByText(/^An AI assistant sends a question\./);
+    expect(lead.compareDocumentPosition(figure) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(figure.compareDocumentPosition(screen.getByRole('article')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole('article')).not.toContainElement(figure);
   });
 
   it('sends "Try on a real computer" to the demo computer and "Read the source" to the repository; nothing links to the Playground', () => {

@@ -736,7 +736,9 @@ const BUILT_IN_ALLOW = {
     { file: 'functions/.env', reason: '30 section 2.3: the deployed function params, committed on purpose; checked below for secret-like names' },
     { file: 'functions/.env.demo-sieve', reason: '30 section 2.3: emulator values for the demo-sieve project; checked below for secret-like names' },
   ],
-  sizes: [],
+  sizes: [
+    { file: 'web/public/media/sieve-demo.mp4', reason: 'the 20-second demo video on the How it works page, 1080p; smaller encodes made the app text unreadable (Mani approved the exception on Nov 30, 2026)' },
+  ],
 };
 const allow = {};
 for (const kind of ['secrets', 'env', 'sizes']) {

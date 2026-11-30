@@ -1,4 +1,4 @@
-// Copy for /how, "How Sieve works": the hero, the video card, the paper's 16 sections and the words in its figures.
+// Copy for /how, "How Sieve works": the hero, the demo video, the paper's 16 sections and the words in its figures.
 // The section on tests, with every number in it, is in how-tests.ts.
 // It lives apart from screens-main.ts so it loads with the /how route only, never with the landing.
 // In the paper's text, **words** are drawn as strong and `words` as code; the screen renders both as elements, never
@@ -47,13 +47,8 @@ export const HOW_COPY = {
   status:
     'This content was last updated in November 2026 and describes Sieve as it was built at that time. Sieve is under active development, and the details below may change.',
   video: {
-    label: 'Video placeholder: How Sieve works, in 3 minutes. The video is coming soon.',
-    title: 'How Sieve works (in 3 minutes)',
-    soon: 'Video coming soon',
-    mail: 'mail',
-    files: 'files',
-    photos: 'photos',
-    line: 'one approved line',
+    label: 'Sieve demo video',
+    caption: 'Sieve in 20 seconds: Gemini Nano finds the answer on your computer, and you approve the one line that leaves.',
   },
   onThisPage: 'On this page',
   /** The hidden heading of Table 2's step numbers. */

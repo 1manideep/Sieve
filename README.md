@@ -8,7 +8,7 @@ Gemini Nano finds what a task needs in your email, files and photos, on your own
 You see the exact text that would leave, and your AI gets only the line you approve.<br>
 Built for #BuildHybridAI 2026 with Firebase AI Logic: Gemini Nano on the device, Gemini in the cloud.
 
-**[Try it on our Mac mini](https://sieve.manideep.info/try)** · [Open Sieve](https://sieve.manideep.info/ask) · [Extension](docs/DETAILS.md#the-extension) · [How it works](https://sieve.manideep.info/how) · [Tests](https://sieve.manideep.info/how#tests) · [Demo video](#demo-video)
+**[Try it on our Mac mini](https://sieve.manideep.info/try)** · [Open Sieve](https://sieve.manideep.info/ask) · [Extension](docs/DETAILS.md#the-extension) · [How it works](https://sieve.manideep.info/how) · [Tests](https://sieve.manideep.info/how#tests) · [Demo video](https://www.youtube.com/watch?v=McFi3c3fc-8)
 
 Works with any AI agent that can add an MCP server by URL: Claude, ChatGPT, Gemini CLI, Cursor, GitHub Copilot and others.
 
@@ -36,7 +36,7 @@ Across the 10 tasks, the outside model received 24,604 characters through direct
 The hidden instruction reached the model in 1 of 10 tasks through direct access and in 0 of 10 through Sieve. <!-- bench -->
 Tasks answered correctly: 8 of 10 through direct access and 10 of 10 through Sieve. <!-- bench -->
 
-**Try it fast.** [Our Mac mini](https://sieve.manideep.info/try): Gemini Nano ready, a demo inbox, files and photos, and Claude connected to Sieve; two seats, about 15 minutes each, no sign-in. Or [Sieve in your own Chrome](https://sieve.manideep.info/ask) (desktop Chrome 139 or later with Gemini Nano) with a local folder. The demo video is linked from our Devpost entry.
+**Try it fast.** [Our Mac mini](https://sieve.manideep.info/try): Gemini Nano ready, a demo inbox, files and photos, and Claude connected to Sieve; two seats, about 15 minutes each, no sign-in. Or [Sieve in your own Chrome](https://sieve.manideep.info/ask) (desktop Chrome 139 or later with Gemini Nano) with a local folder. Or watch the [demo video on YouTube](https://www.youtube.com/watch?v=McFi3c3fc-8).
 
 | Criterion | What to look at | Where |
 |---|---|---|
@@ -136,7 +136,9 @@ Method, per-task results and raw logs: [bench/results/2026-11-30-set1/report.md]
 
 ### Demo video
 
-The demo video is linked from our Devpost entry.
+[![The Sieve demo video on YouTube](https://img.youtube.com/vi/McFi3c3fc-8/maxresdefault.jpg)](https://www.youtube.com/watch?v=McFi3c3fc-8)
+
+[Watch the demo on YouTube](https://www.youtube.com/watch?v=McFi3c3fc-8).
 
 ## How we made it better
 

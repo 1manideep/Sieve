@@ -1,4 +1,4 @@
-/* /how: the hero (statement and video card), then the paper in one glass card with the sticky "On this page" rail
+/* /how: the hero (statement and demo video), then the paper in one glass card with the sticky "On this page" rail
    beside it. Below 1040px the rail gives way to the folded list at the top of the paper. The paper's text is styled
    by element, inside .paper; the SVG figures carry only geometry and get their marks here. */
 .page {
@@ -25,32 +25,20 @@
 .lead { margin: 0 0 18px; max-width: 34em; font-size: 19px; line-height: 1.5; }
 .status { margin: 0; max-width: 40em; font-size: 14px; line-height: 1.55; color: var(--color-text-muted); }
 
-/* The video card: a still picture, the play mark, the title and, until the video exists, "coming soon". */
+/* The demo video: 16:9 at the column's width, in the cards' border and glow. Its poster shows until it plays. */
+.hero figure { margin: 0; }
 .video {
-  position: relative;
   display: block;
+  width: 100%;
+  height: auto;
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
   background: radial-gradient(ellipse 70% 80% at 50% 50%, rgba(27, 110, 243, 0.28), rgba(11, 11, 15, 0.9) 75%), var(--color-surface);
   box-shadow: var(--shadow-card), var(--shadow-glow);
-  text-decoration: none;
 }
-a.video:hover { border-color: var(--color-border-strong); }
 .video:focus-visible { box-shadow: var(--focus-ring); }
-.video svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: #FFFFFF; }
-.video polyline { fill: none; stroke: rgba(255, 255, 255, 0.28); }
-.video text { fill: rgba(255, 255, 255, 0.7); font: 12px var(--font-mono); }
-.video .blue { fill: var(--color-device); }
-.ring { fill: rgba(255, 255, 255, 0.02); stroke: rgba(255, 255, 255, 0.3); }
-.out { stroke: var(--color-device); stroke-width: 1.5; stroke-dasharray: 2 6; stroke-linecap: round; }
-.halo { fill: none; stroke: var(--color-device); opacity: 0.6; }
-.over { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; text-align: center; }
-.play { display: grid; place-items: center; width: 64px; height: 64px; border-radius: var(--radius-pill); background: var(--color-inverse); }
-.play::after { content: ""; margin-left: 5px; border-left: 18px solid var(--color-on-inverse); border-block: 11px solid transparent; }
-.title { margin-top: 2px; font: 400 20px/1.3 var(--font-display); color: var(--color-text); }
-.soon { font-size: 13px; color: var(--color-text-secondary); }
 
 /* The paper and the rail. */
 .frame { display: grid; grid-template-columns: minmax(0, 1fr) 232px; gap: 40px; align-items: start; }
@@ -82,7 +70,7 @@ a.video:hover { border-color: var(--color-border-strong); }
 
 .paper figure { margin: 28px 0 32px; }
 .paper figure .scroll { margin: 0; padding: 14px; background: var(--color-surface-sunken); }
-.paper figcaption { max-width: 78ch; margin-top: 12px; font-size: 14px; line-height: 1.55; color: var(--color-text-muted); }
+.paper figcaption, .hero figcaption { max-width: 78ch; margin-top: 12px; font-size: 14px; line-height: 1.55; color: var(--color-text-muted); }
 .paper figcaption b { margin-right: 6px; font: 500 11px var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-text-secondary); }
 
 /* Diagram marks. Text, boxes and lines get their usual look by default; one class changes a mark. */
@@ -142,7 +130,6 @@ a.video:hover { border-color: var(--color-border-strong); }
 @media (max-width: 760px) {
   .lead { font-size: 17px; }
   .video, .paper { border-radius: 18px; }
-  .video text { display: none; }
   .paper { padding: 12px 18px 48px; }
   .paper h2 { margin-top: 44px; font-size: 24px; }
   .ladder { grid-template-columns: minmax(0, 1fr); }

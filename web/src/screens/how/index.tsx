@@ -1,4 +1,4 @@
-// /how, "How Sieve works" (F4 in docs/design/final-flow.md): the hero with the statement and the video card, then
+// /how, "How Sieve works" (F4 in docs/design/final-flow.md): the hero with the statement and the demo video, then
 // the white paper in one card with a sticky "On this page" rail beside it. Below 1040px the rail is hidden and a
 // folded "On this page" list opens the paper instead. The words live in copy/screens-how.ts; this file lays them out.
 // In-page links are router links, so ScrollRestoration scrolls to the section instead of undoing the jump.
@@ -13,9 +13,8 @@ import { PUBLIC_NAV, SCREENS, TITLES } from '@/copy/strings';
 import { ArchitectureFigure, LadderFigure, RelayFigure, StepsFigure } from './figures';
 import styles from './how.module.css';
 
-/** The explainer video. While it is null the card is a still placeholder; set it to the video's URL and the card
- *  opens the video in a new tab, without the "coming soon" line. */
-export const HOW_VIDEO_URL: string | null = null;
+/** The 20-second demo and its first frame, served from web/public/media (same origin, so the CSP allows them). */
+export const HOW_VIDEO = { src: '/media/sieve-demo.mp4', poster: '/media/sieve-demo-poster.jpg' } as const;
 
 const SECTION_IDS = HOW_SECTIONS.map((s) => s.id);
 
@@ -176,49 +175,26 @@ function Block({ block }: { block: HowBlock }) {
   );
 }
 
-/** The video card: a still picture with a play mark and the title. A link only once the video exists. */
-export function VideoCard({ url }: { url: string | null }) {
-  const v = HOW_COPY.video;
-  const inside = (
-    <>
-      <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <circle className={styles.ring} cx="320" cy="180" r="118" />
-        <polyline points="70,84 214,150" />
-        <polyline points="96,196 204,186" />
-        <polyline points="78,292 220,226" />
-        <polyline points="150,128 214,150" />
-        <polyline points="160,250 220,226" />
-        <circle cx="70" cy="84" r="3" />
-        <circle cx="150" cy="128" r="2.4" />
-        <circle cx="96" cy="196" r="3" />
-        <circle cx="160" cy="250" r="2.4" />
-        <circle cx="78" cy="292" r="3" />
-        <text x="58" y="68">{v.mail}</text>
-        <text x="50" y="216">{v.files}</text>
-        <text x="62" y="314">{v.photos}</text>
-        <line className={styles.out} x1="442" y1="180" x2="548" y2="180" />
-        <circle className={styles.blue} cx="560" cy="180" r="5" />
-        <circle className={styles.halo} cx="560" cy="180" r="12" />
-        <text className={styles.blue} x="560" y="212" textAnchor="middle">{v.line}</text>
-      </svg>
-      <span className={styles.over}>
-        <span className={styles.play} aria-hidden="true" />
-        <span className={styles.title}>{v.title}</span>
-        {url ? null : <span className={styles.soon}>{v.soon}</span>}
-      </span>
-    </>
-  );
-  if (url) {
-    return (
-      <a className={styles.video} href={url} target="_blank" rel="noopener noreferrer">
-        {inside}
-      </a>
-    );
-  }
+/** The demo video with its caption. It never plays by itself: the poster holds the 16:9 place until it is pressed,
+ *  and only the file's metadata loads before that. */
+function DemoVideo() {
+  const id = useId();
   return (
-    <div className={styles.video} role="img" aria-label={v.label}>
-      {inside}
-    </div>
+    <figure>
+      <video
+        className={styles.video}
+        src={HOW_VIDEO.src}
+        poster={HOW_VIDEO.poster}
+        width={1920}
+        height={1080}
+        controls
+        playsInline
+        preload="metadata"
+        aria-label={HOW_COPY.video.label}
+        aria-describedby={id}
+      />
+      <figcaption id={id}>{HOW_COPY.video.caption}</figcaption>
+    </figure>
   );
 }
 
@@ -246,7 +222,7 @@ export function HowScreen() {
           <p className={styles.lead}>{HOW_COPY.lead}</p>
           <p className={styles.status}>{HOW_COPY.status}</p>
         </div>
-        <VideoCard url={HOW_VIDEO_URL} />
+        <DemoVideo />
       </div>
 
       <div className={styles.frame}>
