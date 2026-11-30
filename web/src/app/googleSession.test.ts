@@ -1,5 +1,6 @@
 // startGoogleSession / stopGoogleSession wiring (40 section 6.5), with every service and the engine mocked.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { EngineDeps } from '@/relay/homeBaseEngine';
 
 const engine = {
   start: vi.fn(),
@@ -32,7 +33,9 @@ vi.mock('@/pipeline', () => ({ prepareProposal: vi.fn(), finalizeDecision: vi.fn
 const startSources = vi.fn(async () => undefined);
 const stopSources = vi.fn(async () => undefined);
 vi.mock('@/sources', () => ({ startSources, stopSources }));
-vi.mock('@/index', () => ({ openDb: () => ({ name: 'sieve' }), getRecord: vi.fn() }));
+const openDb = vi.fn((kind: 'real' | 'playground') => ({ name: kind === 'playground' ? 'sieve-playground' : 'sieve' }));
+const seedPlayground = vi.fn(async () => undefined);
+vi.mock('@/index', () => ({ openDb, getRecord: vi.fn(), seedPlayground }));
 const navigate = vi.fn();
 vi.mock('@/app/router', () => ({ router: { navigate } }));
 
@@ -98,5 +101,41 @@ describe('Google session', () => {
     await startGoogleSession({ uid: 'u3', isAnonymous: false });
     await stopGoogleSession();
     expect(navigate).not.toHaveBeenCalledWith('/setup');
+  });
+
+  /** The deps the session gave the home base engine last. */
+  const lastEngineDeps = () => (createHomeBaseEngine.mock.calls.at(-1) as unknown as [EngineDeps])[0];
+
+  it('bench seam (60 section 4.7): with the emulators and VITE_RELAY_FROM_PLAYGROUND, it serves the seeded Playground as sample data', async () => {
+    vi.stubEnv('VITE_USE_EMULATORS', '1');
+    vi.stubEnv('VITE_RELAY_FROM_PLAYGROUND', '1');
+    try {
+      await startGoogleSession({ uid: 'u4', isAnonymous: false });
+      expect(openDb).toHaveBeenCalledWith('playground');
+      expect(seedPlayground).toHaveBeenCalledWith({ name: 'sieve-playground' });
+      const deps = lastEngineDeps();
+      expect(deps.dataClass).toBe('sample');
+      expect(deps.kind).toBeUndefined();   // still the real home base: lock, presence, side panel, Firestore receipts
+      expect(deps.scopeSources?.(['gmail', 'folder', 'upload'])).toEqual(['gmail', 'folder', 'upload', 'playground']);
+      await stopGoogleSession();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it('without the flag, the real index with your own data and no source mapping', async () => {
+    vi.stubEnv('VITE_USE_EMULATORS', '1');
+    try {
+      await startGoogleSession({ uid: 'u5', isAnonymous: false });
+      expect(openDb).toHaveBeenCalledWith('real');
+      expect(openDb).not.toHaveBeenCalledWith('playground');
+      expect(seedPlayground).not.toHaveBeenCalled();
+      const deps = lastEngineDeps();
+      expect(deps.dataClass).toBeUndefined();
+      expect(deps.scopeSources).toBeUndefined();
+      await stopGoogleSession();
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });

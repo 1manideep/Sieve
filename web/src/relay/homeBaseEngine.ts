@@ -50,6 +50,11 @@ export interface EngineDeps {
   kind?: 'real' | 'playground';
   saveLocalReceipt?(receipt: Receipt): Promise<void>;
   dataClass?: 'own' | 'sample';
+  /**
+   * The bench seam only (60 section 4.7, relay/benchMode.ts): maps a request's allowed sources before they are
+   * checked against records, so a 'real' home base can serve Playground records. Unset everywhere else.
+   */
+  scopeSources?(allowed: readonly SourceKind[]): SourceKind[];
   uid: string;
   deviceId: string;
   db: SieveDb;                                         // openDb('real')
@@ -186,6 +191,8 @@ export function createHomeBaseEngine(deps: EngineDeps): HomeBaseEngine {
   const dataClass = deps.dataClass ?? (playground ? 'sample' : 'own');
   /** This engine serves only its own kind of request. */
   const mine = (r: { allowedSources: readonly string[] }) => isPlaygroundRequest(r) === playground;
+  /** The sources a request's records are checked against (the bench seam may add 'playground'). */
+  const sourcesOf = (allowed: SourceKind[]): SourceKind[] => (deps.scopeSources ? deps.scopeSources(allowed) : allowed);
   const online = () => deps.online?.() ?? (typeof navigator === 'undefined' ? true : navigator.onLine);
   const scheduleFrame =
     deps.scheduleFrame ??
@@ -574,7 +581,7 @@ export function createHomeBaseEngine(deps: EngineDeps): HomeBaseEngine {
     const r = e.request;
     const item = p.item;
     const source = item ? sourceOf(item.recordId) : undefined;
-    if (item && (!r.allowedCategories.includes(item.category) || (source && !r.allowedSources.includes(source)))) {
+    if (item && (!r.allowedCategories.includes(item.category) || (source && !sourcesOf(r.allowedSources).includes(source)))) {
       reprepare(id);
       return;
     }
@@ -807,7 +814,7 @@ export function createHomeBaseEngine(deps: EngineDeps): HomeBaseEngine {
         requestedStep: req.requestedStep,
         maxStep: req.maxStep,
         allowedCategories: req.allowedCategories,
-        allowedSources: req.allowedSources,
+        allowedSources: sourcesOf(req.allowedSources),
         ...(req.hints ? { hints: req.hints } : {}),
         ...(req.wantFile && deps.files ? { wantFile: true } : {}),
         settings: deps.getSettings(),
@@ -1285,7 +1292,7 @@ export function createHomeBaseEngine(deps: EngineDeps): HomeBaseEngine {
               status: latest.status,
               maxStep: latest.maxStep,
               allowedCategories: latest.allowedCategories,
-              allowedSources: latest.allowedSources,
+              allowedSources: sourcesOf(latest.allowedSources),
               deadline: decisionDeadline(latest),
             },
             now: deps.now(),

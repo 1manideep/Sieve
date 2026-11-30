@@ -951,6 +951,49 @@ describe('home base engine: stop, extension shortcut and the Playground (00 D1)'
     expect('receipt' in f).toBe(false);
     expect(saveLocalReceipt).toHaveBeenCalledWith(expect.objectContaining({ id: 'req1', requestId: 'req1' }));
   });
+
+  /** A 'real' home base whose proposals come from the Playground record playground:e1, as in the bench stack. */
+  async function benchHarness(over: Partial<EngineDeps>): Promise<Harness> {
+    const h = await activeHarness({
+      getRecord: async (id) => (id === 'playground:e1' ? record('playground:e1') : undefined),
+      ...over,
+    });
+    h.prepare.mockImplementation(async (i: PrepareInput) =>
+      proposal({ requestId: i.requestId, item: { ...proposal().item!, recordId: 'playground:e1' } }),
+    );
+    return h;
+  }
+
+  it('bench seam (60 section 4.7): a real home base serves a default grant from Playground records, receipt and all', async () => {
+    const { withPlaygroundSource } = await import('./benchMode');
+    const h = await benchHarness({ dataClass: 'sample', scopeSources: withPlaygroundSource });
+    h.push([request()]);   // a grant made in Settings with the defaults: Gmail, folders and uploads
+    await flush();
+    expect(h.claim).toHaveBeenCalledWith('u1', 'req1', 'dev1');
+    expect(h.deps.lock.acquireHomeBaseLock).toHaveBeenCalled();
+    const input = h.prepare.mock.calls[0][0] as PrepareInput;
+    expect(input.dataClass).toBe('sample');
+    expect(input.allowedSources).toEqual(['gmail', 'folder', 'upload', 'playground']);
+    h.push([request({ status: 'awaiting-person', claimedBy: 'dev1' })]);
+    await flush();
+    expect(await h.engine.decide({ requestId: 'req1', approved: true, step: 'answer', decidedBy: 'app' })).toEqual({ ok: true });
+    const f = h.finish.mock.calls[0][3] as Extract<FinishInput, { status: 'answered' }>;
+    expect(f.status).toBe('answered');
+    expect(f.receipt).toMatchObject({ id: 'req1', status: 'pending-collection', itemIds: ['playground:e1'] });
+  });
+
+  it('without the bench seam, a default grant never sends a Playground record', async () => {
+    const h = await benchHarness({});
+    h.push([request()]);
+    await flush();
+    expect((h.prepare.mock.calls[0][0] as PrepareInput).allowedSources).toEqual(['gmail', 'folder', 'upload']);
+    expect((h.prepare.mock.calls[0][0] as PrepareInput).dataClass).toBe('own');
+    h.push([request({ status: 'awaiting-person', claimedBy: 'dev1' })]);
+    await flush();
+    const r = await h.engine.decide({ requestId: 'req1', approved: true, step: 'answer', decidedBy: 'app' });
+    expect(r.ok).toBe(false);
+    expect(h.finish.mock.calls.some((c) => (c[3] as FinishInput).status === 'answered')).toBe(false);
+  });
 });
 
 

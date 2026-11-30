@@ -94,8 +94,18 @@ export async function startGoogleSession(user: SessionUser): Promise<void> {
   const deviceId = getDeviceId();
   const stops: (() => void)[] = [];
   // The index loads with a dynamic import: its code is not part of the sign-in bundle (40 section 17.1).
-  const { getRecord, openDb } = await import('@/index');
-  const db = openDb('real');
+  const index = await import('@/index');
+  const { getRecord, openDb } = index;
+  // The bench seam (60 section 4.7, relay/benchMode.ts): in the dev server with the emulators and
+  // VITE_RELAY_FROM_PLAYGROUND=1, this home base serves relay requests from the seeded Playground database. Vite
+  // removes this branch from a production build.
+  let bench: typeof import('@/relay/benchMode') | null = null;
+  if (import.meta.env.DEV && import.meta.env.VITE_RELAY_FROM_PLAYGROUND === '1') {
+    const mod = await import('@/relay/benchMode');
+    if (mod.relayFromPlayground()) bench = mod;
+  }
+  const db = openDb(bench ? 'playground' : 'real');
+  if (bench) await index.seedPlayground(db);
 
   // 1. The user doc exists with every setting.
   let isNew = false;
@@ -146,6 +156,7 @@ export async function startGoogleSession(user: SessionUser): Promise<void> {
     uid,
     deviceId,
     db,
+    ...(bench ? { dataClass: 'sample' as const, scopeSources: bench.withPlaygroundSource } : {}),
     getSettings: () => useSettings.getState().settings,
     getBlocked: () => blocked,
     resolveItemRefs: (refs) => resolveItemRefs(uid, db, refs),
