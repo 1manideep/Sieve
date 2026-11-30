@@ -59,7 +59,8 @@ def sieve():
         delay = [-4.1, -1.3, -5.6, 0, -2.6, -6.4, -3.4, -0.6][i]
         hl = subj.startswith('Re: Your security')
         stroke = ACCENT if hl else LINE
-        g += (f'<g class="mail" style="animation-delay:{delay}s"><rect x="40" y="{y}" width="250" height="28" rx="8" fill="{CARD}" stroke="{stroke}"/>'
+        w = max(250, round(30 + 7.0 * len(frm) + 6.2 * (len(subj) + 2)))   # wide enough for the text in any system font
+        g += (f'<g class="mail" style="animation-delay:{delay}s"><rect x="40" y="{y}" width="{w}" height="28" rx="8" fill="{CARD}" stroke="{stroke}"/>'
               f'<text x="52" y="{y+18}" font-size="11.5" fill="{TX}"><tspan font-weight="600">{esc(frm)}</tspan><tspan fill="{TX2}">  {esc(subj)}</tspan></text></g>')
     # mesh
     mesh = ''.join(f'<line x1="{440+i*8}" y1="70" x2="{440+i*8}" y2="330" stroke="{MESH}" stroke-opacity=".4"/>' for i in range(8))
@@ -69,7 +70,7 @@ def sieve():
          f'<text x="470" y="368" font-size="11" fill="{TX2}" text-anchor="middle">reads them all, keeps one line</text>'
     # the answer line
     g += (f'<g class="pick"><rect x="560" y="140" width="300" height="56" rx="12" fill="{CARD}" stroke="{ACCENT}"/>'
-          f'<text x="576" y="163" font-size="12.5" fill="{TX}">Your deposit was $1,500, received</text><text x="576" y="182" font-size="12.5" fill="{TX}">on November 3.</text></g>')
+          f'<text x="576" y="163" font-size="12.5" fill="{TX}">Your deposit was $1,200,</text><text x="576" y="182" font-size="12.5" fill="{TX}">paid on March 3.</text></g>')
     g += (f'<g class="gate"><rect x="600" y="232" width="104" height="44" rx="22" fill="{CARD}" stroke="{LINE}"/>'
           f'<text x="652" y="259" font-size="12.5" font-weight="600" fill="{TX}" text-anchor="middle">You approve</text></g>')
     g += f'<g class="ok"><circle cx="716" cy="236" r="10" fill="{GREEN}"/><path d="M711 236 l4 4 l7 -8" stroke="#ffffff" stroke-width="2.2" fill="none"/></g>'
