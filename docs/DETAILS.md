@@ -4,7 +4,7 @@ The full write-up of how Sieve works, what it uses Firebase AI Logic for, and ho
 
 ## What you will see with Nano, and without it
 
-**With Gemini Nano** (Chrome 139 or later on a desktop, on-device model ready), the Playground's status strip says "On-device model ready". When you ask, Gemini Nano finds the item and writes the answer inside Chrome. The trace under the answer marks those steps "This device · Gemini Nano", as the Firebase SDK reported them, and says "Nothing left this device" until you approve. If you ask for a draft, Gemini in the cloud writes it from only the sentence you approved, and the trace shows the characters that crossed to the cloud. The on-device steps need no network: the demo video asks a question with Wi-Fi off.
+**With Gemini Nano** (Chrome 139 or later on a desktop, on-device model ready), the Playground's status strip says "On-device model ready". When you ask, Gemini Nano finds the item and writes the answer inside Chrome. The trace under the answer marks those steps "This device · Gemini Nano", as the Firebase SDK reported them, and says "Nothing left this device" until you approve. If you press Ask Gemini, Gemini in the cloud gives a second answer from only the lines you approved, and the answer shows how many characters crossed to the cloud. The on-device steps need no network: the demo video asks a question with Wi-Fi off.
 
 **Without Gemini Nano** (another browser, or a Chrome where the model is not set up), the Playground still works. Its sample data runs in the cloud through the same Firebase AI Logic calls, and each of those steps is labelled "(sample data)" in the trace. Files you add wait until you allow the cloud for each one. Your own Gmail and folders are not processed unless you turn on cloud fallback in Settings, and then each request asks first and shows the exact text. To see both paths on one machine, set the Playground's "On-device model" control to "Not available (simulate)". To use the real on-device path from any browser, see [Try it on a real computer](#try-it-on-a-real-computer).
 
@@ -35,7 +35,7 @@ The button is on the Playground and the landing page, and shows only while the d
 | Files you add in the Playground | Read on your device | Wait until you allow the cloud for each file |
 | Live photo captions | Need `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input` | Pre-made captions are used |
 | Your own Gmail and folders | Processed on your device | Not processed unless you turn on cloud fallback in Settings, and then each request asks and shows the exact text |
-| Drafting a reply | Cloud, from approved text only | Same |
+| Ask Gemini: a second answer and follow-ups | Cloud, from approved text only | Same |
 | The extension | Chrome 116+ desktop | Not available |
 
 Tested in Chrome only. Folder access uses Chrome's File System Access API.
@@ -48,7 +48,7 @@ The demo video (at most 3 minutes, English captions) will be linked here once it
 
 ### Three ways to use it
 
-1. **Ask inside the app.** Gemini Nano finds the item and writes the answer on your device. You approve what leaves. Gemini in the cloud drafts from only the approved text.
+1. **Ask inside the app.** Gemini Nano finds the item and writes the answer on your device. You approve what leaves. For a second opinion, Ask Gemini: Gemini in the cloud answers from only the approved lines, and follow-ups stay in that chat with nothing new from your data.
 2. **Ask from an outside assistant (the relay).** An assistant that supports MCP connectors calls Sieve's connector. The request reaches your open Sieve tab (the "home base"), which does the private work on your computer. You approve in the app or in the Chrome extension's side panel, and only the approved text goes back.
 3. **The Playground.** A pretend computer in the browser with its own sample mail, photos and documents, for judges and visitors. No login. You can add your own files and write test emails.
 
@@ -109,7 +109,7 @@ On-device calls go through Firebase AI Logic's `GenerativeModel`, with Sieve's o
 | Category and search keywords | `ONLY_ON_DEVICE`, never the cloud | As above (the seed items arrive labelled) |
 | Photo captions, injection advisory | `ONLY_ON_DEVICE` | As above |
 | Personal details pass | `ONLY_ON_DEVICE`, never the cloud | `ONLY_ON_DEVICE`, never the cloud |
-| Draft a reply | `PREFER_IN_CLOUD`, from approved text only | Same |
+| Ask Gemini: a second answer and follow-ups | `PREFER_IN_CLOUD`, from approved text only | Same |
 
 Your own data reaches the cloud only when you turn on cloud fallback in Settings and allow that request (then `ONLY_IN_CLOUD`, labelled). Files you add to the Playground are read on your device, or in the cloud only after you allow it for that file. Every call is a single prompt that Sieve assembles: no chat sessions on private data.
 
@@ -121,7 +121,7 @@ The code:
 - [`web/src/ai/policy.ts`](../web/src/ai/policy.ts): `resolveRoute()` picks the mode for each call, as in the table above.
 - [`web/src/ai/runModel.ts`](../web/src/ai/runModel.ts): `runModel()`, through which every model call goes. It fails an `ONLY_ON_DEVICE` call if the SDK ever reports `in_cloud`.
 - [`web/src/ai/trace.ts`](../web/src/ai/trace.ts): `modelTrace()` records the source the SDK reported, for the trace.
-- [`web/src/ai/tasks/`](../web/src/ai/tasks/): the prompts and schemas (select and answer, labels, captions, drafts).
+- [`web/src/ai/tasks/`](../web/src/ai/tasks/): the prompts and schemas (select and answer, verify, yes or no, search words, labels, captions, and the cloud answer for Ask Gemini).
 
 [`eslint.config.js`](../eslint.config.js) forbids runtime imports of `firebase/ai` outside `web/src/ai/init.ts`, `web/src/ai/hybrid.ts` and `web/src/ai/device/adapter.ts`, and forbids `startChat`. To see every import:
 
@@ -166,7 +166,7 @@ Trust boundaries:
 
 - **Never leaves the device:** mail and file contents, the index, subjects and previews, captions, personal details found in them, and on-device answers that were not approved.
 - **Reaches Firebase:** request metadata (who asked, the question the outside assistant sent, status), the approved payload (deleted right after delivery), receipts (metadata only), settings, grant metadata, presence, and the Ratchet audit chain (hashes only).
-- **Reaches Gemini in the cloud:** only text the person approved (for drafting), Playground sample data when the device has no Nano, or the person's own file only after explicit consent for that file.
+- **Reaches Gemini in the cloud:** only text the person approved (for Ask Gemini), Playground sample data when the device has no Nano, or the person's own file only after explicit consent for that file.
 
 Search is local: embeddings (`all-MiniLM-L6-v2` in a Web Worker) and a keyword index (MiniSearch) live in IndexedDB. A question costs one search on the device plus one Gemini Nano call (a second one only if the chosen item changed at its source since it was indexed). Per-item model work (labels, captions, the injection advisory, the personal details pass) runs once, in a background queue that questions interrupt.
 
@@ -271,7 +271,7 @@ The honest limit: the connector link is a bearer secret, so anyone holding it ca
 
 - **Stays on your device:** your mail and file contents, the search index, subjects and previews, photo captions, personal details found in them, and any on-device answer you did not approve.
 - **Reaches our Firebase project:** who asked and what they asked, request status, the approved text (deleted right after the assistant collects it), receipts that record what was shared but never the content, your settings, your assistant grants, whether your Sieve tab is online, and a tamper-evident log of hashes.
-- **Reaches Gemini in the cloud:** only text you approved (for drafting), the Playground's sample data when your browser has no on-device model, or your own file only after you allow it for that file.
+- **Reaches Gemini in the cloud:** only text you approved (for Ask Gemini), the Playground's sample data when your browser has no on-device model, or your own file only after you allow it for that file.
 - **Gmail:** read-only, fetched by your browser straight from Google, never through our servers.
 - **The extension:** shows requests from your own Sieve tab on the same computer, keeps them in memory only, sends nothing over the network and stores nothing on disk.
 - **No tracking:** no analytics, no crash reporting, no ads.
@@ -298,7 +298,7 @@ Sieve was started for #BuildHybridAI 2026. The repository's first commit is Nov 
 - Open-source libraries listed in [`package.json`](../package.json), the workspace `package.json` files and [`functions/requirements.txt`](../functions/requirements.txt), under their own licenses.
 - Models downloaded when the web app is built, not committed: the Rampart PII model (CC BY 4.0, by National Design Studio; its license file is served with it) and the `all-MiniLM-L6-v2` embedding model (Apache-2.0).
 - The English word list used for spelling fixes, in [`web/src/index/dict/`](../web/src/index/dict/), under its own permissive license ([`web/src/index/dict/Copyright`](../web/src/index/dict/Copyright)).
-- Sample photos: free-to-use pictures, each listed with its source and license in [`data/playground/SOURCES.md`](../data/playground/SOURCES.md).
+- Sample photos: sample pictures we drew with a script (`data/playground/tools/photos.py`), each listed with its source and license in [`data/playground/SOURCES.md`](../data/playground/SOURCES.md).
 
 ## Run it locally
 
@@ -359,7 +359,6 @@ Sieve/
   scripts/                     Repository checks and the bench stack
   spikes/                      Feasibility checks run before the build
   docs/spec/                   The implementation spec
-  docs/submission/             Devpost text, video plan, submission checklist
 ```
 
 ## Sample data

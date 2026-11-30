@@ -10,7 +10,7 @@ Built for #BuildHybridAI 2026 with Firebase AI Logic: Gemini Nano on the device,
 
 **[Try it on our Mac mini](https://sieve.manideep.info/try)** · [Open Sieve](https://sieve.manideep.info/ask) · [Extension](docs/DETAILS.md#the-extension) · [How it works](https://sieve.manideep.info/how) · [Tests](https://sieve.manideep.info/how#tests) · [Demo video](#demo-video)
 
-<img src="docs/media/works-with.svg" alt="Works with Claude, ChatGPT, Cursor, Gemini CLI, GitHub Copilot, Windsurf and any MCP client" width="900">
+Works with any AI agent that can add an MCP server by URL: Claude, ChatGPT, Gemini CLI, Cursor, GitHub Copilot and others.
 
 [![GitHub stars](https://img.shields.io/github/stars/1manideep/Sieve?style=flat&logo=github&label=stars&color=e3b341)](https://github.com/1manideep/Sieve/stargazers)
 [![BuildHybridAI 2026 entry](https://img.shields.io/badge/%23BuildHybridAI-2026_entry-ff7139)](https://sieve.manideep.info)
