@@ -10,11 +10,11 @@ What to paste into the Devpost form for #BuildHybridAI 2026. Sources: `docs/spec
 | Elevator pitch | Ask an AI about one email and it can read your whole inbox. Sieve lets Gemini Nano search your mail, files and photos on your computer, so any AI agent gets the approved content, not your inbox. |
 | Platform | Web (Chrome) |
 | Built with | firebase-ai-logic, gemini-nano, gemini-api, firebase-app-check, recaptcha-enterprise, firebase-authentication, cloud-firestore, firebase-realtime-database, cloud-functions-for-firebase, firebase-cloud-messaging, firebase-hosting, firebase-emulator-suite, chrome-extensions, model-context-protocol, gmail-api, typescript, react, vite, python, transformers.js, minisearch, pdf.js, ratchet, playwright, vitest |
-| Try it out links | https://sieve.manideep.info/playground, https://sieve.manideep.info/try, https://sieve.manideep.info, https://github.com/1manideep/Sieve, https://github.com/1manideep/Sieve/releases/latest, and the Chrome Web Store listing only once it is live |
+| Try it out links | https://sieve.manideep.info/ask, https://sieve.manideep.info/try, https://sieve.manideep.info, https://github.com/1manideep/Sieve, https://github.com/1manideep/Sieve/releases/latest, and the Chrome Web Store listing only once it is live |
 | Video | The YouTube URL (pending) |
 | Repository | https://github.com/1manideep/Sieve (public, Apache-2.0) |
 | Testing instructions | The block under "Testing instructions" below |
-| Images | 3 to 5 screenshots of the Playground and the side panel, sample data only, no third-party logos or sites in the frame |
+| Images | The thumbnail, then screenshots of Sieve on the Mac mini with demo data only, no real inbox in the frame |
 
 Remote Config is not used, so it is not listed.
 
@@ -40,7 +40,7 @@ Sieve sits between your data and any AI agent. It connects to your Gmail, a fold
 
 Every share is a step on a need-to-know ladder: a one-sentence answer (the default), an excerpt, the full item with personal details masked, or the file itself when you allow it. "What has AI seen?" keeps a receipt of every share: what left, to whom, how many characters, and when. Hidden instructions in emails are removed before any model reads them and flagged when Nano spots them, and they can never trigger an action, because Sieve has no send, reply or delete.
 
-No Gemini Nano on your computer yet? The Playground is a pretend computer with sample mail, files and photos and no login. Or take a seat on our demo Mac, with Nano ready, streamed into the page.
+No Gemini Nano on your computer yet? Take a seat on our Mac mini, with Nano ready, streamed into the page.
 
 ## How we used Firebase AI Logic
 
@@ -48,14 +48,12 @@ Every model call goes through Firebase AI Logic, and the inference mode follows 
 
 - Your own data: `ONLY_ON_DEVICE` on Gemini Nano, for finding the answer, checking it, categories, photo captions, the personal details pass and the injection check. If a call ever comes back from the cloud, it fails.
 - Ask Gemini: `PREFER_IN_CLOUD` on Gemini, reading only the approved lines.
-- Playground sample data: `PREFER_ON_DEVICE`, or the cloud, clearly labelled, on a browser without Nano.
-- The Playground's assistant: Gemini in the cloud with function calling plays the outside agent, so anyone can watch an approval without connecting anything.
 
 On-device calls use our own Chrome adapter, passed to the public `GenerativeModel` constructor: it keeps sessions warm, can stop a call midway and streams. Every answer shows where each step ran, as the SDK reported it. The code is in `web/src/ai/hybrid.ts`, `web/src/ai/policy.ts` and `web/src/ai/device/adapter.ts`.
 
 ## How we built it
 
-A React and TypeScript web app on Firebase Hosting. Firebase Authentication signs people in, anonymously in the Playground, and App Check with reCAPTCHA Enterprise protects AI Logic. Firestore holds the request queue, receipts and grants; the Realtime Database knows whether your Sieve tab is online; Cloud Messaging says "A request is waiting" with no content. A Python Cloud Function is the MCP server, with Ratchet (our open-source authorization library) for scoped, expiring grants and a tamper-evident audit log. Search runs in the browser: a small embedding model through Transformers.js, keyword search with MiniSearch, and a reranker. The Chrome extension talks to the Sieve tab through local messaging, so previews never touch a server.
+A React and TypeScript web app on Firebase Hosting. Firebase Authentication signs people in, and App Check with reCAPTCHA Enterprise protects AI Logic. Firestore holds the request queue, receipts and grants; the Realtime Database knows whether your Sieve tab is online; Cloud Messaging says "A request is waiting" with no content. A Python Cloud Function is the MCP server, with Ratchet (our open-source authorization library) for scoped, expiring grants and a tamper-evident audit log. Search runs in the browser: a small embedding model through Transformers.js, keyword search with MiniSearch, and a reranker. The Chrome extension talks to the Sieve tab through local messaging, so previews never touch a server.
 
 ## Challenges we ran into
 
@@ -119,18 +117,16 @@ Here is how we meet each part of the requirement: a Gen AI app built with Fireba
 - web/src/ai/init.ts: we create the AI instance with getAI and the Gemini Developer API backend, behind App Check
 - web/src/ai/hybrid.ts: every hybrid call goes through here, with the inference mode set per call
 - web/src/ai/device/adapter.ts: we wrote our own Chrome adapter for Gemini Nano and pass it to the public GenerativeModel constructor
-- web/src/ai/cloudAssistant.ts: the Playground's assistant, Gemini with function calling
 You can check with: grep -rn "firebase/ai" web/src
 
 2. We built Sieve hybrid by design. In web/src/ai/policy.ts we pick the inference mode from whose data it is:
 - Your own mail, files and photos: ONLY_ON_DEVICE on Gemini Nano, for finding the answer, checking it, categories, photo captions, personal details and the hidden-instruction check. If the SDK ever reports one of these calls as cloud, we stop it.
 - Ask Gemini, a second answer from approved lines only: PREFER_IN_CLOUD on Gemini.
-- Playground sample data: PREFER_ON_DEVICE, or ONLY_IN_CLOUD with a visible label when the browser has no Nano.
 Every answer shows where each step ran, as the SDK reported it.
 
 3. App Check: we initialize App Check with reCAPTCHA Enterprise in web/src/ai/init.ts, so it protects every Firebase AI Logic call.
 
-4. Supported Firebase products: we use Authentication (Google sign-in, anonymous in the Playground), Cloud Firestore (the request relay, receipts and connection grants) and App Check. We also use the Realtime Database (to know whether your Sieve tab is online), Cloud Functions for Firebase in Python (the MCP server that AI agents call), Cloud Messaging (a "request waiting" notice with no content), Hosting, and the Emulator Suite for our tests. We don't use Remote Config.
+4. Supported Firebase products: we use Authentication (Google sign-in), Cloud Firestore (the request relay, receipts and connection grants) and App Check. We also use the Realtime Database (to know whether your Sieve tab is online), Cloud Functions for Firebase in Python (the MCP server that AI agents call), Cloud Messaging (a "request waiting" notice with no content), Hosting, and the Emulator Suite for our tests. We don't use Remote Config.
 
 5. Platform: we built a web app at https://sieve.manideep.info, plus a Chrome extension (Manifest V3, side panel) for approving requests.
 
@@ -142,10 +138,10 @@ Why we went hybrid: we wanted only Gemini Nano, on your own computer, to ever re
 Paste this into the testing instructions field.
 
 ```
-You don't need to log in. We made up everything in the demo inboxes, files and the Playground, and Sieve stays free to use until judging ends on Dec 16, 2026.
+You don't need to log in to try Sieve on our Mac mini. We made up everything in its inbox, files and photos, and Sieve stays free to use until judging ends on Dec 16, 2026.
 
-1. Our real computer with Gemini Nano ready (the quickest way to see everything)
-Open https://sieve.manideep.info/try in Chrome and take one of our two seats. It streams a Mac we set up with Gemini Nano ready. Sieve is connected to a demo Gmail inbox, local files and photos, and Claude is signed in with Sieve added as a connector. Open the inbox, the files and the photos to see what is there, then ask about them in Sieve or in Claude. A visit lasts about 15 minutes, and the seat resets when you leave.
+1. Our Mac mini with Gemini Nano ready (the quickest way to see everything)
+Open https://sieve.manideep.info/try in Chrome and take one of our two seats. It streams our Mac mini, set up with Gemini Nano ready and Sieve open at https://sieve.manideep.info/ask. Sieve is connected to a demo Gmail inbox, local files and photos, and Claude is signed in with Sieve added as a connector. Open the inbox, the files and the photos to see what is there, then ask about them in Sieve or in Claude. If Sieve asks for a Gmail connection, just click Connect. A visit lasts about 15 minutes, and the seat resets when you leave.
 
 In Sieve, try:
 - How much did I pay for Larkvane this month? (the amount is only in the attached PDF)
@@ -155,20 +151,17 @@ In Sieve, try:
 Under an answer, press Ask Gemini for a second answer from Gemini in the cloud, which reads only the approved lines. The step bar shows where each step ran.
 
 In Claude, try:
-- When does my new lease end? Claude asks Sieve, the request waits on the Mac, and you approve the exact line in Sieve. Claude gets that one line and nothing more.
+- When does my new lease end? Claude asks Sieve, the request waits on the Mac mini, and you approve the exact line in Sieve. Claude gets that one line and nothing more.
 - Did my doctor get back to me about my test? Health is never shared, so Claude only hears that there is nothing to share.
 Every share leaves a receipt in "What has AI seen?".
 
-2. The Playground, in your own Chrome
-Open https://sieve.manideep.info/playground and pick a suggested question. On desktop Chrome 139 or later with Gemini Nano available, it runs on your device; without Nano, the sample data runs in the cloud and says so. Its built-in assistant asks Sieve for you, so you can approve a request without connecting anything.
+2. Sieve in your own Chrome (optional)
+On desktop Chrome 139 or later with Gemini Nano available, open https://sieve.manideep.info/ask, sign in, and connect a local folder of files or photos. Our Gmail access is still in Google's OAuth testing mode, so only test users can connect their own Gmail; the Mac mini has Gmail connected.
 
-3. Your own files (optional)
-On Chrome 139 or later with Gemini Nano, sign in at https://sieve.manideep.info and connect a local folder of files or photos. Our Gmail access is still in Google's OAuth testing mode, so only test users can connect their own Gmail; the demo seats above have Gmail connected.
-
-4. From an AI agent (optional)
+3. From an AI agent (optional)
 After signing in, go to Settings > New connection to get a connector URL. Add it as a custom MCP connector in any agent that supports remote MCP servers by URL, ask about your data, and approve the request in Sieve. Keep the Sieve tab open.
 
-5. Our Chrome extension (optional)
+4. Our Chrome extension (optional)
 Download sieve-extension-0.1.3.zip from https://github.com/1manideep/Sieve/releases/latest, unzip it, open chrome://extensions, turn on Developer mode, choose Load unpacked and pick the folder. Requests from agents then show in the toolbar popup or the side panel.
 ```
 
