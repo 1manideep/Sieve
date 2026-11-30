@@ -8,7 +8,7 @@ Gemini Nano finds what a task needs in your email, files and photos, on your own
 You see the exact text that would leave, and your AI gets only the line you approve.<br>
 Built for #BuildHybridAI 2026 with Firebase AI Logic: Gemini Nano on the device, Gemini in the cloud.
 
-**[Try it free in your browser](https://sieve.manideep.info/playground)** · [Real computer](https://sieve.manideep.info/try) · [Extension](docs/DETAILS.md#the-extension) · [How it works](https://sieve.manideep.info/how) · [Tests](https://sieve.manideep.info/how#tests) · [Demo video](#demo-video)
+**[Try it on our Mac mini](https://sieve.manideep.info/try)** · [Open Sieve](https://sieve.manideep.info/ask) · [Extension](docs/DETAILS.md#the-extension) · [How it works](https://sieve.manideep.info/how) · [Tests](https://sieve.manideep.info/how#tests) · [Demo video](#demo-video)
 
 <img src="docs/media/works-with.svg" alt="Works with Claude, ChatGPT, Cursor, Gemini CLI, GitHub Copilot, Windsurf and any MCP client" width="900">
 
@@ -22,7 +22,7 @@ Built for #BuildHybridAI 2026 with Firebase AI Logic: Gemini Nano on the device,
 <!-- Swap this picture for the demo video (its thumbnail, linked to YouTube) once the video is public. -->
 <a href="https://sieve.manideep.info/playground"><img src="docs/media/sieve-hero.png" alt="Sieve's side panel next to the Playground: Gemini asked what the landlord said about the deposit, and the panel shows the one sentence that would be sent, with Approve and Deny" width="900"></a>
 
-<sub>The Sieve side panel next to the Playground, with invented sample data. The demo video goes here.</sub>
+<sub>The Sieve side panel next to the app, with invented sample data.</sub>
 
 </div>
 
@@ -32,8 +32,9 @@ When you connect an AI assistant to your inbox, it searches and reads widely to 
 
 <img src="docs/media/sieve-flow.svg" alt="Animation: emails from your inbox stream into Gemini Nano on your computer and stop there; one line comes out, you approve it, and your AI gets 41 characters and nothing else." width="900">
 
-- **Ask in the app.** Gemini Nano searches your Gmail, folders and photos and answers on your device. If you want a reply drafted, Gemini in the cloud writes it from only the line you approved.
-- **Or let your assistant ask.** Claude, ChatGPT, Cursor, Gemini CLI, GitHub Copilot, Windsurf or any other assistant that can add an MCP server by URL can call Sieve. The request shows up in Sieve or its Chrome side panel, and you approve one sentence, an excerpt or the whole item.
+- **Ask it yourself.** Gemini Nano searches your Gmail, folders and photos and answers right on your computer. A step bar shows every step that ran, and that nothing left the machine.
+- **Ask Gemini for a second opinion.** Gemini in the cloud reads only the lines that hold the answer. Follow-ups stay in that chat, and nothing new from your data is sent.
+- **Use it from any AI agent.** Claude, ChatGPT, Gemini CLI, Cursor, GitHub Copilot, or anything that can add an MCP server by URL can ask Sieve. The request waits on your computer, Nano finds the answer there, and you see the exact line that would leave. Approve it in the Sieve tab or the Chrome extension's side panel, and the agent gets that one line. Nothing more.
 - **Rules you set.** Health is never shared, Money asks first, one-time codes are never read, and hidden instructions in email are stripped before any model reads them. Every share leaves a receipt.
 
 ### Why not just connect ChatGPT or Gemini to Gmail?
@@ -50,18 +51,17 @@ A direct connector searches your mailbox and hands whole emails to the model: th
 | Remove hidden text and flag instructions aimed at an AI | This computer |
 | Hide personal details in an excerpt or a full item | This computer |
 | Decide what leaves | You, with the exact text in front of you |
-| Draft a reply from the approved line | Gemini in the cloud |
-| Answer about Playground sample data when the browser has no Nano | Gemini in the cloud, labelled |
+| Ask Gemini: a second answer and follow-ups, from the approved lines only | Gemini in the cloud |
 
 ## Try it
 
-- **[Playground](https://sieve.manideep.info/playground):** a pretend computer with sample mail, files and photos. No sign-in. Works in any desktop Chrome; without Gemini Nano, sample data runs in the cloud and is labelled.
-- **[Try on a real computer](https://sieve.manideep.info/try):** can't run Gemini Nano yourself? Use one of two demo Macs with a sample inbox and files set up.
-- **Your own data:** open [sieve.manideep.info](https://sieve.manideep.info), sign in with Google and connect Gmail or a folder. Get the Chrome extension from Settings (a zip you load unpacked, with steps).
+- **[Our Mac mini](https://sieve.manideep.info/try):** no Gemini Nano on your computer yet? Take one of two seats on our Mac mini, streamed into the page, with Nano ready, a demo inbox, files and photos, and Claude connected to Sieve. No sign-in.
+- **Your own data:** on desktop Chrome 139 or later with Gemini Nano, open [sieve.manideep.info/ask](https://sieve.manideep.info/ask), sign in with Google and connect a folder of files or photos. Gmail access is still in Google's OAuth testing mode, so only test users can connect their own Gmail.
+- **The Chrome extension:** download it from Settings or the [latest release](https://github.com/1manideep/Sieve/releases/latest) (a zip you load unpacked, with steps).
 
 ### Demo video
 
-Coming soon: it will replace the picture at the top.
+The demo video is linked from our Devpost entry.
 
 ## How we made it better
 
@@ -83,8 +83,8 @@ Every round, table and caveat: **[How Sieve is tested](https://sieve.manideep.in
 
 ## Built with Firebase AI Logic
 
-- **Gemini Nano on the device** (`ONLY_ON_DEVICE` for your own data, `PREFER_ON_DEVICE` in the Playground): labels, search words, the answer, the second check, photo captions, personal details and the check for hidden instructions. Your own data is read only here, unless you turn on cloud fallback and allow a request.
-- **Gemini in the cloud**: drafts a reply from the line you approved, runs the Playground's sample data when the browser has no Nano, and powers the Playground's cloud assistant.
+- **Gemini Nano on the device** (`ONLY_ON_DEVICE` for your own data): labels, search words, the answer, the second check, photo captions, personal details and the check for hidden instructions. Your own data is read only here, unless you turn on cloud fallback and allow a request.
+- **Gemini in the cloud** (`PREFER_IN_CLOUD`): Ask Gemini, a second answer and follow-ups from only the lines you approved.
 - **Firebase** around it: App Check, Authentication, Firestore and Realtime Database for the relay, Cloud Functions for the MCP endpoint, Cloud Messaging and Hosting.
 
 Where each call lives in the code: [docs/DETAILS.md](docs/DETAILS.md#where-the-firebase-ai-logic-calls-live).
