@@ -124,11 +124,29 @@ def test_finish_makes_a_link_whose_token_is_stored_only_as_a_hash(monkeypatch):
     assert token not in str(stored)
     assert stored["path"] == PATH and stored["uid"] == UID and stored["requestId"] == REQ and stored["downloads"] == 0
     assert stored["expiresAt"] - stored["createdAt"] == timedelta(seconds=files.FILE_LINK_TTL_SECONDS)
-    assert "10 minutes" in result.message and "not masked" in result.message
-    # the wire form and the MCP result carry the file part; no image block is added for a file
+    assert "10 minutes" in result.message and "Nothing inside the original is masked." in result.message
+    assert 'Its text (for a photo, a description) is in "text"' in result.message
+    # the wire form and the MCP result carry the file part; a file with no photo copy adds no image block
     out = tools.call_tool_result(result, era="new", version="2025-06-18")
     assert out["structuredContent"]["file"]["url"] == result.file["url"]
     assert [c["type"] for c in out["content"]] == ["text"]
+
+
+def test_a_file_keeps_its_text_and_photo_for_an_assistant_that_cannot_open_links():
+    """Nov 29: Claude on the web could not open the link, so a file reached it as a name and a size. The text and,
+    for a photo, the share copy go with the link: the image as an MCP image block, never inside the wire JSON."""
+    image = {"mime": "image/jpeg", "base64": "/9j/4AAQ", "width": 4, "height": 3, "bytes": 6}
+    wire = {"name": "Beach.jpg", "mime": "image/jpeg", "bytes": 182_000, "url": "https://sieve.example/f/x",
+            "expires_in_seconds": files.FILE_LINK_TTL_SECONDS}
+    from sieve.models import SharedImage
+    result = tools.answered_result(REQ, "full", "Beach.jpg (photo, 182 KB)\n\nA beach at sunset.",
+                                   SharedImage.model_validate(image), file=wire)
+    assert result.file == wire and result.image is not None
+    out = tools.call_tool_result(result, era="new", version="2025-06-18")
+    assert [c["type"] for c in out["content"]] == ["text", "image"]
+    assert out["content"][1]["data"] == image["base64"] and out["content"][1]["mimeType"] == "image/jpeg"
+    assert "/9j/4AAQ" not in out["content"][0]["text"]
+    assert out["structuredContent"]["text"].endswith("A beach at sunset.")
 
 
 # Nov 24: an approved file whose payload is dropped before any link is made (the assistant never came back, the

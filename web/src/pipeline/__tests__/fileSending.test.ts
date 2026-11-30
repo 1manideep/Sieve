@@ -21,6 +21,14 @@ import * as privacy from './mocks/privacy';
 vi.mock('@/index', () => import('./mocks/index'));
 vi.mock('@/privacy', () => import('./mocks/privacy'));
 const found = vi.hoisted(() => ({ original: undefined as unknown, calls: [] as string[] }));
+const attached = vi.hoisted(() => ({ calls: [] as string[] }));
+vi.mock('../attachmentText', () => ({
+  attachmentMayHold: () => false,
+  withAttachmentText: async (rec: { id: string; text?: string }) => {
+    attached.calls.push(rec.id);
+    return { ...rec, text: `${rec.text ?? ''}\n\nAttached file Lease_2026.pdf: The monthly rent is $1,500.` };
+  },
+}));
 vi.mock('../original', () => ({
   originalFor: async (_db: unknown, rec: { id: string }, asked: string) => {
     found.calls.push(`${rec.id}|${asked}`);
@@ -55,6 +63,7 @@ beforeEach(() => {
   clearFileStash();
   found.original = LEASE;
   found.calls = [];
+  attached.calls = [];
   setLanguageModelForTests(installFakeLanguageModel({ availability: { text: 'available', image: 'available' } }));
   setHybridForTests(createFakeHybrid(() => ({ text: '{"item":"P1","answer":"Your deposit was $1,200, paid on March 3."}', source: 'on_device' })));
 });
@@ -63,7 +72,11 @@ describe('a request for the file itself', () => {
   it('offers the original on the full step, by name, kind and size, and keeps it for the decision', async () => {
     const p = await ask();
     expect(p.outcome).toBe('ready');
-    expect(full(p)).toEqual({ step: 'full', text: LINE, chars: LINE.length, redactions: 0, available: true, file: { name: 'Lease_2026.pdf', mime: 'application/pdf', bytes: 182_000 } });
+    // the full step's own text goes with the file, after the line that names it, for an assistant that cannot open
+    // the link (Nov 29, 2026)
+    const asText = full(await ask({ wantFile: false }));
+    const text = `${LINE}\n\n${asText.text}`;
+    expect(full(p)).toEqual({ step: 'full', text, chars: text.length, redactions: asText.redactions, available: true, file: { name: 'Lease_2026.pdf', mime: 'application/pdf', bytes: 182_000 } });
     expect(stashedFile('r1')).toBe(blob);
     expect(found.calls).toEqual(['playground:deposit|Send me the email about the deposit']);
     expect(p.warnings.map((w) => w.message)).toContain('The file itself is sent as it is: personal details inside it are not masked, and the link works for 10 minutes.');
@@ -108,8 +121,10 @@ describe('a request for the file itself', () => {
     const p = await ask();
     const out = await finalizeDecision(p, decide(p));
     expect(out.file).toEqual({ name: 'Lease_2026.pdf', mime: 'application/pdf', bytes: 182_000 });
-    expect(out.payload).toEqual({ step: 'full', text: LINE, chars: LINE.length, itemCount: 1 });
-    expect(out.receipt).toMatchObject({ step: 'full', status: 'pending-collection', chars: LINE.length, fileBytes: 182_000 });
+    const text = full(p).text;
+    expect(text.startsWith(`${LINE}\n\n`)).toBe(true);
+    expect(out.payload).toEqual({ step: 'full', text, chars: text.length, itemCount: 1 });
+    expect(out.receipt).toMatchObject({ step: 'full', status: 'pending-collection', chars: text.length, fileBytes: 182_000 });
     // a smaller step of the same request is text, as always
     const answer = await finalizeDecision(p, decide(p, { step: 'answer' }));
     expect(answer.file).toBeUndefined();
@@ -118,5 +133,40 @@ describe('a request for the file itself', () => {
     await expect(finalizeDecision(p, decide(p, { itemIds: ['playground:deposit', 'playground:pets'] }), {
       relatedOptions: { 'playground:pets': [full(p), full(p), { ...full(p), file: undefined }] },
     })).rejects.toMatchObject({ code: 'bad-items' });
+  });
+});
+
+describe('an email\'s attached file', () => {
+  it('goes with the text of the attachment, read with the email for this answer only', async () => {
+    idx.resetIndexMock(Object.values(RECORDS).map((r) => (r.id === 'playground:deposit' ? { ...r, source: 'gmail' as const, kind: 'email' as const } : r)));
+    const p = await ask({ dataClass: 'own' });
+    expect(attached.calls).toEqual(['playground:deposit']);
+    expect(p.outcome).toBe('ready');
+    expect(full(p).file).toEqual({ name: 'Lease_2026.pdf', mime: 'application/pdf', bytes: 182_000 });
+    expect(full(p).text.startsWith(`${LINE}\n\n`)).toBe(true);
+    expect(full(p).text).toContain('Attached file Lease_2026.pdf: The monthly rent is $1,500.');
+    // a request for text only does not read the attachment
+    attached.calls = [];
+    await ask({ dataClass: 'own', wantFile: false });
+    expect(attached.calls).toEqual([]);
+  });
+});
+
+describe('the text that goes with a file', () => {
+  it('is the line alone when there is no text, and cut at a word, never inside a mask, when it is long', async () => {
+    const { fileWithText, FILE_TEXT_CUT } = await import('../fileText');
+    expect(fileWithText(LINE, '  ')).toBe(LINE);
+    expect(fileWithText(LINE, 'Short text.')).toBe(`${LINE}\n\nShort text.`);
+    const body = `${'word '.repeat(30)}paid with [card ending 1234] on time and more words follow here`;
+    for (let max = 60; max <= 260; max += 1) {
+      const out = fileWithText(LINE, body, max);
+      expect(out.length).toBeLessThanOrEqual(max);
+      if (out === LINE || !out.endsWith(FILE_TEXT_CUT)) continue;
+      const kept = out.slice(LINE.length + 2, -FILE_TEXT_CUT.length);
+      expect(body.startsWith(kept)).toBe(true);
+      expect(kept.lastIndexOf('[') <= kept.lastIndexOf(']')).toBe(true);
+      expect(kept.endsWith(' ')).toBe(false);
+    }
+    expect(fileWithText(LINE, body, 1000)).toBe(`${LINE}\n\n${body}`);
   });
 });

@@ -19,6 +19,7 @@ import {
 import { aboutTerms, asksSaid, describesOnlySender, holdsAnyTerm, holdsTopic, relayedFrom, titleSaysAskedKind, topicTerms, wantsOwnEmail } from '@/index/cues';
 import { iso } from '@/index/dates';
 import { stashFile } from './fileStash';
+import { fileWithText } from './fileText';
 import { originalFor } from './original';
 import { repairLongNumbers } from './askedNumbers';
 import { attachmentMayHold, withAttachmentText } from './attachmentText';
@@ -966,7 +967,13 @@ async function prepare(run: Run): Promise<Proposal> {
   }
 
   // 13. The excerpt, chosen by plain code.
-  const rec = chosen;
+  // A request for an email's attached file (Nov 29, 2026): the attachment's text is read with the email, as in 6b1,
+  // so the full step that goes with the file says what the file says, for an assistant that cannot open the link.
+  const rec =
+    input.wantFile && input.dataClass === 'own' && chosen.source === 'gmail' && chosen.kind === 'email' && !withAttachment.has(chosen.id)
+      ? ((await withAttachmentText(chosen, input.signal ? { signal: input.signal } : {})) ?? chosen)
+      : chosen;
+  if (run.aborted) return run.stopped();
   run.pickCode = pickCode(list, chosen, hints, answer);
   if (answer !== value.answer) run.code('clean', LABELS.dayWritten);
   let excerpt = value.excerpt;
@@ -1115,7 +1122,9 @@ async function prepare(run: Run): Promise<Proposal> {
       const original = flagged ? null : await originalFor(db, rec, [lookup, ...(hints?.terms ?? [])].join('\n'), input.signal ? { signal: input.signal } : {});
       if (original?.ok) {
         const line = describeSharedFile(original.name, original.mime, original.bytes);
-        options[fullAt] = { step: 'full', text: line, chars: line.length, redactions: 0, available: true, file: { name: original.name, mime: original.mime, bytes: original.bytes } };
+        // the full step's own text goes with the file, masked as always, for an assistant that cannot open the link
+        const text = fileWithText(line, full.text);
+        options[fullAt] = { step: 'full', text, chars: text.length, redactions: text === line ? 0 : full.redactions, available: true, file: { name: original.name, mime: original.mime, bytes: original.bytes } };
         stashFile(input.requestId, original.blob);
         run.warn(WARNINGS.fileUnmasked());
         run.code('rule', LABELS.fileFound(line));
