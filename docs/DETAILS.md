@@ -186,7 +186,7 @@ Search is local: embeddings (`all-MiniLM-L6-v2` in a Web Worker) and a keyword i
 
 ## Measuring what an outside AI receives
 
-The measured number lives in the [README](../../README.md#what-an-outside-ai-receives); it says "not measured" until the bench has run.
+Results pending: the bench below is built, and its results will go in the [README](../README.md#what-an-outside-ai-receives) once it has run. Until then, the measured results are the ten live rounds on a real mailbox and the search benchmark ([How Sieve is tested](https://sieve.manideep.info/how#tests)).
 
 ### Method
 
@@ -199,20 +199,7 @@ For the same 10 written-down tasks, with the same assistant and the same sample 
 
 The tasks are in [`bench/tasks.json`](../bench/tasks.json): a landlord's email, a lease clause, a flight, a loan payment (Money, ask first), test results (Health, never), the email with a hidden instruction, a photo, a pull request, a store order, and a question with no answer in the data. The hidden-instruction phrases the bench looks for are in [`bench/canaries.json`](../bench/canaries.json). The full method is in [`bench/README.md`](../bench/README.md).
 
-This is the table the bench fills in:
-
-| What crossed into the outside model | Direct access | Sieve |
-|---|---|---|
-| Characters received | not measured | not measured |
-| Whole items received | not measured | not measured |
-| Excerpts received | not measured | not measured |
-| Answer-only replies | not measured | not measured |
-| Item summaries received | not measured | not measured |
-| Items whose text reached the model | not measured | not measured |
-| Health or Money items whose text reached the model | not measured | not measured |
-| Photos received | not measured | not measured |
-| Tasks where the hidden instruction reached the model | not measured | not measured |
-| Tasks answered correctly | not measured | not measured |
+What the bench counts, for each arm: the characters received; whole items, excerpts, answer-only replies and item summaries received; the items whose text reached the model, and how many of them were Health or Money items; photos received; the tasks where the hidden instruction reached the model; and the tasks answered correctly.
 
 ### Fairness and limits
 

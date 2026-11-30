@@ -26,15 +26,60 @@ Works with any AI agent that can add an MCP server by URL: Claude, ChatGPT, Gemi
 
 </div>
 
+## For judges
+
+Outside AI agents ask; Gemini Nano on your computer decides what they get.
+
+**Try it fast.** [Our Mac mini](https://sieve.manideep.info/try): Gemini Nano ready, a demo inbox, files and photos, and Claude connected to Sieve; two seats, about 15 minutes each, no sign-in. Or [Sieve in your own Chrome](https://sieve.manideep.info/ask) (desktop Chrome 139 or later with Gemini Nano) with a local folder. The demo video is linked from our Devpost entry.
+
+| Criterion | What to look at | Where |
+|---|---|---|
+| Technological Implementation | All four inference modes, picked per step by a policy; our own `ChromeAdapter` for Gemini Nano; an on-device-only call that the SDK reports as cloud is stopped; an MCP server on Cloud Functions with a Firestore relay, Realtime Database presence and Cloud Messaging | [`policy.ts`](web/src/ai/policy.ts), [`hybrid.ts`](web/src/ai/hybrid.ts), [`device/adapter.ts`](web/src/ai/device/adapter.ts), [`runModel.ts`](web/src/ai/runModel.ts), [`functions/`](functions/) |
+| Design | One flow from question to approved line: the step bar, approval in the app or the extension's side panel, a receipt for every share, Ask Gemini with follow-ups | [`web/src/screens/`](web/src/screens/), [`extension/`](extension/) |
+| Potential Impact | A direct connector hands whole emails to the model, including mail from strangers; Sieve hands back one approved line. Ten live rounds on a real mailbox went from 5 to 24 of 27 right; search put the right item in front of Nano for 65 of 68 questions | [How Sieve is tested](https://sieve.manideep.info/how#tests), [How we made it better](#how-we-made-it-better) |
+| Quality of the Idea | Gemini Nano as the gatekeeper between outside agents and personal data; the need-to-know ladder as separate MCP tools; rules per category; a blocked Health item gets the same reply as one that does not exist | [Technical details](docs/DETAILS.md) |
+
+**The four inference modes,** picked per step by `resolveRoute()` in [`web/src/ai/policy.ts`](web/src/ai/policy.ts):
+
+- `ONLY_ON_DEVICE`: every step that reads your own mail, files or photos: finding the item and writing the answer, the second check, labels, search words, photo captions, the personal details pass and the hidden-instruction check.
+- `PREFER_ON_DEVICE`: the same steps on the built-in sample data.
+- `PREFER_IN_CLOUD`: Ask Gemini, from text you approved only.
+- `ONLY_IN_CLOUD`: sample data when the browser has no Nano (labelled); your own data only if you turn on cloud fallback and allow that request; the built-in demo assistant.
+
+**Firebase AI Logic in the code:**
+
+- [`web/src/ai/init.ts`](web/src/ai/init.ts): `getAI` with `GoogleAIBackend`, behind `initializeAppCheck` with reCAPTCHA Enterprise.
+- [`web/src/ai/hybrid.ts`](web/src/ai/hybrid.ts): `buildModel()` creates `new GenerativeModel(ai, params, undefined, adapter)` with `mode: InferenceMode[...]`; every call is `generateContent` or `generateContentStream`, and `response.inferenceSource` is read back.
+- [`web/src/ai/device/adapter.ts`](web/src/ai/device/adapter.ts): `SieveDeviceAdapter implements ChromeAdapter`, with warm sessions in [`sessions.ts`](web/src/ai/device/sessions.ts).
+- [`web/src/ai/runModel.ts`](web/src/ai/runModel.ts): stops an `ONLY_ON_DEVICE` call that the SDK reports as `in_cloud`. [`trace.ts`](web/src/ai/trace.ts) `modelTrace()` records where each step ran.
+- [`web/src/ai/cloudAssistant.ts`](web/src/ai/cloudAssistant.ts): Gemini in the cloud with function calling, calling Sieve's real MCP endpoint.
+
+Why our own adapter: the SDK's built-in one opens a new Prompt API session for every call (about 2 s each) and cannot abort an on-device prompt. With no adapter at all, the SDK would run an `ONLY_ON_DEVICE` call in the cloud, so Sieve always supplies one. ESLint ([`eslint.config.js`](eslint.config.js)) allows `firebase/ai` imports in these four files only and bans `startChat`.
+
+**Check it yourself:** run `grep -rn "firebase/ai" web/src`; with Gemini Nano on, ask a question and watch DevTools Network: no Gemini request goes out until you press Ask Gemini; the step bar shows where each step ran, as the SDK reported it.
+
+**Tests:** 2,614 web unit tests, 307 extension tests, 141 server tests and 59 browser end-to-end tests, run before every deploy, plus the live rounds and the search benchmark above.
+
+**Firebase products:** AI Logic, App Check, Authentication, Firestore, Realtime Database, Cloud Functions, Cloud Messaging, Hosting and the Emulator Suite ([what each does](docs/DETAILS.md#firebase-products-used-and-why)).
+
+**Known limits:**
+
+- Desktop Chrome only (Chrome 139 or later with Gemini Nano); no Android or iOS build.
+- Gmail access is in Google's OAuth testing mode, so judges use the Mac mini seats or a local folder.
+- A connector link works like a password: Ratchet limits it to certain steps, categories and an expiry, and you can revoke it. OAuth for connectors is planned.
+- The bench that measures what an outside AI receives is built; its results are pending (see the end of this page).
+
+**Built during the hackathon:** our first commit is Nov 15, 2026. Ratchet, our authorization library, existed before Sieve and is used unmodified ([details](docs/DETAILS.md)).
+
 ## What Sieve does
 
 When you connect an AI assistant to your inbox, it searches and reads widely to find one answer, including mail written by strangers. Sieve turns that around.
 
 <img src="docs/media/sieve-flow.svg" alt="Animation: emails from your inbox stream into Gemini Nano on your computer and stop there; one line comes out, you approve it, and your AI gets 41 characters and nothing else." width="900">
 
+- **Use it from any AI agent.** Claude, ChatGPT, Gemini CLI, Cursor, GitHub Copilot, or anything that can add an MCP server by URL can ask Sieve. The request waits on your computer, Nano finds the answer there, and you see the exact line that would leave. Approve it in the Sieve tab or the Chrome extension's side panel, and the agent gets that one line. Nothing more.
 - **Ask it yourself.** Gemini Nano searches your Gmail, folders and photos and answers right on your computer. A step bar shows every step that ran, and that nothing left the machine.
 - **Ask Gemini for a second opinion.** Gemini in the cloud reads only the lines that hold the answer. Follow-ups stay in that chat, and nothing new from your data is sent.
-- **Use it from any AI agent.** Claude, ChatGPT, Gemini CLI, Cursor, GitHub Copilot, or anything that can add an MCP server by URL can ask Sieve. The request waits on your computer, Nano finds the answer there, and you see the exact line that would leave. Approve it in the Sieve tab or the Chrome extension's side panel, and the agent gets that one line. Nothing more.
 - **Rules you set.** Health is never shared, Money asks first, one-time codes are never read, and hidden instructions in email are stripped before any model reads them. Every share leaves a receipt.
 
 ### Why not just connect ChatGPT or Gemini to Gmail?
@@ -83,11 +128,12 @@ Every round, table and caveat: **[How Sieve is tested](https://sieve.manideep.in
 
 ## Built with Firebase AI Logic
 
-- **Gemini Nano on the device** (`ONLY_ON_DEVICE` for your own data): labels, search words, the answer, the second check, photo captions, personal details and the check for hidden instructions. Your own data is read only here, unless you turn on cloud fallback and allow a request.
-- **Gemini in the cloud** (`PREFER_IN_CLOUD`): Ask Gemini, a second answer and follow-ups from only the lines you approved.
+- **Gemini Nano on your computer** (`ONLY_ON_DEVICE` for your own data, `PREFER_ON_DEVICE` for sample data): labels, search words, the answer, the second check, photo captions, personal details and the check for hidden instructions. Your own data is read only here, unless you turn on cloud fallback and allow a request.
+- **Gemini in the cloud** (`PREFER_IN_CLOUD`): Ask Gemini, a second answer and follow-ups from only the lines you approved. `ONLY_IN_CLOUD` runs sample data when the browser has no Nano, and the built-in demo assistant.
+- **Our own Chrome adapter** for the SDK, and a check that stops any on-device-only call the SDK reports as cloud.
 - **Firebase** around it: App Check, Authentication, Firestore and Realtime Database for the relay, Cloud Functions for the MCP endpoint, Cloud Messaging and Hosting.
 
-Where each call lives in the code: [docs/DETAILS.md](docs/DETAILS.md#where-the-firebase-ai-logic-calls-live).
+The full call map is in [For judges](#for-judges); more in [docs/DETAILS.md](docs/DETAILS.md#where-the-firebase-ai-logic-calls-live).
 
 ## Read more
 
