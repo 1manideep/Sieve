@@ -69,7 +69,7 @@ Gemini Nano is small, and a small model is a careless reader. We ran Sieve's rea
 
 ## Accomplishments that we're proud of
 
-- Tested on a real mailbox. An assistant asked Sieve questions about Mani's own Gmail through the connector, and every answer was checked against the mailbox, with the bar written down before the first round. Round 1 got 5 of 27 right. Round 10 got 24 of 27, with 1 missed, 1 wrong and nothing made up. Two sets of 15 questions written before seeing any result each got 11 of 12 answerable questions right, with nothing wrong.
+- Tested on a real mailbox. We had an assistant ask Sieve questions about my own Gmail through the connector, checked every answer against the mailbox, and wrote down the bar before the first round. Round 1 got 5 of 27 right. Round 10 got 24 of 27, with 1 missed, 1 wrong and nothing made up. Two sets of 15 questions written before seeing any result each got 11 of 12 answerable questions right, with nothing wrong.
 - Search that puts the right item in front of Nano. On a benchmark of 68 questions, each with one right item hidden among 2,020, the right item was in the five Nano reads for 65.
 - One approval for any agent, in the app or the side panel, without leaving the agent's tab.
 
@@ -83,9 +83,9 @@ The Chrome Web Store listing, approvals from your phone with end-to-end encrypti
 
 ## Built during the hackathon, and pre-existing work
 
-Sieve was started for #BuildHybridAI 2026. The repository's first commit is Nov 15, 2026, inside the submission period (Nov 11 to Nov 30, 2026), so all of it was built after the period opened.
+We started Sieve for #BuildHybridAI 2026. Our first commit is Nov 15, 2026, inside the submission period (Nov 11 to Nov 30, 2026), so we built all of it after the period opened.
 
-Pre-existing work: Ratchet (`ratchet-authz-core` on PyPI), an open-source authorization library (MIT) by the same author, developed before Sieve and used unmodified for the connector grants and audit log. Sieve's grant model, MCP tools and Firestore audit store are new. Also open-source libraries, two browser models, a word list and free-to-use photos, each under its own license.
+Pre-existing work: Ratchet (`ratchet-authz-core` on PyPI), an open-source authorization library (MIT) I wrote before Sieve. We use it unmodified for the connector grants and the audit log; Sieve's grant model, MCP tools and Firestore audit store are new. We also use open-source libraries, two browser models, a word list and free-to-use photos, each under its own license.
 
 More in the write-up: https://manideep.info/blog/sieve
 
@@ -107,34 +107,34 @@ The measured number is left out on purpose: the bench has not run yet. When it h
 ## New or existing: explanation
 
 ```
-New. Sieve did not exist before Nov 11, 2026; the repository's first commit is Nov 15, 2026, and everything in it was built during the submission period. Pre-existing work used, unmodified: Ratchet (ratchet-authz-core on PyPI), an open-source authorization library (MIT) by the same author, for the connector grants and the audit log. Sieve's grant model, MCP tools, Firestore audit store and everything else are new. Open-source libraries, two browser models, a word list and free-to-use photos are used under their own licenses.
+New. We started Sieve for this hackathon: our first commit is Nov 15, 2026, and we built everything in the repository during the submission period. The one piece of pre-existing work we use is Ratchet (ratchet-authz-core on PyPI), an open-source authorization library (MIT) that Mani wrote before the hackathon. We use it unmodified for the connector grants and the audit log; Sieve's grant model, MCP tools, Firestore audit store and everything else are new. We also use open-source libraries, two browser models, a word list and free-to-use photos, each under its own license.
 ```
 
 ## How Sieve meets the main technology requirement
 
 ```
-The requirement: a Gen AI app built with Firebase AI Logic and supported Firebase products, integrating Gemini Nano through Firebase AI Logic on Web (Chrome), with App Check. How Sieve meets each part:
+Here is how we meet each part of the requirement: a Gen AI app built with Firebase AI Logic and supported Firebase products, integrating Gemini Nano through Firebase AI Logic on Web (Chrome), with App Check.
 
-1. Firebase AI Logic, imported and called at runtime. Every model call in Sieve is a Firebase AI Logic GenerativeModel call (firebase 13.3.0, firebase/ai):
-- web/src/ai/init.ts: getAI with the Gemini Developer API backend, behind App Check
-- web/src/ai/hybrid.ts: every hybrid call, with the inference mode set per call
-- web/src/ai/device/adapter.ts: our Chrome adapter for Gemini Nano, passed to the public GenerativeModel constructor
+1. We use Firebase AI Logic for every model call, at runtime. Every call is a Firebase AI Logic GenerativeModel call (firebase 13.3.0, firebase/ai):
+- web/src/ai/init.ts: we create the AI instance with getAI and the Gemini Developer API backend, behind App Check
+- web/src/ai/hybrid.ts: every hybrid call goes through here, with the inference mode set per call
+- web/src/ai/device/adapter.ts: we wrote our own Chrome adapter for Gemini Nano and pass it to the public GenerativeModel constructor
 - web/src/ai/cloudAssistant.ts: the Playground's assistant, Gemini with function calling
-Check with: grep -rn "firebase/ai" web/src
+You can check with: grep -rn "firebase/ai" web/src
 
-2. Gemini Nano on Web (Chrome), hybrid by design. web/src/ai/policy.ts picks the inference mode from whose data it is:
-- The person's own mail, files and photos: ONLY_ON_DEVICE on Gemini Nano, for finding the answer, checking it, categories, photo captions, personal details and the hidden-instruction check. A call the SDK reports as cloud is stopped.
+2. We built Sieve hybrid by design. In web/src/ai/policy.ts we pick the inference mode from whose data it is:
+- Your own mail, files and photos: ONLY_ON_DEVICE on Gemini Nano, for finding the answer, checking it, categories, photo captions, personal details and the hidden-instruction check. If the SDK ever reports one of these calls as cloud, we stop it.
 - Ask Gemini, a second answer from approved lines only: PREFER_IN_CLOUD on Gemini.
 - Playground sample data: PREFER_ON_DEVICE, or ONLY_IN_CLOUD with a visible label when the browser has no Nano.
 Every answer shows where each step ran, as the SDK reported it.
 
-3. App Check: initializeAppCheck with reCAPTCHA Enterprise in web/src/ai/init.ts protects every Firebase AI Logic call.
+3. App Check: we initialize App Check with reCAPTCHA Enterprise in web/src/ai/init.ts, so it protects every Firebase AI Logic call.
 
-4. Supported Firebase products: Authentication (Google sign-in, anonymous in the Playground), Cloud Firestore (the request relay, receipts and connection grants) and App Check, plus the Realtime Database (whether the Sieve tab is online), Cloud Functions for Firebase in Python (the MCP server AI agents call), Cloud Messaging (a "request waiting" notice with no content), Hosting, and the Emulator Suite for tests. Remote Config is not used.
+4. Supported Firebase products: we use Authentication (Google sign-in, anonymous in the Playground), Cloud Firestore (the request relay, receipts and connection grants) and App Check. We also use the Realtime Database (to know whether your Sieve tab is online), Cloud Functions for Firebase in Python (the MCP server that AI agents call), Cloud Messaging (a "request waiting" notice with no content), Hosting, and the Emulator Suite for our tests. We don't use Remote Config.
 
-5. Platform: a web app at https://sieve.manideep.info, plus a Chrome extension (Manifest V3, side panel) for approving requests.
+5. Platform: we built a web app at https://sieve.manideep.info, plus a Chrome extension (Manifest V3, side panel) for approving requests.
 
-Why hybrid is the point: only Gemini Nano, on the person's own computer, ever reads their data. The cloud model sees only text the person approved.
+Why we went hybrid: we wanted only Gemini Nano, on your own computer, to ever read your data. The cloud model only sees text you approved.
 ```
 
 ## Testing instructions
@@ -142,10 +142,10 @@ Why hybrid is the point: only Gemini Nano, on the person's own computer, ever re
 Paste this into the testing instructions field.
 
 ```
-No login is needed. Everything in the demo inboxes, files and the Playground is made up. Free to use until judging ends on Dec 16, 2026.
+You don't need to log in. We made up everything in the demo inboxes, files and the Playground, and Sieve stays free to use until judging ends on Dec 16, 2026.
 
-1. A real computer with Gemini Nano ready (the quickest way to see everything)
-Open https://sieve.manideep.info/try in Chrome and take one of two seats. It streams a Mac with Gemini Nano ready and Sieve connected to a demo Gmail inbox and a folder of PDFs. About 15 minutes per visit; the seat resets when you leave. Try asking:
+1. Our real computer with Gemini Nano ready (the quickest way to see everything)
+Open https://sieve.manideep.info/try in Chrome and take one of our two seats. It streams a Mac we set up with Gemini Nano ready and Sieve connected to a demo Gmail inbox and a folder of PDFs. A visit lasts about 15 minutes, and the seat resets when you leave. Try asking:
 - How much did I pay for Larkvane this month? (the amount is only in the attached PDF)
 - When does my flight to Seattle leave?
 - When does my new lease end?
@@ -157,12 +157,12 @@ Under an answer, press Ask Gemini for a second answer from Gemini in the cloud, 
 Open https://sieve.manideep.info/playground and pick a suggested question. On desktop Chrome 139 or later with Gemini Nano available, it runs on your device; without Nano, the sample data runs in the cloud and says so. Its built-in assistant asks Sieve for you, so you can approve a request without connecting anything.
 
 3. Your own files (optional)
-On Chrome 139 or later with Gemini Nano, sign in at https://sieve.manideep.info and connect a local folder of files or photos. Gmail access is in Google's OAuth testing mode, so connecting your own Gmail is limited to test users; the demo seats above have Gmail connected.
+On Chrome 139 or later with Gemini Nano, sign in at https://sieve.manideep.info and connect a local folder of files or photos. Our Gmail access is still in Google's OAuth testing mode, so only test users can connect their own Gmail; the demo seats above have Gmail connected.
 
 4. From an AI agent (optional)
-After signing in, Settings > New connection gives a connector URL. Add it as a custom MCP connector in an agent that supports remote MCP servers by URL, ask about your data, and approve the request in Sieve. Keep the Sieve tab open.
+After signing in, go to Settings > New connection to get a connector URL. Add it as a custom MCP connector in any agent that supports remote MCP servers by URL, ask about your data, and approve the request in Sieve. Keep the Sieve tab open.
 
-5. The Chrome extension (optional)
+5. Our Chrome extension (optional)
 Download sieve-extension-0.1.3.zip from https://github.com/1manideep/Sieve/releases/latest, unzip it, open chrome://extensions, turn on Developer mode, choose Load unpacked and pick the folder. Requests from agents then show in the toolbar popup or the side panel.
 ```
 
