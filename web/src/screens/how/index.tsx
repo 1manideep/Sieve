@@ -14,7 +14,7 @@ import { ArchitectureFigure, LadderFigure, RelayFigure, StepsFigure } from './fi
 import styles from './how.module.css';
 
 /** The 20-second demo and its first frame, served from web/public/media (same origin, so the CSP allows them). */
-export const HOW_VIDEO = { src: '/media/sieve-demo.mp4', poster: '/media/sieve-demo-poster.jpg' } as const;
+export const HOW_VIDEO = { src: '/media/sieve-demo.mp4', poster: '/media/sieve-demo-first-frame.jpg' } as const;
 
 const SECTION_IDS = HOW_SECTIONS.map((s) => s.id);
 

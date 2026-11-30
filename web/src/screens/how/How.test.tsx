@@ -279,11 +279,11 @@ describe('/how', () => {
 
   it('shows the demo video in a figure after the intro, before the paper: controls, no autoplay, the poster and the caption', () => {
     renderHow();
-    expect(HOW_VIDEO).toEqual({ src: '/media/sieve-demo.mp4', poster: '/media/sieve-demo-poster.jpg' });
+    expect(HOW_VIDEO).toEqual({ src: '/media/sieve-demo.mp4', poster: '/media/sieve-demo-first-frame.jpg' });
     const video = document.querySelector('video') as HTMLVideoElement;
     expect(document.querySelectorAll('video')).toHaveLength(1);
     expect(video).toHaveAttribute('src', '/media/sieve-demo.mp4');
-    expect(video).toHaveAttribute('poster', '/media/sieve-demo-poster.jpg');
+    expect(video).toHaveAttribute('poster', '/media/sieve-demo-first-frame.jpg');
     expect(video).toHaveAttribute('controls');
     expect(video).toHaveAttribute('playsinline');
     expect(video).toHaveAttribute('preload', 'metadata');
