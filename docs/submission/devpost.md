@@ -34,9 +34,9 @@ AI agents today get far more access than a task needs. So Naveen and I built Sie
 
 Sieve sits between your data and any AI agent. It connects to your Gmail, a folder of files and your photos, and indexes them inside Chrome, on your own computer. Every item gets a category, and you set the rules: Health is never shared, Money always asks first.
 
-- **Ask it yourself.** Gemini Nano finds the answer right on your computer. A step bar shows every step that ran, and that nothing left the machine.
-- **Ask Gemini for a second opinion.** Gemini in the cloud reads only the lines that hold the answer. Follow-ups stay in that chat, and nothing new from your data is sent.
-- **Use it from any AI agent.** Claude, ChatGPT, Gemini CLI, Cursor, GitHub Copilot, or anything that can add an MCP server by URL can ask Sieve. The request waits on your computer, Nano finds the answer there, and you see the exact line that would leave. Approve it in the Sieve tab or the Chrome extension's side panel, and the agent gets that one line. Nothing more.
+- Ask it yourself. Gemini Nano finds the answer right on your computer. A step bar shows every step that ran, and that nothing left the machine.
+- Ask Gemini for a second opinion. Gemini in the cloud reads only the lines that hold the answer. Follow-ups stay in that chat, and nothing new from your data is sent.
+- Use it from any AI agent. Claude, ChatGPT, Gemini CLI, Cursor, GitHub Copilot, or anything that can add an MCP server by URL can ask Sieve. The request waits on your computer, Nano finds the answer there, and you see the exact line that would leave. Approve it in the Sieve tab or the Chrome extension's side panel, and the agent gets that one line. Nothing more.
 
 Every share is a step on a need-to-know ladder: a one-sentence answer (the default), an excerpt, the full item with personal details masked, or the file itself when you allow it. "What has AI seen?" keeps a receipt of every share: what left, to whom, how many characters, and when. Hidden instructions in emails are removed before any model reads them and flagged when Nano spots them, and they can never trigger an action, because Sieve has no send, reply or delete.
 
@@ -46,10 +46,10 @@ No Gemini Nano on your computer yet? The Playground is a pretend computer with s
 
 Every model call goes through Firebase AI Logic, and the inference mode follows whose data it is:
 
-- **Your own data:** `ONLY_ON_DEVICE` on Gemini Nano, for finding the answer, checking it, categories, photo captions, the personal details pass and the injection check. If a call ever comes back from the cloud, it fails.
-- **Ask Gemini:** `PREFER_IN_CLOUD` on Gemini, reading only the approved lines.
-- **Playground sample data:** `PREFER_ON_DEVICE`, or the cloud, clearly labelled, on a browser without Nano.
-- **The Playground's assistant:** Gemini in the cloud with function calling plays the outside agent, so anyone can watch an approval without connecting anything.
+- Your own data: `ONLY_ON_DEVICE` on Gemini Nano, for finding the answer, checking it, categories, photo captions, the personal details pass and the injection check. If a call ever comes back from the cloud, it fails.
+- Ask Gemini: `PREFER_IN_CLOUD` on Gemini, reading only the approved lines.
+- Playground sample data: `PREFER_ON_DEVICE`, or the cloud, clearly labelled, on a browser without Nano.
+- The Playground's assistant: Gemini in the cloud with function calling plays the outside agent, so anyone can watch an approval without connecting anything.
 
 On-device calls use our own Chrome adapter, passed to the public `GenerativeModel` constructor: it keeps sessions warm, can stop a call midway and streams. Every answer shows where each step ran, as the SDK reported it. The code is in `web/src/ai/hybrid.ts`, `web/src/ai/policy.ts` and `web/src/ai/device/adapter.ts`.
 
@@ -61,17 +61,17 @@ A React and TypeScript web app on Firebase Hosting. Firebase Authentication sign
 
 Gemini Nano is small, and a small model is a careless reader. We ran Sieve's real prompts against Nano from a script, so every change was measured, and moved each weak spot out of the model and into plain code:
 
-- **Five candidates, not seven.** Given five similar emails, Nano picked the right one in 19 of 20 runs; given seven, 16 of 20.
-- **Code finds "the latest".** Shown several emails from one sender, Nano sometimes answered from an older one. Now code picks the newest and Nano reads only that.
-- **Examples in a prompt leak.** One example answer ended "paid on March 3", and Nano copied that shape into real answers. Examples now hold one fact and no date.
-- **Long numbers lose digits.** Nano dropped a digit from a nine-digit number in 9 of 9 answers, so code puts back any long number that is one edit away from the original.
-- **Prompt length is the real cost.** A 6,000-character prompt took 4 seconds; a 9,000-character one took 23.
+- Five candidates, not seven. Given five similar emails, Nano picked the right one in 19 of 20 runs; given seven, 16 of 20.
+- Code finds "the latest". Shown several emails from one sender, Nano sometimes answered from an older one. Now code picks the newest and Nano reads only that.
+- Examples in a prompt leak. One example answer ended "paid on March 3", and Nano copied that shape into real answers. Examples now hold one fact and no date.
+- Long numbers lose digits. Nano dropped a digit from a nine-digit number in 9 of 9 answers, so code puts back any long number that is one edit away from the original.
+- Prompt length is the real cost. A 6,000-character prompt took 4 seconds; a 9,000-character one took 23.
 
 ## Accomplishments that we're proud of
 
-- **Tested on a real mailbox.** An assistant asked Sieve questions about Mani's own Gmail through the connector, and every answer was checked against the mailbox, with the bar written down before the first round. Round 1 got 5 of 27 right. Round 10 got 24 of 27, with 1 missed, 1 wrong and nothing made up. Two sets of 15 questions written before seeing any result each got 11 of 12 answerable questions right, with nothing wrong.
-- **Search that puts the right item in front of Nano.** On a benchmark of 68 questions, each with one right item hidden among 2,020, the right item was in the five Nano reads for 65.
-- **One approval for any agent,** in the app or the side panel, without leaving the agent's tab.
+- Tested on a real mailbox. An assistant asked Sieve questions about Mani's own Gmail through the connector, and every answer was checked against the mailbox, with the bar written down before the first round. Round 1 got 5 of 27 right. Round 10 got 24 of 27, with 1 missed, 1 wrong and nothing made up. Two sets of 15 questions written before seeing any result each got 11 of 12 answerable questions right, with nothing wrong.
+- Search that puts the right item in front of Nano. On a benchmark of 68 questions, each with one right item hidden among 2,020, the right item was in the five Nano reads for 65.
+- One approval for any agent, in the app or the side panel, without leaving the agent's tab.
 
 ## What we learned
 
