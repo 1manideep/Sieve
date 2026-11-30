@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useReducer, useRef } from 'react';
 import type { ProposalPreview } from '@sieve/shared';
 import { PANEL_PORT_NAME } from '../shared/internal';
-import type { DecideRejection, PanelState, PanelToWorker, ResolvedEntry, Surface, WorkerToPanel } from '../shared/internal';
+import type { DecideRejection, PanelState, PanelToWorker, Preview, ResolvedEntry, Surface, WorkerToPanel } from '../shared/internal';
 import { newRequestAnnouncement, requesterName, resultCopy } from '../shared/labels';
 import { readSettings, writeSettings } from '../shared/settings';
 import type { SettingsStore } from './components/SettingsMenu';
@@ -63,6 +63,10 @@ export interface PanelModel {
   lastRejection: { requestId: string; reason: DecideRejection } | null;
   announcement: { text: string; seq: number } | null;
   dismissed: string[];
+  /** The selected request as it was last listed, while a decision sent for it waits for its result and the page's
+   *  list no longer has it. It stays on screen, locked, until the result arrives, so the panel never moves on to the
+   *  next request before the person has seen how this one ended. */
+  held: Preview | null;
 }
 
 export type PanelAction =
@@ -74,7 +78,7 @@ export type PanelAction =
   | { type: 'retry'; requestId: string }
   | { type: 'acted' };
 
-export const initialModel: PanelModel = { state: null, selectedId: null, lastRejection: null, announcement: null, dismissed: [] };
+export const initialModel: PanelModel = { state: null, selectedId: null, lastRejection: null, announcement: null, dismissed: [], held: null };
 
 function firstWaiting(proposals: ProposalPreview[], except?: string): string | null {
   return proposals.find((p) => p.requestId !== except)?.requestId ?? null;
@@ -98,14 +102,21 @@ export function panelReducer(model: PanelModel, action: PanelAction): PanelModel
       const resolvedShown = st.resolved.filter((r) => !dismissed.includes(r.requestId));
       const sel = model.selectedId;
       const prev = model.state;
-      const keep = sel !== null && (st.proposals.some((p) => p.requestId === sel) || resolvedShown.some((r) => r.requestId === sel));
+      const listed = sel !== null && st.proposals.some((p) => p.requestId === sel);
+      const result = sel !== null && resolvedShown.some((r) => r.requestId === sel);
+      // A decision for the selected request is on its way and the page's list dropped the request before its result
+      // came: keep showing it as it was, locked, until the result arrives (or the decision turns slow).
+      const sending = sel !== null && st.inflight.some((f) => f.requestId === sel && !f.slow);
+      const held = !listed && !result && sending
+        ? ((model.held?.requestId === sel ? model.held : prev?.proposals.find((p) => p.requestId === sel)) ?? null)
+        : null;
+      const keep = listed || result || held !== null;
       const reopened = prev === null && sel === null ? lastDecidedHere(resolvedShown) : undefined;
       const selectedId = keep ? sel : (reopened?.requestId ?? firstWaiting(st.proposals));
       let announcement = model.announcement;
       if (prev) {
-        const justResolved = sel !== null && prev.proposals.some((p) => p.requestId === sel)
-          ? resolvedShown.find((r) => r.requestId === sel)
-          : undefined;
+        const wasWaiting = sel !== null && (prev.proposals.some((p) => p.requestId === sel) || model.held?.requestId === sel);
+        const justResolved = wasWaiting ? resolvedShown.find((r) => r.requestId === sel) : undefined;
         const arrived = st.proposals.find((p) => !prev.proposals.some((q) => q.requestId === p.requestId));
         if (justResolved) announcement = announce(model, resultCopy(justResolved).heading);
         else if (arrived) announcement = announce(model, newRequestAnnouncement(requesterName(arrived.requester)));
@@ -113,12 +124,12 @@ export function panelReducer(model: PanelModel, action: PanelAction): PanelModel
       const lastRejection = model.lastRejection && st.proposals.some((p) => p.requestId === model.lastRejection?.requestId)
         ? model.lastRejection
         : null;
-      return { state: st, selectedId, lastRejection, announcement, dismissed };
+      return { state: st, selectedId, lastRejection, announcement, dismissed, held };
     }
     case 'rejected':
       return { ...model, lastRejection: { requestId: action.requestId, reason: action.reason } };
     case 'select':
-      return { ...model, selectedId: action.requestId, lastRejection: null };
+      return { ...model, selectedId: action.requestId, lastRejection: null, held: null };
     case 'done': {
       const proposals = model.state?.proposals ?? [];
       return {
@@ -126,10 +137,11 @@ export function panelReducer(model: PanelModel, action: PanelAction): PanelModel
         dismissed: [...model.dismissed, action.requestId],
         selectedId: firstWaiting(proposals, action.requestId),
         lastRejection: null,
+        held: null,
       };
     }
     case 'retry':
-      return { ...model, dismissed: [...model.dismissed, action.requestId], selectedId: action.requestId, lastRejection: null };
+      return { ...model, dismissed: [...model.dismissed, action.requestId], selectedId: action.requestId, lastRejection: null, held: null };
     case 'acted':
       return { ...model, lastRejection: null };
   }

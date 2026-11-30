@@ -404,13 +404,15 @@ describe('results', () => {
     await expectNoAxeViolations();
   });
 
-  it('Done dismisses the result and selects the next waiting request', () => {
+  it('with another request waiting, Done reads "Next request (1 waiting)": it dismisses the result and selects that one', () => {
     const t = setup();
     t.push(panelState({ proposals: [DEPOSIT, LEASE] }));
     t.push(panelState({ proposals: [LEASE], resolved: [resolvedEntry({ outcome: 'declined', step: undefined })] }));
     expect(screen.getByRole('heading', { name: 'Declined' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Also waiting (1)' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.queryByRole('button', { name: 'Done' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Open the receipt' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Next request (1 waiting)' }));
     expect(t.sent).toContainEqual({ type: 'panel/dismiss', requestId: DEPOSIT.requestId });
     expect(screen.getByRole('heading', { name: 'A request is waiting' })).toBeInTheDocument();
     expect(outgoing().textContent).toBe(LEASE_EXCERPT);
@@ -478,6 +480,97 @@ describe('approve animation (board F8B)', () => {
     expect(screen.getByRole('heading', { name: sentHeading(DEPOSIT_ANSWER.length, 'Test assistant') })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Done' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Open the receipt' })).toBeInTheDocument();
+  });
+
+  it('starts at the top of the panel, wherever the person scrolled to reach Approve (Nov 29)', () => {
+    const t = setup();
+    t.push(panelState({ proposals: [DEPOSIT] }));
+    // A long card: the popup scrolls its main area, the side panel the page (jsdom has no scrollingElement).
+    const main = screen.getByRole('main');
+    main.scrollTop = 520;
+    document.documentElement.scrollTop = 480;
+    fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    t.push(panelState({ proposals: [DEPOSIT], inflight: [{ requestId: DEPOSIT.requestId, approved: true, step: 'answer', sentAt: 1, slow: false }] }));
+    expect(main.scrollTop).toBe(520); // nothing moves while it is being sent
+    t.push(approvedState());
+    expect(screen.getByTestId(TRANSITION_TEST_ID)).toBeInTheDocument();
+    expect(main.scrollTop).toBe(0);
+    expect(document.documentElement.scrollTop).toBe(0);
+    // Only once: scrolling the result afterwards is left alone.
+    main.scrollTop = 40;
+    t.push(approvedState());
+    expect(main.scrollTop).toBe(40);
+  });
+
+  it('with two waiting, approving one shows the sent confirmation, not the next request; Next request moves on (Nov 29)', () => {
+    const t = setup();
+    t.push(panelState({ proposals: [DEPOSIT, LEASE] }));
+    fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    const inflight = [{ requestId: DEPOSIT.requestId, approved: true, step: 'answer' as const, sentAt: 1, slow: false }];
+    t.push(panelState({ proposals: [DEPOSIT, LEASE], inflight }));
+    // The page's list drops it before its result comes: the card stays as it was, locked, and the next one waits.
+    t.push(panelState({ proposals: [LEASE], inflight }));
+    expect(screen.getByRole('button', { name: 'Sending…' })).toBeDisabled();
+    expect(outgoing().textContent).toBe(DEPOSIT_ANSWER);
+    expect(screen.getByRole('heading', { name: 'Also waiting (1)' })).toBeInTheDocument();
+    t.push(panelState({ proposals: [LEASE], resolved: [resolvedEntry({ outcome: 'approved', step: 'answer', decidedHere: true })] }));
+    expect(screen.getByTestId(TRANSITION_TEST_ID)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: sentHeading(DEPOSIT_ANSWER.length, 'Test assistant') })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'A request is waiting' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Done' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Open the receipt' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Next request (1 waiting)' }));
+    expect(t.sent).toContainEqual({ type: 'panel/dismiss', requestId: DEPOSIT.requestId });
+    expect(screen.queryByTestId(TRANSITION_TEST_ID)).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'A request is waiting' })).toBeInTheDocument();
+    expect(outgoing().textContent).toBe(LEASE_EXCERPT);
+  });
+
+  it('the result shows the same way when it comes first, and with nothing else waiting Done stays', () => {
+    const t = setup();
+    t.push(panelState({ proposals: [DEPOSIT, LEASE] }));
+    fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    t.push(panelState({ proposals: [LEASE], resolved: [resolvedEntry({ outcome: 'approved', step: 'answer', decidedHere: true })] }));
+    expect(screen.getByRole('heading', { name: sentHeading(DEPOSIT_ANSWER.length, 'Test assistant') })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Next request (1 waiting)' })).toBeInTheDocument();
+    cleanup();
+
+    const u = setup();
+    u.push(panelState({ proposals: [DEPOSIT] }));
+    fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    const inflight = [{ requestId: DEPOSIT.requestId, approved: true, step: 'answer' as const, sentAt: 1, slow: false }];
+    u.push(panelState({ inflight }));
+    expect(screen.getByRole('button', { name: 'Sending…' })).toBeDisabled();
+    expect(screen.queryByRole('heading', { name: 'No requests waiting' })).not.toBeInTheDocument();
+    u.push(approvedState());
+    expect(screen.getByRole('heading', { name: sentHeading(DEPOSIT_ANSWER.length, 'Test assistant') })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Done' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Next request/ })).not.toBeInTheDocument();
+  });
+
+  it('a decline follows the same rule: Declined shows before the next request (Nov 29)', () => {
+    const t = setup();
+    t.push(panelState({ proposals: [DEPOSIT, LEASE] }));
+    fireEvent.click(screen.getByRole('button', { name: 'Deny' }));
+    const inflight = [{ requestId: DEPOSIT.requestId, approved: false, sentAt: 1, slow: false }];
+    t.push(panelState({ proposals: [LEASE], inflight }));
+    expect(screen.getByRole('button', { name: 'Sending…' })).toBeDisabled();
+    t.push(panelState({ proposals: [LEASE], resolved: [resolvedEntry({ outcome: 'declined', decidedHere: true, step: undefined })] }));
+    expect(screen.getByRole('heading', { name: 'Declined' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Next request (1 waiting)' }));
+    expect(outgoing().textContent).toBe(LEASE_EXCERPT);
+  });
+
+  it('a decision that turns slow while its request is gone lets go: the next request shows', () => {
+    const t = setup();
+    t.push(panelState({ proposals: [DEPOSIT, LEASE] }));
+    fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    const sending = { requestId: DEPOSIT.requestId, approved: true, step: 'answer' as const, sentAt: 1 };
+    t.push(panelState({ proposals: [LEASE], inflight: [{ ...sending, slow: false }] }));
+    expect(screen.getByRole('button', { name: 'Sending…' })).toBeDisabled();
+    t.push(panelState({ proposals: [LEASE], inflight: [{ ...sending, slow: true }] }));
+    expect(outgoing().textContent).toBe(LEASE_EXCERPT);
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeEnabled();
   });
 
   it('Done during or after the animation dismisses the result', () => {
@@ -831,7 +924,7 @@ describe('the popup (toolbar icon) and the side panel', () => {
     expect(screen.getByRole('heading', { name: 'Shared' })).toBeInTheDocument();
     expect(screen.getByText('Sent: answer only. Nothing else left this device.')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Also waiting (1)' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Next request (1 waiting)' }));
     expect(t.sent).toContainEqual({ type: 'panel/dismiss', requestId: DEPOSIT.requestId });
     expect(outgoing().textContent).toBe(LEASE_EXCERPT);
     await expectNoAxeViolations();

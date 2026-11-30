@@ -124,6 +124,11 @@ export function alsoWaitingHeading(n: number): string {
   return `Also waiting (${n})`;
 }
 
+/** The result card's way on when other requests wait (in place of Done): "Next request (2 waiting)". */
+export function nextRequestLabel(n: number): string {
+  return `Next request (${n} waiting)`;
+}
+
 export function beingPreparedHeading(n: number): string {
   return `${COPY.preparing.listHeading} (${n})`;
 }

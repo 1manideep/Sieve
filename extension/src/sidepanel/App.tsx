@@ -6,7 +6,10 @@
 // The same page is the toolbar popup (400 px wide, as tall as its content up to Chrome's 600 px cap, the main area
 // scrolling after that) and the side panel. A popup closes when it loses focus: decisions are sent at once, the
 // approve animation is only a picture, and a popup that opens again shows the plain result card.
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+// After a decision the panel shows how it ended before anything else, even when other requests wait (Nov 29): the
+// request stays on screen until its result comes, the approve animation starts at the top of the panel, and the
+// result's button says "Next request (N waiting)" when there is one.
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { LadderStep, ProposalPreview } from '@sieve/shared';
 import { rejectionCopy } from '../shared/labels';
 import { AlsoWaiting } from './components/AlsoWaiting';
@@ -37,6 +40,12 @@ interface ApprovedHere {
   step: LadderStep;
 }
 
+/** Puts the top of the panel in view: the popup scrolls its main area, the side panel the page itself. */
+function scrollToTop(main: HTMLElement | null): void {
+  if (main) main.scrollTop = 0;
+  (document.scrollingElement ?? document.documentElement).scrollTop = 0;
+}
+
 export function App({ api }: { api: PanelApi }) {
   const { model, send, select, done, retry } = usePanelPort(api);
   const [chosen, setChosen] = useState<Record<string, LadderStep>>({});
@@ -44,6 +53,7 @@ export function App({ api }: { api: PanelApi }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const settingsId = useId();
   const gearRef = useRef<HTMLButtonElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
   // The request approved from this panel, with what the card showed, so the approve animation can lift the exact
   // text (board F8B). Approving locks the card, so at most one is ever in flight from here.
   const [approvedHere, setApprovedHere] = useState<ApprovedHere | null>(null);
@@ -67,7 +77,7 @@ export function App({ api }: { api: PanelApi }) {
     return () => clearTimeout(t);
   }, []);
 
-  const { state, selectedId, lastRejection, announcement, dismissed } = model;
+  const { state, selectedId, lastRejection, announcement, dismissed, held } = model;
   const surface = api.surface ?? 'panel';
   const openApp = (requestId?: string) => send({ type: 'panel/open-app', ...(requestId ? { requestId } : {}) });
   // "Keep open on the side": the popup opens the side panel itself (inside the click), then closes. If Chrome
@@ -85,11 +95,25 @@ export function App({ api }: { api: PanelApi }) {
 
   const resolvedShown = state ? state.resolved.filter((r) => !dismissed.includes(r.requestId)) : [];
   const selectedResult = resolvedShown.find((r) => r.requestId === selectedId);
-  const selectedPreview = selectedResult ? undefined : state?.proposals.find((p) => p.requestId === selectedId);
+  // A request whose decision is on its way stays on screen as it was last listed until its result comes.
+  const selectedPreview = selectedResult
+    ? undefined
+    : (state?.proposals.find((p) => p.requestId === selectedId) ?? (held !== null && held.requestId === selectedId ? held : undefined));
   const others = state ? state.proposals.filter((p) => p.requestId !== selectedPreview?.requestId) : [];
   const preparing = state?.preparing ?? [];
   // Nothing waits for the person: the oldest request being prepared is the main card.
   const preparingShown = state && !selectedResult && !selectedPreview && state.connection !== 'disconnected' ? preparing[0] : undefined;
+  // This panel approved the selected result: the count it sent is known, and the animation plays once.
+  const here =
+    selectedResult?.outcome === 'approved' && approvedHere !== null && approvedHere.requestId === selectedResult.requestId ? approvedHere : null;
+  const hereId = here?.requestId;
+
+  // The result of an approval from here starts at the top of the panel, wherever the person had scrolled to reach
+  // Approve, so the ring, the check and the heading are in view. Before the first frame, so nothing jumps; the plain
+  // result card under reduced motion moves up the same way.
+  useLayoutEffect(() => {
+    if (hereId !== undefined) scrollToTop(mainRef.current);
+  }, [hereId]);
 
   let main: JSX.Element | null;
   let footer = false;
@@ -99,13 +123,19 @@ export function App({ api }: { api: PanelApi }) {
     main = <ConnectingState />;
   } else if (selectedResult) {
     const id = selectedResult.requestId;
-    // This panel approved it: the count it sent is known, and the animation plays once.
-    const here = selectedResult.outcome === 'approved' && approvedHere !== null && approvedHere.requestId === id ? approvedHere : null;
     const sentChars = here ? optionFor(here.preview, here.step)?.chars : undefined;
     const animate = here !== null && !played.has(id) && !prefersReducedMotion() ? here : null;
     // The page could not send it and the request still waits: Try again shows it once more.
     const stillWaiting = selectedResult.outcome === 'error' && state.proposals.some((p) => p.requestId === id);
-    const actions = { onDone: () => done(id), onOpenReceipt: () => openApp(id), ...(stillWaiting ? { onRetry: () => retry(id) } : {}) };
+    // After an approval or a decline, Done says where it goes when other requests wait: "Next request (N waiting)".
+    const decided = selectedResult.outcome === 'approved' || selectedResult.outcome === 'declined';
+    const waiting = decided ? state.proposals.filter((p) => p.requestId !== id).length : 0;
+    const actions = {
+      onDone: () => done(id),
+      onOpenReceipt: () => openApp(id),
+      ...(stillWaiting ? { onRetry: () => retry(id) } : {}),
+      ...(waiting > 0 ? { waiting } : {}),
+    };
     main = animate ? (
       <ApprovedTransition key={id} entry={selectedResult} preview={animate.preview} step={animate.step} onStart={onTransitionStart} onEnd={onTransitionEnd} {...actions} />
     ) : (
@@ -159,7 +189,7 @@ export function App({ api }: { api: PanelApi }) {
         {...(settingsStore ? { settings: { open: settingsOpen, controls: settingsId, onToggle: () => setSettingsOpen((o) => !o) }, gearRef } : {})}
       />
       {settingsStore ? <SettingsMenu id={settingsId} open={settingsOpen} store={settingsStore} onClose={closeSettings} /> : null}
-      <main className={s.main}>
+      <main className={s.main} ref={mainRef}>
         {showLists && state.gmail === 'ended' ? <GmailEnded onOpenApp={() => openApp()} /> : null}
         {main}
         {showLists ? <AlsoWaiting proposals={others} onSelect={select} /> : null}

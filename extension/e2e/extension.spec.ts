@@ -40,7 +40,7 @@ test('ID is stable: the key gives the same id everywhere', async ({ extensionId 
 test('connect and empty', async ({ openStub, openPanel, sw }) => {
   const stub = await connected(openStub);
   const ack = (await stub.received())[0];
-  expect(ack).toMatchObject({ type: 'sieve/hello-ack', version: 1, extensionVersion: '0.1.1' });
+  expect(ack).toMatchObject({ type: 'sieve/hello-ack', version: 1, extensionVersion: '0.1.3' });
   const panel = await openPanel();
   await expect(panel.getByRole('heading', { name: 'No requests waiting' })).toBeVisible();
   await expect(panel.getByText('Home base online')).toBeVisible();
@@ -320,7 +320,9 @@ test('two tabs: both requests listed, each decision goes to its own page', async
   await expect.poll(() => decisions(a)).toHaveLength(1);
   await a.resolved(DEPOSIT.requestId, 'approved');
   await a.pending([]);
-  await panel.getByRole('button', { name: 'Done' }).click();
+  // The sent confirmation shows first, even with the other request waiting; its button moves on (Nov 29).
+  await expect(panel.getByRole('heading', { name: `Sent ${DEPOSIT_ANSWER.length} characters to Test assistant` })).toBeVisible();
+  await panel.getByRole('button', { name: 'Next request (1 waiting)' }).click();
   await expect(panel.getByTestId('outgoing-text')).toHaveText(LEASE_EXCERPT);
   await panel.getByRole('button', { name: 'Approve' }).click();
   await expect.poll(() => decisions(b)).toHaveLength(1);
@@ -554,6 +556,58 @@ test('popup layout in a tab: 400 px, content height up to 600 px, the main area 
   await expect(approve).toBeInViewport();
   await expect(page.getByRole('heading', { name: 'Sieve', level: 1 })).toBeInViewport();
   await expect(page.getByRole('button', { name: 'Keep open on the side' })).toBeInViewport();
+});
+
+test('approving from a scrolled-down long card: the result starts at the top, before the next request (Nov 29)', async ({ openStub, openPanel }) => {
+  const stub = await connected(openStub);
+  const long = 'Statement period October 3 to November 2. Ending balance $3,482.17.\n'.repeat(30);
+  const surfaces = [
+    { name: 'panel', search: '', size: { width: 380, height: 800 } },
+    { name: 'popup', search: '?surface=popup', size: { width: 400, height: 600 } },
+  ] as const;
+  for (const sf of surfaces) {
+    const page = await openPanel(sf.search);
+    await page.setViewportSize(sf.size);
+    const tall = variant(STATEMENT, {
+      requestId: `tall-${sf.name}`,
+      question: "What's my latest bank balance, and what did the statement say about the fees, the interest and the period it covers?",
+      options: [{ ...STATEMENT.options[0]!, text: long, chars: long.length }, STATEMENT.options[1]!, STATEMENT.options[2]!],
+    });
+    await stub.pending([tall, LEASE]);
+    const approve = page.getByRole('button', { name: 'Approve' });
+    await expect(approve).toBeVisible();
+    // Scrolled to the bottom to reach Approve: the side panel scrolls the page, the popup its main area.
+    await page.evaluate(() => {
+      document.querySelector('main')!.scrollTop = 10_000;
+      document.documentElement.scrollTop = 10_000;
+    });
+    await expect(approve).toBeInViewport();
+    const scroll = () =>
+      page.evaluate(() => ({
+        main: document.querySelector('main')!.scrollTop,
+        page: document.documentElement.scrollTop,
+        pageHeight: document.documentElement.scrollHeight,
+      }));
+    const before = await scroll();
+    expect(before.main + before.page).toBeGreaterThan(100);
+    // The popup scrolls inside its main area only; the page itself never does (the hidden live text included).
+    if (sf.name === 'popup') expect(before.pageHeight).toBeLessThanOrEqual(600);
+    await approve.click();
+    await expect.poll(async () => (await decisions(stub)).filter((d) => d.requestId === tall.requestId)).toHaveLength(1);
+    // The page's list drops it before its result comes: the panel still shows how it ended, not the next request.
+    await stub.pending([LEASE]);
+    await stub.resolved(tall.requestId, 'approved');
+    await expect(page.getByRole('heading', { name: `Sent ${long.length.toLocaleString('en-US')} characters to Test assistant` })).toBeVisible();
+    const after = await scroll();
+    expect(after.main).toBe(0);
+    expect(after.page).toBe(0);
+    const top = await page.getByTestId('approved-transition').evaluate((el) => el.getBoundingClientRect().top);
+    expect(top).toBeGreaterThan(0);
+    await shot(page, `approved-from-scrolled-${sf.name}`);
+    await page.getByRole('button', { name: 'Next request (1 waiting)' }).click();
+    await expect(page.getByTestId('outgoing-text')).toHaveText(LEASE_EXCERPT);
+    await stub.pending([]); // the next round starts with nothing waiting
+  }
 });
 
 test('long unbroken strings never push Approve off screen (70 R-UI-04)', async ({ openStub, openPanel }) => {

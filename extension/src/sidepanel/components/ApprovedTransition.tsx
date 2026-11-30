@@ -1,9 +1,9 @@
 // After Approve (board F8B): the rest of the card fades (0.35 s), the approved text lifts out of the panel along a
 // dotted Gemini-blue trail (1.1 s), a ring draws and then the green check, and the result rises into place (2 s in).
 // About 2.5 s, CSS only, no sound. The card keeps the shape of the request it replaces until the result is in,
-// then settles to the receipt's size; it stays until Done. It plays only for a request approved from this panel
-// while it was on screen; the App shows the plain ResultCard under prefers-reduced-motion, and the stylesheet also
-// turns every keyframe off.
+// then settles to the receipt's size (a row taller with "Next request (N waiting)"); it stays until that or Done is
+// pressed. It plays only for a request approved from this panel while it was on screen; the App shows the plain
+// ResultCard under prefers-reduced-motion, and the stylesheet also turns every keyframe off.
 import { useEffect, useId } from 'react';
 import { LADDER_STEPS } from '@sieve/shared';
 import type { LadderStep, ProposalPreview } from '@sieve/shared';
@@ -36,7 +36,7 @@ interface ApprovedTransitionProps extends ResultActions {
   onEnd(requestId: string): void;
 }
 
-export function ApprovedTransition({ entry, preview, step, onDone, onOpenReceipt, onStart, onEnd }: ApprovedTransitionProps) {
+export function ApprovedTransition({ entry, preview, step, onDone, onOpenReceipt, waiting, onStart, onEnd }: ApprovedTransitionProps) {
   const headingId = useId();
   const id = entry.requestId;
   useEffect(() => {
@@ -50,7 +50,7 @@ export function ApprovedTransition({ entry, preview, step, onDone, onOpenReceipt
   const category = preview.item ? { category: preview.item.category } : {};
 
   return (
-    <article className={`${s.card} ${s.stage}`} aria-labelledby={headingId} data-testid={TRANSITION_TEST_ID}>
+    <article className={`${s.card} ${s.stage} ${waiting ? s.stageNext : ''}`} aria-labelledby={headingId} data-testid={TRANSITION_TEST_ID}>
       {/* The card as it was, fading; the outgoing box in the middle is the thing that leaves. Once the result is in
           place the row collapses, so the card settles to the receipt's size. */}
       <div className={s.ghostRow} aria-hidden="true">
@@ -110,6 +110,7 @@ export function ApprovedTransition({ entry, preview, step, onDone, onOpenReceipt
           centered
           onDone={onDone}
           onOpenReceipt={onOpenReceipt}
+          {...(waiting !== undefined ? { waiting } : {})}
         />
       </div>
     </article>

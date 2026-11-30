@@ -29,6 +29,7 @@
   padding-bottom: 0;
 }
 .popup .main {
+  position: relative; /* the containing block of the hidden live-region text, so it never makes the page itself scroll */
   flex: 1 1 auto;
   min-height: 0;
   padding-top: 12px;
@@ -553,6 +554,10 @@
 .grow {
   flex: 1;
 }
+/* A result with "Next request (N waiting)": that button on its own row, the receipt under it. */
+.actionsStack {
+  flex-direction: column;
+}
 .btnWide {
   padding: 0 28px;
 }
@@ -730,6 +735,9 @@
 .stage {
   min-height: 420px;
 }
+.stageNext {
+  min-height: 470px; /* one more row of buttons (42 px and the 8 px gap) under the result */
+}
 .ghostRow {
   display: grid;
   grid-template-rows: 1fr;
@@ -832,6 +840,9 @@
 .rise .actions {
   justify-content: center;
   margin-top: 6px;
+}
+.rise .actionsStack {
+  align-items: center;
 }
 .rise .requester,
 .rise .body,

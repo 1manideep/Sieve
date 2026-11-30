@@ -70,9 +70,9 @@ describe('source manifest (50 section 4.1)', () => {
     });
   });
 
-  it('is version 0.1.2, the same as package.json (the preparing card, the Gmail line and a failed send with its reason)', () => {
-    expect(source.version).toBe('0.1.2');
-    expect(pkg.version).toBe('0.1.2');
+  it('is version 0.1.3, the same as package.json (a decision shows how it ended before the next request, from the top)', () => {
+    expect(source.version).toBe('0.1.3');
+    expect(pkg.version).toBe('0.1.3');
   });
 
   it('carries a real key, not the placeholder', () => {
