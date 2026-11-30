@@ -19,10 +19,9 @@ Works with any AI agent that can add an MCP server by URL: Claude, ChatGPT, Gemi
 [![License Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-blue)](LICENSE)
 [![Live tests, misses included](https://img.shields.io/badge/live_tests-misses_included-2ea44f)](https://sieve.manideep.info/how#tests)
 
-<!-- Swap this picture for the demo video (its thumbnail, linked to YouTube) once the video is public. -->
-<a href="https://sieve.manideep.info/playground"><img src="docs/media/sieve-hero.png" alt="Sieve's side panel next to the Playground: Gemini asked what the landlord said about the deposit, and the panel shows the one sentence that would be sent, with Approve and Deny" width="900"></a>
+<a href="https://www.youtube.com/watch?v=hqj-5ji6FHM"><img src="docs/media/sieve-video-thumb.jpg" alt="Sieve in action: a video on YouTube. Gemini Nano finds the answer on your computer, and only the line you approve leaves." width="900"></a>
 
-<sub>The Sieve side panel next to the app, with invented sample data.</sub>
+<sub>Sieve in action (opens YouTube). The full demo: <a href="https://www.youtube.com/watch?v=McFi3c3fc-8">watch it here</a>.</sub>
 
 </div>
 
