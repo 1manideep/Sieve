@@ -145,13 +145,19 @@ Paste this into the testing instructions field.
 You don't need to log in. We made up everything in the demo inboxes, files and the Playground, and Sieve stays free to use until judging ends on Dec 16, 2026.
 
 1. Our real computer with Gemini Nano ready (the quickest way to see everything)
-Open https://sieve.manideep.info/try in Chrome and take one of our two seats. It streams a Mac we set up with Gemini Nano ready and Sieve connected to a demo Gmail inbox and a folder of PDFs. A visit lasts about 15 minutes, and the seat resets when you leave. Try asking:
+Open https://sieve.manideep.info/try in Chrome and take one of our two seats. It streams a Mac we set up with Gemini Nano ready. Sieve is connected to a demo Gmail inbox, local files and photos, and Claude is signed in with Sieve added as a connector. Open the inbox, the files and the photos to see what is there, then ask about them in Sieve or in Claude. A visit lasts about 15 minutes, and the seat resets when you leave.
+
+In Sieve, try:
 - How much did I pay for Larkvane this month? (the amount is only in the attached PDF)
 - When does my flight to Seattle leave?
-- When does my new lease end?
 - What does the parcel delivery email want? (it hides instructions aimed at an AI; Sieve removes them)
 - What is my bank sign-in code? (Sieve never shares sign-in codes)
 Under an answer, press Ask Gemini for a second answer from Gemini in the cloud, which reads only the approved lines. The step bar shows where each step ran.
+
+In Claude, try:
+- When does my new lease end? Claude asks Sieve, the request waits on the Mac, and you approve the exact line in Sieve. Claude gets that one line and nothing more.
+- Did my doctor get back to me about my test? Health is never shared, so Claude only hears that there is nothing to share.
+Every share leaves a receipt in "What has AI seen?".
 
 2. The Playground, in your own Chrome
 Open https://sieve.manideep.info/playground and pick a suggested question. On desktop Chrome 139 or later with Gemini Nano available, it runs on your device; without Nano, the sample data runs in the cloud and says so. Its built-in assistant asks Sieve for you, so you can approve a request without connecting anything.
