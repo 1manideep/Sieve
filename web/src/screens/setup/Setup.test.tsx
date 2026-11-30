@@ -49,8 +49,10 @@ describe('Setup', () => {
     expect(await screen.findAllByRole('article')).toHaveLength(2);
     expect(screen.getByRole('button', { name: 'Skip for now' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Next' })).toBeNull();
-    // First-run setup has no "Try now" link in its head; the control screens do.
+    // First-run setup has no link to /try in its head; the control screens do ("Try now", or "Try on a real computer"
+    // in Settings).
     expect(screen.queryByRole('link', { name: 'Try now' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Try on a real computer' })).not.toBeInTheDocument();
     await expectNoAxeViolations();
   });
 

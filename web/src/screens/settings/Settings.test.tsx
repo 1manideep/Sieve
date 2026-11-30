@@ -118,7 +118,12 @@ describe('Settings', () => {
     renderSettings('/settings#rules');
     expect(document.title).toBe('Settings · Sieve');
     expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: CONSOLE.tryNow })).toHaveAttribute('href', '/try');
+    // The link to /try is a quiet text link here, like How to install, not the white Try now (Nov 29).
+    const tryLink = screen.getByRole('link', { name: CONSOLE.tryComputer });
+    expect(tryLink).toHaveAttribute('href', '/try');
+    expect(tryLink.className).toMatch(/ghost/);
+    expect(tryLink.className).not.toMatch(/primary/);
+    expect(screen.queryByRole('link', { name: CONSOLE.tryNow })).not.toBeInTheDocument();
     for (const h of [SETTINGS.aisHeading, SETTINGS.rulesHeading, SETTINGS.notificationsHeading, SETTINGS.accountHeading]) {
       expect(screen.getByRole('heading', { level: 2, name: h })).toBeInTheDocument();
     }

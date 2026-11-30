@@ -14,9 +14,11 @@ export function fillText<T extends string>(template: T, values: Record<Placehold
 /** The sentence on every screen, somewhere small (docs/design/final-flow.md). */
 export const SENTENCE = 'Only what you approve leaves your computer.';
 
-/** The head of the control screens (F5): the white link to the demo computer at the right of the title. */
+/** The head of the control screens (F5): the link to the demo computer at the right of the title. Requests, Seen
+ *  and Sources show the white tryNow; Settings shows tryComputer as a quiet text link. */
 export const CONSOLE = {
   tryNow: 'Try now',
+  tryComputer: 'Try on a real computer',
 } as const;
 
 /** Requests (40 section 13.5, with 11.4, 11.6 and 50 section 8.9). */

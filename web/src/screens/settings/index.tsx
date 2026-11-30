@@ -81,7 +81,7 @@ export function Component() {
 
   return (
     <div className={`${kit.screen} ${styles.screen}`}>
-      <ScreenHead title={SCREENS.settings.heading} tryNow />
+      <ScreenHead title={SCREENS.settings.heading} tryNow="quiet" />
       <AisCard connected={connectedSources(rows)} />
       <RulesCard />
       <div className={styles.two}>
