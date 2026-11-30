@@ -67,7 +67,7 @@ Why our own adapter: the SDK's built-in one opens a new Prompt API session for e
 - Desktop Chrome only (Chrome 139 or later with Gemini Nano); no Android or iOS build.
 - Gmail access is in Google's OAuth testing mode, so judges use the Mac mini seats or a local folder.
 - A connector link works like a password: Ratchet limits it to certain steps, categories and an expiry, and you can revoke it. OAuth for connectors is planned.
-- The bench that measures what an outside AI receives is built; its results are pending (see the end of this page).
+- The bench that measures what an outside AI receives is built; its results are pending ([method](docs/DETAILS.md#measuring-what-an-outside-ai-receives)).
 
 **Built during the hackathon:** our first commit is Nov 15, 2026. Ratchet, our authorization library, existed before Sieve and is used unmodified ([details](docs/DETAILS.md)).
 
@@ -151,14 +151,6 @@ npm run dev                            # http://localhost:5173
 ```
 
 Prerequisites, tests and the repo layout: [docs/DETAILS.md](docs/DETAILS.md#run-it-locally).
-
-## What an outside AI receives
-
-<!-- bench:start -->
-### The measured number
-
-Not measured yet. The method is described below; results appear here only after the bench has run.
-<!-- bench:end -->
 
 ## Support the project
 

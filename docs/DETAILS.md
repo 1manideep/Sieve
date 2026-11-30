@@ -186,7 +186,7 @@ Search is local: embeddings (`all-MiniLM-L6-v2` in a Web Worker) and a keyword i
 
 ## Measuring what an outside AI receives
 
-Results pending: the bench below is built, and its results will go in the [README](../README.md#what-an-outside-ai-receives) once it has run. Until then, the measured results are the ten live rounds on a real mailbox and the search benchmark ([How Sieve is tested](https://sieve.manideep.info/how#tests)).
+Results pending: the bench below is built, and its results will go in the [README](../README.md) once it has run. Until then, the measured results are the ten live rounds on a real mailbox and the search benchmark ([How Sieve is tested](https://sieve.manideep.info/how#tests)).
 
 ### Method
 

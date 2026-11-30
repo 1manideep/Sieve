@@ -916,8 +916,12 @@ if (existsSync(latestPath)) {
 if (readme) {
   const start = readme.indexOf(BENCH_START);
   const end = readme.indexOf(BENCH_END);
-  if (start < 0 || end < start) fail('README.md', `no bench block (${BENCH_START} ... ${BENCH_END})`);
-  else if (expectedBlock !== null && readme.slice(start, end + BENCH_END.length) !== expectedBlock) {
+  // Nov 30, 2026 (Mani's decision): with nothing measured, the README may leave the bench block out entirely rather
+  // than show "Not measured yet"; once bench/results/LATEST exists, the measured block must be there (report.py
+  // --update-readme needs the two markers back in the README).
+  if (start < 0 || end < start) {
+    if (existsSync(latestPath)) fail('README.md', `no bench block (${BENCH_START} ... ${BENCH_END}) for bench/results/LATEST`);
+  } else if (expectedBlock !== null && readme.slice(start, end + BENCH_END.length) !== expectedBlock) {
     fail('README.md', existsSync(latestPath)
       ? 'the bench block differs from report.py for bench/results/LATEST; run python -m sieve_bench report --update-readme'
       : 'with no bench/results/LATEST the bench block must be the "Not measured yet" text exactly');
